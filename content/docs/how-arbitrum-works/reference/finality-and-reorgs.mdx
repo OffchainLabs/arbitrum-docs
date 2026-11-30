@@ -100,7 +100,7 @@ On an AnyTrust chain the <Term id="batch-poster">batch poster</Term> asks the DA
 
 ## The reorg model
 
-Once a batch is posted to the Sequencer Inbox, the only thing that can reorganize an Arbitrum chain is a reorg of its <Term id="underlying-chain">underlying (parent) chain</Term>. <Term id="fraud-proof">Fraud proofs</Term> and dispute resolution never cause a reorg—a rejected <Term id="assertion">assertion</Term> only prevents an invalid state from being confirmed for settlement; it never rewrites already-sequenced blocks.
+Once a batch is posted to the Sequencer Inbox, the only thing that can reorganize an Arbitrum chain is a reorg of its <Term id="parent-chain">underlying (parent) chain</Term>. <Term id="fraud-proof">Fraud proofs</Term> and dispute resolution never cause a reorg—a rejected <Term id="assertion">assertion</Term> only prevents an invalid state from being confirmed for settlement; it never rewrites already-sequenced blocks.
 
 When a parent-chain reorg does change the Sequencer Inbox or <Term id="delayed-inbox">delayed inbox</Term> ordering, the child chain reorgs as follows:
 

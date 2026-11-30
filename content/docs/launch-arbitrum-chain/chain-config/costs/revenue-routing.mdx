@@ -63,7 +63,7 @@ Payouts to the fee collector and reward recipient are triggered **by batch posti
 
 ## Estimated versus actual fees
 
-Block explorers such as Blockscout display a per transaction "Gas used for <Term id="L1">L1</Term>" value (and a corresponding L1 fee). A common question is whether this is the **actual** cost of posting that transaction to the parent chain. **It is an estimate**, and it is never retroactively corrected. Here is why:
+Block explorers such as Blockscout display a per transaction "Gas used for <Term id="layer-1-l1">L1</Term>" value (and a corresponding L1 fee). A common question is whether this is the **actual** cost of posting that transaction to the parent chain. **It is an estimate**, and it is never retroactively corrected. Here is why:
 
 - When a transaction executes, its batch doesn't exist yet, meaning the transaction has yet to be posted to the parent chain. Therefore ArbOS estimates the parent chain costs by using the price per data unit from the previously posted batch as an estimate.
 - The charged amount is recorded in the transaction receipt as `gasUsedForL1`: the parent chain fee re-expressed in child chain gas units at the transaction's gas price. This receipt field is what explorers display.

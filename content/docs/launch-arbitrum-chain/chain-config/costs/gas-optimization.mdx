@@ -20,7 +20,7 @@ Always test changes on a devnet or testnet Arbitrum chain, as misconfiguration c
 
 This is the target gas consumption rate per second that the chain can sustainably handle. It influences the congestion mechanism: if gas usage exceeds this limit, the base fee rises to throttle demand; if below the limit, the cost decreases (down to the floor). [ArbOS](/how-arbitrum-works/deep-dives/arbos) uses this to update gas pools and enforce dynamic per-block gas limits.
 
-<Term id="arbitrum-chains">Arbitrum Chains</Term> support two configuration modes -
+<Term id="arbitrum-chain">Arbitrum Chains</Term> support two configuration modes -
 
 - **[RECOMMENDED] Multiple <Term id="gas-target">Gas Targets</Term> (supported starting [ArbOS 51 Dia](/run-a-node/arbos-releases/arbos51))**
 
@@ -47,7 +47,7 @@ Refer to the [Chain parameters](/arbitrum-essentials/reference/chain-params) pag
 
 ## Block gas limit
 
-- **Description**: This limits the maximum amount consumable by all <Term id="transaction">transactions</Term> in a single <Term id="L2">L2</Term> block—for execution, not for the parent chain data availability (DA) fee charge. It helps control block size and processing time. In practice, ArbOS enforces a dynamic limit based on the gas target and gas pools, but this sets a hard cap.
+- **Description**: This limits the maximum amount consumable by all <Term id="transaction">transactions</Term> in a single <Term id="layer-2-l2">L2</Term> block—for execution, not for the parent chain data availability (DA) fee charge. It helps control block size and processing time. In practice, ArbOS enforces a dynamic limit based on the gas target and gas pools, but this sets a hard cap.
 - **Default**: <Var name="arbOneBlockGasLimit" /> gas per block.
 - **Configuration**: Call the [`setMaxTxGasLimit(uint64 limit)`](/arbitrum-essentials/precompiles/reference#arbowner) method on the [`ArbOwner` precompile](/arbitrum-essentials/precompiles/reference#arbowner), where `limit` is the desired max gas. Despite its name, on chains running ArbOS versions earlier than [ArbOS 51 Dia](/run-a-node/arbos-releases/arbos51) this method caps total block gas usage. From ArbOS 51 onward, it caps individual transactions instead: the block limit is set separately with `setMaxBlockGasLimit(uint64 limit)`, and the final transaction in a block may exceed it by up to the transaction limit (the effective block gas limit is `MaxBlockGasLimit + MaxTxGasLimit`).
 
@@ -81,7 +81,7 @@ Refer to the [Chain parameters](/arbitrum-essentials/reference/chain-params), [A
 
 ## Per batch gas cost
 
-- **Description**: This refers to the fixed <Term id="L1">L1</Term> base charge applied for the overhead of posting each <Term id="batch">batch</Term> to the parent chain. It is used in transaction pricing to amortize the parent chain's fixed costs (like calldata posting) over the batch's transactions. It can be adjusted to reflect actual posting costs or incentivize batching. The surplus (if any) gets rewarded to the <Term id="batch-poster">Batch Poster</Term>.
+- **Description**: This refers to the fixed <Term id="layer-1-l1">L1</Term> base charge applied for the overhead of posting each <Term id="batch">batch</Term> to the parent chain. It is used in transaction pricing to amortize the parent chain's fixed costs (like calldata posting) over the batch's transactions. It can be adjusted to reflect actual posting costs or incentivize batching. The surplus (if any) gets rewarded to the <Term id="batch-poster">Batch Poster</Term>.
 - **Default**: Varies based on parent chain fees, but typically around 210,000 gas (adjustable to match).
 - **Configuration**: Call the `setPerBatchGasCharge(int64 newCharge)` on the [`ArbOwner` precompile](/arbitrum-essentials/precompiles/reference#arbowner), where `newCharge` is the fixed gas units per batch. This configuration adjusts the allocation of L2 gas for batch overhead in pricing. Additionally, you can configure related surplus fees (extra reward to batch poster) via `setL1PricingRewardRate(uint64 rate)`. The parent chain base fee estimates influence the actual cost, which is dynamic; therefore, monitor them via `ArbGasInfo`'s `getPricesInWei()` method.
 

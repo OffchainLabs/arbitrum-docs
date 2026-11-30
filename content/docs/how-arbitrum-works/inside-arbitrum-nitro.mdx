@@ -12,12 +12,12 @@ This document provides a deep dive into the design and rationale of <Term id="ar
 
 The majority of this document describes Arbitrum Rollup, the primary use case for Nitro, which runs on the <Term id="arbitrum-one">Arbitrum One</Term> chain. There is a variant use case, called <Term id="arbitrum-anytrust-protocol">AnyTrust</Term>, which is used by the <Term id="arbitrum-nova">Arbitrum Nova</Term> chain. AnyTrust is covered by a section at the end of this document.
 
-<Term id="arbitrum">Arbitrum</Term> is an <Term id="L2">L2</Term> scaling solution for Ethereum, offering a unique combination of benefits:
+<Term id="arbitrum">Arbitrum</Term> is an <Term id="layer-2-l2">L2</Term> scaling solution for Ethereum, offering a unique combination of benefits:
 
 - **<Term id="trustless">Trustless</Term> security**: security rooted in Ethereum, with any one party able to ensure correct Layer 2 results.
 - **Compatibility with Ethereum**: able to run unmodified EVM contracts and Ethereum <Term id="transaction">transactions</Term>.
 - **Scalability**: moving contracts' computation and storage off of the main Ethereum chain, allowing much higher throughput.
-- **Minimum cost**: designed and engineered to minimize the <Term id="L1">L1</Term> gas footprint of the system, minimizing per-transaction cost.
+- **Minimum cost**: designed and engineered to minimize the <Term id="layer-1-l1">L1</Term> gas footprint of the system, minimizing per-transaction cost.
 
 Nitro is a major upgrade to Arbitrum, improving over <Term id="arbitrum-classic">"classic" Arbitrum</Term> in several ways:
 
