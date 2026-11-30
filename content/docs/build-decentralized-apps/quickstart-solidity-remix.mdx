@@ -121,15 +121,15 @@ class VendingMachine {
     // Rule 1: The vending machine will distribute a cupcake to anyone who hasn't recently received one.
     const fiveSeconds = 5000;
     const userCanReceiveCupcake = this.cupcakeDistributionTimes[userId] + fiveSeconds <= Date.now();
-    if (userCanReceiveCupcake) {
-      this.cupcakeBalances[userId]++;
-      this.cupcakeDistributionTimes[userId] = Date.now();
-      console.log(`Enjoy your cupcake, ${userId}!`);
-      return true;
-    } else {
+    if (!userCanReceiveCupcake) {
       console.error('HTTP 429: Too Many Cupcakes (you must wait at least 5 seconds between cupcakes)');
       return false;
     }
+
+    this.cupcakeBalances[userId]++;
+    this.cupcakeDistributionTimes[userId] = Date.now();
+    console.log(`Enjoy your cupcake, ${userId}!`);
+    return true;
   }
 
   getCupcakeBalanceFor(userId) {
@@ -376,17 +376,17 @@ class VendingMachine {
     // Rule 1: The vending machine will distribute a cupcake to anyone who hasn't recently received one.
     const fiveSeconds = 5000;
     const userCanReceiveCupcake = this.cupcakeDistributionTimes[userId] + fiveSeconds <= Date.now();
-    if (userCanReceiveCupcake) {
-      this.cupcakeBalances[userId]++;
-      this.cupcakeDistributionTimes[userId] = Date.now();
-      console.log(`Enjoy your cupcake, ${userId}!`);
-      return true;
-    } else {
+    if (!userCanReceiveCupcake) {
       console.error(
         'HTTP 429: Too Many Cupcakes (you must wait at least 5 seconds between cupcakes)',
       );
       return false;
     }
+
+    this.cupcakeBalances[userId]++;
+    this.cupcakeDistributionTimes[userId] = Date.now();
+    console.log(`Enjoy your cupcake, ${userId}!`);
+    return true;
   }
 
   getCupcakeBalanceFor(userId) {
@@ -527,16 +527,14 @@ contract VendingMachine {
        uint fiveSecondsFromLastDistribution = _cupcakeDistributionTimes[userAddress] + 5 seconds;
        bool userCanReceiveCupcake = fiveSecondsFromLastDistribution <= block.timestamp;
 
-       if (userCanReceiveCupcake) {
-           // If enough time has passed, give them a cupcake and update their last distribution time
-           _cupcakeBalances[userAddress]++;
-           _cupcakeDistributionTimes[userAddress] = block.timestamp;
-           return true;
-       } else {
-           // If not enough time has passed, revert the transaction with an error message
-           // 'revert' cancels the transaction and returns the error message to the user
-           revert("HTTP 429: Too Many Cupcakes (you must wait at least 5 seconds between cupcakes)");
-       }
+       // If not enough time has passed, revert the transaction with an error message
+       // 'require' cancels the transaction and returns the error message to the user when its condition is false
+       require(userCanReceiveCupcake, "HTTP 429: Too Many Cupcakes (you must wait at least 5 seconds between cupcakes)");
+
+       // Enough time has passed: give them a cupcake and update their last distribution time
+       _cupcakeBalances[userAddress]++;
+       _cupcakeDistributionTimes[userAddress] = block.timestamp;
+       return true;
    }
 
    // Function to check how many cupcakes an address owns
