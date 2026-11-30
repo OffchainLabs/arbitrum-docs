@@ -43,7 +43,7 @@ export const docs = defineDocs({
     postprocess: {
       // The markdown mirrors and llms-full.txt, sliced from the authored source after the plugins
       // in lib/mdx-options.ts have recorded their edits (lib/llms-markdown.ts).
-      includeProcessedMarkdown: true,
+      includeProcessedMarkdown: { output: 'string' },
     },
     lastModified,
   },
