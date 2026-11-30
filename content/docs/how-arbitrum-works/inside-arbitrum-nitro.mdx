@@ -10,7 +10,7 @@ sme: mehdi salehi
 
 This document provides a deep dive into the design and rationale of <Term id="arbitrum-nitro">Arbitrum Nitro</Term>. This isn't API documentation, nor is it a guided tour of the code—look elsewhere for those. "Inside Arbitrum Nitro" is for people who want to understand Nitro's design.
 
-The majority of this document describes Arbitrum Rollup, the primary use case for Nitro, which runs on the <Term id="arbitrum-one">Arbitrum One</Term> chain. There is a variant use case, called <Term id="arbitrum-anytrust-protocol">AnyTrust</Term>, which is used by the <Term id="arbitrum-nova">Arbitrum Nova</Term> chain. AnyTrust is covered by a section at the end of this document.
+The majority of this document describes Arbitrum Rollup, the primary use case for Nitro, which runs on the <Term id="arbitrum-one">Arbitrum One</Term> chain. There is a variant use case, called <Term id="arbitrum-anytrust-chain">AnyTrust</Term>, which is used by the <Term id="arbitrum-nova">Arbitrum Nova</Term> chain. AnyTrust is covered by a section at the end of this document.
 
 <Term id="arbitrum">Arbitrum</Term> is an <Term id="layer-2-l2">L2</Term> scaling solution for Ethereum, offering a unique combination of benefits:
 
@@ -156,7 +156,7 @@ The most interesting new instruction is `ReadPreImage`, which takes as input a h
 
 For example, the state of a Nitro chain is maintained in Ethereum's state tree format, organized as a Merkle tree. Nodes of the tree are stored in a database, indexed by each node's Merkle hash. In Nitro, the state tree is kept outside of the State Transition Function storage, with the STF only knowing the root hash of the tree. Given the hash of a tree node, the STF can recover the tree node's contents by using `ReadPreImage`, relying on the fact that the full contents of the tree are publicly known and the nodes in the Ethereum state tree will always be smaller than the upper bound on preimage size. In this manner, the STF can arbitrarily read and write to the state tree, even though it stores only the root hash.
 
-`ReadPreImage` is also used to fetch the contents of recent <Term id="l2-block">L2 block</Term> headers, given the header hash. This is safe because the block headers are publicly known and have a bounded size. Since the original design, the `ReadPreImage` hash has expanded to support multiple preimage types beyond just Keccak hashes. The prover today recognizes four: Keccak-256 (used for the state tree and block headers above), SHA-256, and Ethereum versioned hash (the KZG <Term id="commitment">commitment</Term> of an EIP-4844 blob, used when batch data is posted as blobs and verified with a KZG proof), and a <Term id="data-availability-certificate">Data Availability Certificate</Term> hash (used by AnyTrust chains). In every case, the same safety conditions hold: the preimage is publicly recoverable and of bounded size.
+`ReadPreImage` is also used to fetch the contents of recent <Term id="l2-block">L2 block</Term> headers, given the header hash. This is safe because the block headers are publicly known and have a bounded size. Since the original design, the `ReadPreImage` hash has expanded to support multiple preimage types beyond just Keccak hashes. The prover today recognizes four: Keccak-256 (used for the state tree and block headers above), SHA-256, and Ethereum versioned hash (the KZG <Term id="history-commitment">commitment</Term> of an EIP-4844 blob, used when batch data is posted as blobs and verified with a KZG proof), and a <Term id="data-availability-certificate">Data Availability Certificate</Term> hash (used by AnyTrust chains). In every case, the same safety conditions hold: the preimage is publicly recoverable and of bounded size.
 
 The "hash <Term id="oracle">oracle</Term> trick" of storing the Merkle hash of a data structure and relying on protocol participants to store the full structure to support fetch-by-hash of its contents dates back to the original Arbitrum design.
 
@@ -223,7 +223,7 @@ You might wonder why we need the rollup protocol. If everyone already knows the 
 
 With those preliminaries behind us, let's jump into the details of the rollup protocol.
 
-The parties that participate in the protocol are called _validators_. Some validators choose to be <Term id="bonder">bonders</Term>—they place a deposit that they can recover if they're not caught cheating. In the common case, it's expected that only one validator will be bonded, since as long as it's staked on the current outcome, and there are no conflicting claims, there's no need for other parties to bond or take any action.
+The parties that participate in the protocol are called _validators_. Some validators choose to be <Term id="bonding">bonders</Term>—they place a deposit that they can recover if they're not caught cheating. In the common case, it's expected that only one validator will be bonded, since as long as it's staked on the current outcome, and there are no conflicting claims, there's no need for other parties to bond or take any action.
 
 With the deployment of <Term id="bold">BoLD</Term>, validation is permissionless: anyone can post an assertion, bond, and defend the chain. (A chain may still keep an optional validator allowlist enabled as a safety measure during early stages; this is a toggle in the rollup contracts, not a requirement of the protocol.) "<Term id="watchtower-validator">Watchtower validators</Term>," who monitor the chain but don't take any onchain actions, can be run permissionlessly (see "validators" below).
 
@@ -231,7 +231,7 @@ The key security property of the rollup protocol is that any one <Term id="hones
 
 ### The Rollup chain
 
-The rollup protocol tracks a chain of claims about the L2 state—we'll call these [assertions](/how-arbitrum-works/deep-dives/assertions). They're not the same as Layer 1 Ethereum blocks, and also not the same as Layer 2 (Nitro) blocks. You can think of these assertions as forming a tree of claims about the chain's history, which the <Term id="arbitrum-rollup-protocol">Arbitrum Rollup Protocol</Term> manages and oversees.
+The rollup protocol tracks a chain of claims about the L2 state—we'll call these [assertions](/how-arbitrum-works/deep-dives/assertions). They're not the same as Layer 1 Ethereum blocks, and also not the same as Layer 2 (Nitro) blocks. You can think of these assertions as forming a tree of claims about the chain's history, which the <Term id="arbitrum-rollup-chain">Arbitrum Rollup Protocol</Term> manages and oversees.
 
 Validators can propose assertions. A new assertion is initially unresolved. Eventually, every assertion will be _resolved_ by being either _confirmed_ or _rejected_. The confirmed assertions constitute the chain's confirmed history.
 
@@ -280,7 +280,7 @@ Whenever rival assertions exist, anyone—not just the proposers—can open a ch
 
 A challenge is played over the _edges_. An edge is a claim that the machine can advance from one state to another over some range of steps. Each participant who wants to defend a position creates a _layer-zero edge_ (posting a mini-stake) and then [**bisects**](/how-arbitrum-works/bold/how-bold-bisection-works) it by posting the claimed midpoint state, splitting the edge into two half-size child edges. Rivals do the same to their own edges. Because the protocol is all-vs-all, many edges can be developed in parallel, and, crucially, the honest participant only needs to keep bisecting towards the truth—it does not need a specific opponent to "take a turn." Each edge accumulates time only while it is _unrivaled_; an edge whose unrivaled <Term id="timer">timer</Term> reaches the challenge period is confirmable. This is how BoLD bounds the total delay: an adversary can create rivals, but doing so does not buy unbounded time.
 
-<Term id="dissection">Dissection</Term> proceeds across several levels—first over Layer 2 blocks, then over progressively finer ranges of WAVM instructions (a block level, one or more big-step levels, and a small-step level)—until an edge represents a single step of execution. The final edge is confirmed by a **one-step proof**, checked onchain by the one-step proof entry contract, which determines who was telling the truth about that one instruction.
+<Term id="bisection">Dissection</Term> proceeds across several levels—first over Layer 2 blocks, then over progressively finer ranges of WAVM instructions (a block level, one or more big-step levels, and a small-step level)—until an edge represents a single step of execution. The final edge is confirmed by a **one-step proof**, checked onchain by the one-step proof entry contract, which determines who was telling the truth about that one instruction.
 
 The two subsections below give the classic two-party intuition for _why_ dissection works. They describe a simplified Alice-vs-Bob game; in BoLD, the same logic applies, generalized so that any number of parties can compete and the honest party always has a winning line of play.
 
@@ -330,7 +330,7 @@ Not all nodes will choose to do this. Because the rollup protocol doesn't decide
 
 Every validator can choose its own approach, but we expect validators to follow three common strategies:
 
-- The _<Term id="active-validator">active validator</Term>_ strategy tries to advance the state of the chain by proposing new assertions. An active validator is always staked, since creating an assertion requires staking. A chain really only needs one honest active validator; any more is an inefficient use of resources. For the Arbitrum One chain, Offchain runs an active validator.
+- The _<Term id="proposer">active validator</Term>_ strategy tries to advance the state of the chain by proposing new assertions. An active validator is always staked, since creating an assertion requires staking. A chain really only needs one honest active validator; any more is an inefficient use of resources. For the Arbitrum One chain, Offchain runs an active validator.
 - The _<Term id="defensive-validator">defensive validator</Term>_ strategy watches the rollup protocol operate. If only correct assertions are proposed, this strategy doesn't stake. But if an incorrect assertion is proposed, this strategy intervenes by posting a correct assertion or staking on a correct assertion posted by another party. This strategy avoids staking when things are going well, but if someone is dishonest, it stakes in order to defend the correct outcome.
 - The _watchtower validator_ strategy never stakes. It watches the rollup protocol and, if an incorrect assertion is proposed, raises the alarm (by whatever means it chooses) so others can intervene. This strategy assumes that other parties willing to stake will intervene to take some of the dishonest proposer's stake, and that this can occur within the challenge period. (In practice, this will allow several days for a response.)
 
@@ -435,7 +435,7 @@ Fortunately, we have another method for L1-to-L2 calls that is more robust again
 
 When saving a transaction for retry, Nitro records the sender's address, destination address, callvalue, and calldata. All of this is saved, and the callvalue is deducted from the sender's account and (logically) attached to the saved transaction.
 
-If the <Term id="retryable-redeem">redemption</Term> succeeds, the transaction is completed, a receipt is issued, and the `ticketID` is canceled and can't be used again. If the redemption fails, for example, because the packaged transaction fails, the redemption reports failure, and the `ticketID` remains available for redemption.
+If the <Term id="retryable-ticket">redemption</Term> succeeds, the transaction is completed, a receipt is issued, and the `ticketID` is canceled and can't be used again. If the redemption fails, for example, because the packaged transaction fails, the redemption reports failure, and the `ticketID` remains available for redemption.
 
 Normally, the original submitter tries to ensure their transaction succeeds immediately, so it never needs to be recorded or retried. For example, our "token deposit" use case above should, in the happy, common case, still require only a single user signature. If this initial execution fails, the `ticketID` will still exist as a backstop, which others can redeem later.
 

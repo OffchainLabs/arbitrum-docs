@@ -183,7 +183,7 @@ Recovers the full batch payload data from a certificate. Called during normal no
 
 4. **Verify data integrity**:
 
-   - Check that the data matches the <Term id="commitment">commitment</Term> in the certificate
+   - Check that the data matches the <Term id="history-commitment">commitment</Term> in the certificate
    - Example: `sha256(data) == certificate.dataHash`
 
 5. **Return the payload** or error
