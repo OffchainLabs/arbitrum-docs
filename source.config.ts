@@ -42,7 +42,9 @@ export const docs = defineDocs({
     schema: arbitrumPageSchema,
     postprocess: {
       // The markdown mirrors and llms-full.txt, sliced from the authored source after the plugins
-      // in lib/mdx-options.ts have recorded their edits (lib/llms-markdown.ts).
+      // in lib/mdx-options.ts have recorded their edits (lib/llms-markdown.ts). `output: 'string'`
+      // keeps the export a string. The default for a collection is a function, and
+      // `getText('processed')` prints that as `<_markdown />` in a dynamic collection.
       includeProcessedMarkdown: { output: 'string' },
     },
     lastModified,
