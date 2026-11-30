@@ -86,11 +86,11 @@ For the full protocol, read the [BoLD gentle introduction](/how-arbitrum-works/b
 
 There is a delay, but it applies to one action, not to everyday activity.
 
-| Action                                   | Delay                                                      |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| Withdraw funds from Arbitrum to Ethereum | Yes, typically <Var name="arbOneDisputeWindowDays" /> days |
-| Use a third-party fast bridge            | No, for a fee                                              |
-| Deposit funds from Ethereum to Arbitrum  | No                                                         |
+| Action                                                                    | Delay                                                      |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Withdraw funds from Arbitrum to Ethereum                                  | Yes, typically <Var name="arbOneDisputeWindowDays" /> days |
+| Use a third-party <Term id="fast-exit--liquidity-exit">fast bridge</Term> | No, for a fee                                              |
+| Deposit funds from Ethereum to Arbitrum                                   | No                                                         |
 
 The <Term id="challenge-period">challenge period</Term> delays withdrawals back to Ethereum because that is the point where you cross a trust boundary. It does not affect the transactions you send inside Arbitrum.
 

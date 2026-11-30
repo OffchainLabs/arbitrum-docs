@@ -75,7 +75,7 @@ To help illustrate what this all looks like in practice, let's go through the st
 
 <Callout type="info">
 
-`arbSomeERC20Token` is an instance of [`StandardArbERC20`](https://github.com/OffchainLabs/token-bridge-contracts/blob/main/contracts/tokenbridge/arbitrum/StandardArbERC20.sol), which includes `bridgeMint` and `bridgeBurn` methods only callable by the `L2ERC20Gateway`.
+`arbSomeERC20Token` is a <Term id="standard-arbtoken">standard arb-token</Term>, an instance of [`StandardArbERC20`](https://github.com/OffchainLabs/token-bridge-contracts/blob/main/contracts/tokenbridge/arbitrum/StandardArbERC20.sol), which includes `bridgeMint` and `bridgeBurn` methods only callable by the `L2ERC20Gateway`.
 
 </Callout>
 
@@ -87,7 +87,7 @@ To help illustrate what this all looks like in practice, let's go through the st
 
 ## The Arbitrum generic-custom gateway
 
-Just because a token has requirements beyond the offerings of the standard **ERC-20** gateway, that doesn't necessarily mean that a unique gateway needs to be tailor-made for the token in question. Our generic-custom gateway is flexible enough to be suitable for most (but not necessarily all) custom fungible token needs. As a general rule:
+Just because a token has requirements beyond the offerings of the standard **ERC-20** gateway, that doesn't necessarily mean that a unique gateway needs to be tailor-made for the token in question. Our <Term id="genericcustom-gateway">generic-custom gateway</Term> is flexible enough to be suitable for most (but not necessarily all) custom fungible token needs. As a general rule:
 
 **If your custom token can increase its supply (i.e., mint) directly on the child chain, and you want the child chain-minted tokens to be withdrawable back to the parent chain and recognized by the parent chain contract, it will probably require its own special gateway. Otherwise, the generic-custom gateway is likely the right solution for you!**
 
