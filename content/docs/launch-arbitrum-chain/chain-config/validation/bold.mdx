@@ -23,7 +23,7 @@ This document is currently in **public preview** and may change significantly as
 
 ### tldr;
 
-<Term id="bold">Arbitrum BoLD</Term> is an upgrade to the dispute protocol on <Term id="arbitrum-chains">Arbitrum chains</Term> that delivers both <Term id="permissionless-validation">permissionless validation</Term> and core security benefits. As with all features on the Arbitrum stack, Arbitrum chains can adopt BoLD at their own discretion and on their own timeline. To upgrade to BoLD, it is required to upgrade both the Nitro node software and the Rollup's smart contracts on its <Term id="parent-chain">parent chain</Term>.
+<Term id="bold">Arbitrum BoLD</Term> is an upgrade to the dispute protocol on <Term id="arbitrum-chain">Arbitrum chains</Term> that delivers both <Term id="permissionless-validation">permissionless validation</Term> and core security benefits. As with all features on the Arbitrum stack, Arbitrum chains can adopt BoLD at their own discretion and on their own timeline. To upgrade to BoLD, it is required to upgrade both the Nitro node software and the Rollup's smart contracts on its <Term id="parent-chain">parent chain</Term>.
 
 ### Recommended Adoption Path
 
@@ -35,13 +35,13 @@ It is strongly recommended that existing and prospective Arbitrum chains upgrade
 
 </Callout>
 
-Below is a quick breakdown of the benefits of permissioned BoLD vs. permissionless BoLD for your <Term id="arbitrum-chain">Arbitrum chain</Term>:
+Below is a quick breakdown of the benefits of permissioned BoLD vs. permissionless BoLD for your Arbitrum chain:
 
-<ImageZoom src="/img/orbit-bold-orbit-permissionless-vs-permissioned.png" alt="AEP scenario 1" className="img-600px" />
+<ImageZoom src="/img/orbit-bold-orbit-permissionless-vs-permissioned.png" width={3000} height={1988} alt="AEP scenario 1" className="img-600px" />
 
 ### Benefits of adopting Arbitrum BoLD
 
-Arbitrum BoLD enables an <Term id="arbitrum-chain">Arbitrum chain</Term> to be permissionlessly validated thanks to several key improvements to the existing dispute protocol. These key improvements benefit an Arbitrum chain even if <Term id="validator">validator</Term> is kept permissioned on a BoLD-enabled Arbitrum chain.
+Arbitrum BoLD enables an Arbitrum chain to be permissionlessly validated thanks to several key improvements to the existing dispute protocol. These key improvements benefit an Arbitrum chain even if <Term id="validator">validator</Term> is kept permissioned on a BoLD-enabled Arbitrum chain.
 
 Below are some benefits for an Arbitrum chain that come with adopting Arbitrum BoLD—**regardless of whether validation is kept permissioned or not**:
 
@@ -81,7 +81,7 @@ Enabling permissionless validation means that any entity can spin up a validator
 
 #### Risk of resource exhaustion attacks
 
-Where malicious entities can acquire and use more resources than honest parties can put together during a challenge. Such an attack can take many forms and includes both onchain and offchain computational/infra costs. For example, a well-coordinated attack on an Arbitrum chain could overwhelm honest parties if the malicious actors can spend more gas and computational power and acquire more of the bonding asset than the defenders can. This risk can be mitigated by a combination of high bond sizes, use of a price-independent bonding asset, use of a bonding asset with high liquidity, strong economic guarantees that attackers will lose most of their resources, sufficiently long challenge periods, and robust infrastructure operations and resources that can respond and scale up when necessary. More information on resource exhaustion attacks and how Arbitrum BoLD's design accounts for this risk can be found in [Section 6.1.4 of the BoLD whitepaper](https://arxiv.org/abs/2404.10491). We recommend teams consider a resource exhaustion ratio greater than 5 assuming very high <Term id="L1">L1</Term> gas costs (like 100 `gwei`/gas).
+Where malicious entities can acquire and use more resources than honest parties can put together during a challenge. Such an attack can take many forms and includes both onchain and offchain computational/infra costs. For example, a well-coordinated attack on an Arbitrum chain could overwhelm honest parties if the malicious actors can spend more gas and computational power and acquire more of the bonding asset than the defenders can. This risk can be mitigated by a combination of high bond sizes, use of a price-independent bonding asset, use of a bonding asset with high liquidity, strong economic guarantees that attackers will lose most of their resources, sufficiently long challenge periods, and robust infrastructure operations and resources that can respond and scale up when necessary. More information on resource exhaustion attacks and how Arbitrum BoLD's design accounts for this risk can be found in [Section 6.1.4 of the BoLD whitepaper](https://arxiv.org/abs/2404.10491). We recommend teams consider a resource exhaustion ratio greater than 5 assuming very high <Term id="layer-1-l1">L1</Term> gas costs (like 100 `gwei`/gas).
 
 #### Increased infrastructure costs and overhead
 
@@ -151,7 +151,7 @@ Note that this process expects your chain to use the canonical contracts. If you
 
 During the upgrade operation, the following actions will be performed:
 
-1. Upgrade the `Bridge`, `Inbox`, `RollupEventInbox`, `Outbox`, and `SequencerInbox` contracts to v3.1.0
+1. Upgrade the `Bridge`, `Inbox`, <Term id="rollup-event-inbox">`RollupEventInbox`</Term>, `Outbox`, and `SequencerInbox` contracts to v3.1.0
 2. Deploy the new v3.1.0 BoLD `ChallengeManager`
 3. Migrate the v2 Rollup contract into a new v3.1.0 Rollup contract address
 4. Set up the Rollup contract according to the new configuration and use the latest confirmed assertion on the old Rollup as the genesis of the new Rollup
