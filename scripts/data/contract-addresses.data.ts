@@ -34,7 +34,7 @@ export const chains: ReadonlyArray<Chain<ChainKey>> = [
 export const coreProxyAdmin: Record<ChainKey, string> = {
   arbOne: '0x554723262467F125Ac9e1cDFa9Ce15cc53822dbD',
   nova: '0x71D78dC7cCC0e037e12de1E50f5470903ce37148',
-  sepolia: '0x1ed74a4e4F4C42b86A7002e9951e98DBcC890686',
+  sepolia: '0xdd63bCAA89d7c3199Ef220c1Dd59C49F821078B8',
 };
 
 /** Fraud-proof contracts, deployed on the parent chain (L1). Key order is row order. */
@@ -83,9 +83,9 @@ export const resourceConstraintManager: AddressesByChain<ChainKey> = {
 /** Canonical factory contracts, deployed on the child chain (L2). Key order is row order. */
 export const factories: Record<string, Record<ChainKey, string>> = {
   RollupCreator: {
-    arbOne: '0xB90e53fd945Cd28Ec4728cBfB566981dD571eB8b',
-    nova: '0xF916Bfe431B7A7AaE083273F5b862e00a15d60F4',
-    sepolia: '0x5F45675AC8DDF7d45713b2c7D191B287475C16cF',
+    arbOne: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
+    nova: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
+    sepolia: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
   },
   TokenBridgeCreator: {
     arbOne: '0x2f5624dc8800dfA0A82AC03509Ef8bb8E7Ac000e',
