@@ -41,7 +41,7 @@ pnpm audit             # no advisory in the lockfile beyond auditConfig.ignoreGh
 pnpm lint              # ESLint over content/: the docs/* rules below, every <Var> and <Term> resolving, the page frontmatter schema
 pnpm vars:check        # the announcement banner keys in content/vars.json are valid
 pnpm references:check  # glossary ids are present and unique; no partial holding a <Term> is ESM-imported
-pnpm contracts:check   # the contract-address partial is current
+pnpm contracts:check   # the two contract-address partials are current
 pnpm gas-target:check # the gas-target partial matches scripts/data/gas-target.json
 pnpm faq:check         # the six FAQ partials match content/faq/*.json
 pnpm check-links       # internal links and #fragments resolve
@@ -51,7 +51,8 @@ pnpm format:check      # prettier (pnpm format writes)
 pnpm move-doc <from> <to> [--dry-run]  # move a page, rewrite links, update meta.json, add a redirect
 pnpm nitro:check-release               # report a newer Nitro release and stale pins, verify paths; --to <tag> is the only writer
 pnpm precompiles:generate              # precompile tables (:check compares)
-pnpm contracts:generate                # contract-address partial
+pnpm contracts:fetch                   # contract-address snapshot from the parent chains and the Chain SDK repo; then contracts:generate
+pnpm contracts:generate                # the two contract-address partials from the snapshot (:check compares)
 pnpm cli:generate                      # Nitro CLI flags page (:check compares)
 pnpm stylus:generate                   # Stylus by Example pages (:check compares)
 pnpm edge-challenge:fetch              # BoLD challenge snapshot in public/data/
@@ -65,7 +66,8 @@ CI (`.github/workflows/ci.yml`) runs the gates in one job, then `pnpm build` plu
 `scripts/static-docs-http.test.ts` against the running build in a second. There is no pre-commit
 hook. `upstream-refresh.yml` runs `nitro:check-release` and `precompiles:generate` on Mondays and
 opens a PR that gets no CI run of its own. `faq-refresh.yml` does the same on Mondays for the Notion FAQ snapshots,
-and `gas-target-refresh.yml` for the gas-target snapshot.
+`gas-target-refresh.yml` for the gas-target snapshot, and `contract-addresses-refresh.yml` for the
+contract-address snapshot.
 
 ## Frontmatter contract
 
@@ -138,7 +140,7 @@ entries do not carry this contract.
 - **Partials.** `content/partials/`, included with `<include cwd>content/partials/…</include>`
   from a page and file-relative from another partial. Write links inside a partial root-absolute;
   `check-links` checks those and reports a missing include with its line. Generated partials are
-  `precompile-tables/`, the contract-address partial, the gas-target partial, and the six FAQ
+  `precompile-tables/`, the two contract-address partials, the gas-target partial, and the six FAQ
   partials; edit their generators.
 - **Variables.** `content/vars.json`; no schema edit is needed to add a key. `docsRepositoryUrl`
   and `docsRepositoryBranch` are this repo's own GitHub identity, read by `gitConfig`.
