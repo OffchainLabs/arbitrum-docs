@@ -76,9 +76,12 @@ ESM-imported. That every `<Term>` and `<Reference>` id resolves to an entry is `
 pnpm contracts:check 2>&1
 ```
 
-Regenerates the contract-address partial (`content/partials/_reference-arbitrum-contract-addresses-partial.mdx`)
-from `@arbitrum/sdk` and `scripts/data/contract-addresses.data.ts`, and exits 1 with a line diff if
-the committed partial is stale. Never hand-edit that partial; edit the generator or its data file.
+Regenerates the two contract-address partials
+(`content/partials/_reference-arbitrum-contract-addresses-partial.mdx` and
+`content/partials/_reference-canonical-factory-contracts-partial.mdx`) from `@arbitrum/sdk`, the
+snapshot `scripts/data/contract-addresses.json` and `scripts/data/contract-addresses.data.ts`, and
+exits 1 with a line diff if a committed partial is stale. Never hand-edit a partial or the
+snapshot; run `pnpm contracts:fetch`, or edit the generator or its data file.
 
 ### 7. Variables
 

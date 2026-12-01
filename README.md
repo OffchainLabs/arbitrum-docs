@@ -337,7 +337,7 @@ pnpm check-links         # broken internal doc links and MDX fragments
 pnpm lint                # ESLint over content/: MDX structural defects, <Var> and <Term> names, frontmatter
 pnpm vars:check          # the announcement banner keys in content/vars.json are valid
 pnpm references:check    # glossary ids present and unique; no partial with a <Term> is ESM-imported
-pnpm contracts:check     # the contract-address partial is current
+pnpm contracts:check     # the two contract-address partials are current
 pnpm gas-target:check   # the gas-target partial matches scripts/data/gas-target.json
 pnpm faq:check           # the six FAQ partials match content/faq/*.json
 pnpm format:check        # prettier (pnpm format writes)
@@ -359,7 +359,7 @@ manual selection.
 - Theme tokens are `--color-fd-*` (Fumadocs). Never `--ifm-*` (legacy Docusaurus).
 - Route constants live in `lib/shared.ts`. Reference these rather than hardcoding paths.
 - Never hand-edit generated files: `.source/`, the `AUTO-GENERATED` block in
-  `redirects.config.ts`, the precompile tables and contract-address partial, the generated region
+  `redirects.config.ts`, the precompile tables and contract-address partials, the generated region
   of the Nitro CLI flags page, and every page under `content/docs/stylus/stylus-by-example/`
   (republished from
   [`offchainlabs/stylus-by-example`](https://github.com/offchainlabs/stylus-by-example) by
