@@ -31,7 +31,8 @@ page shows on the next request. An edit to a partial, or to a `{var:…}` placeh
 `content/vars.json`, does not reach a page that is already compiled: save any page under
 `content/docs/` with a change, or restart `pnpm dev`. `<Var>` text in prose updates on its own.
 
-Node 22 (`>=22.18 <23`) · pnpm 10. Other Node majors are rejected by `engines`.
+Node 26 (`>=26.13 <27`) · pnpm 10. On another Node major, pnpm prints an `Unsupported engine`
+warning and continues.
 
 Python 3.9 or newer must be available as `python3` for `pnpm test`, which runs the brand-helper
 security tests alongside the TypeScript suites. Those Python tests use only the standard library.

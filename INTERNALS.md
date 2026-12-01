@@ -1037,7 +1037,7 @@ server-side, so it works locally with the key set.
 
 ## Scripts are TypeScript, run by Node
 
-Every script, test, data table and root config is TypeScript that Node 22.18 or later runs
+Every script, test, data table and root config is TypeScript that Node runs
 directly (`node scripts/x.ts`). There is no tsx, ts-node, `.mjs` or `.js`. The one exception is the
 analytics consent suites in `lib/*.test.ts`, which vitest runs (see [Analytics](#tests)).
 
@@ -1049,9 +1049,11 @@ analytics consent suites in `lib/*.test.ts`, which vitest runs (see [Analytics](
 - PostCSS is configured in the `postcss` key of `package.json`. Next ignores a `postcss.config.ts`
   silently, and Tailwind would stop compiling.
 
-Node 22 is stated in three places that must agree: `engines.node`, the `node-version` key in each
-workflow that sets up Node (`ci.yml`, `upstream-refresh.yml` and `nitro-bump.yml`), and the Vercel
-project's Node.js Version setting, which is set by hand.
+Node 26 is stated in two places that must agree: `engines.node` and the `node-version` key in each
+workflow that sets up Node (`ci.yml`, `upstream-refresh.yml`, `nitro-bump.yml`, `faq-refresh.yml`
+and `gas-target-refresh.yml`). Vercel reads `engines.node`, which overrides the project's Node.js
+Version setting. pnpm only warns when Node is outside the range, so CI and Vercel are what hold
+the version.
 Never bypass `engines`.
 
 Dependencies in `package.json` take caret ranges; `pnpm-lock.yaml` decides what installs, and CI
