@@ -137,7 +137,7 @@ contract DeployToken is Script {
 
    ```
    PRIVATE_KEY=your_private_key_here
-   ARBITRUM_SEPOLIA_RPC_URL=https://sepolia.arbitrum.io/rpc
+   ARBITRUM_SEPOLIA_RPC_URL=https://sepolia-rollup.arbitrum.io/rpc
    ARBITRUM_ONE_RPC_URL=https://arb1.arbitrum.io/rpc
    ARBISCAN_API_KEY=your_arbiscan_api_key_here
    ```
@@ -266,7 +266,7 @@ A list of chain IDs is available on the [Chain Info page](/chain-info#arbitrum-p
        --verify
    ```
 
-   - Uses `https://sepolia.arbitrum.io/rpc` (RPC URL).
+   - Uses `https://sepolia-rollup.arbitrum.io/rpc` (RPC URL).
    - Chain ID: 421614.
    - Verifies on [Sepolia Arbiscan](https://sepolia.arbiscan.io/).
 
@@ -289,7 +289,7 @@ A list of chain IDs is available on the [Chain Info page](/chain-info#arbitrum-p
 ## Arbitrum-specific configurations
 
 - **RPC URLs**:
-  - Arbitrum Sepolia: `https://sepolia.arbitrum.io/rpc`
+  - Arbitrum Sepolia: `https://sepolia-rollup.arbitrum.io/rpc`
   - Arbitrum One: `https://arb1.arbitrum.io/rpc`
 - **Chain IDs**: Arbitrum Sepolia: 421614; Arbitrum One: 42161.
 - **Contract Addresses**: Logged in console output after deployment (e.g., `console.log("Token deployed to:", address(token));`).
