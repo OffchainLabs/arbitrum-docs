@@ -27,12 +27,13 @@ minimumReleaseAgeExclude:
 # Security fixes for transitive packages whose parents pin a vulnerable version. CI runs
 # `pnpm audit`; drop an override once `pnpm why <package>` shows every parent allows the fix.
 # - ws@8: @ethersproject/providers 5.8.0 (ethers 5, through @arbitrum/sdk) pins ws 8.18.0
-#   (GHSA-96hv-2xvq-fx4p, GHSA-58qx-3vcg-4xpx). ethers 5.8.0 is the last v5 release.
+#   (GHSA-96hv-2xvq-fx4p, GHSA-58qx-3vcg-4xpx, and GHSA-37g9-w4hg-h9qr, fixed in 8.23.0).
+#   ethers 5.8.0 is the last v5 release.
 # - katex: rehype-katex 7.0.1 and micromark-extension-math 3.1.0 ask for ^0.16.0
 #   (GHSA-238p-pmpm-9mq7, fixed in 0.18.2). `$katex` follows the direct dependency in
 #   package.json, so rehype-katex renders with the version whose CSS app/layout.tsx imports.
 overrides:
-  ws@8: 8.21.0
+  ws@8: 8.23.0
   katex: $katex
 
 # @offchainlabs/prettier-config 0.3.0 (the latest) declares a peer of
@@ -55,8 +56,14 @@ peerDependencyRules:
 #   service) through repeated extglobs. 4.0.7 is the latest release. It comes from fumadocs-core
 #   (through tinyglobby), fumadocs-mdx, vite and vitest, which match glob patterns that this
 #   repo writes, not visitor input. Remove the entry once a patched picomatch ships.
+# - GHSA-c859-jr93-m5j4 (moderate): minimatch 11.0.7 and below, where `minimatch.escape()` returns
+#   a pattern that does not match its input literally. 9.x has no patched release. It comes from
+#   @trivago/prettier-plugin-sort-imports (9.0.9), which asks for ^9.0.0 and never calls
+#   `escape()`: it only calls `minimatch()` on `importOrderExclude` patterns, an option this repo
+#   does not set. Remove the entry once the plugin allows minimatch 11.
 auditConfig:
   ignoreGhsas:
     - GHSA-848j-6mx2-7j84
     - GHSA-g3hv-75wg-m249
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-c859-jr93-m5j4
