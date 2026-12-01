@@ -117,6 +117,8 @@ ArbOS 61 includes several bug fixes and improvements to Stylus. It also removes 
 
 Contracts that rely on multi-value WASM can no longer be activated or reactivated. Chain owners and Stylus developers should confirm their contracts do not depend on the extension before upgrading.
 
+Additionally, ArbOS 61 increments the Stylus version from 2 to 3, so re-activation of already deployed Stylus contracts is required. You can do this using cargo-stylus or the ArbWasm precompile. If a contract isn't reactivated, it becomes uncallable.
+
 ### Gas refund logic fix — the reason for the version bump to ArbOS 61
 
 **This applies to every chain that upgrades to ArbOS 61.**
@@ -130,7 +132,7 @@ ArbOS 61 is otherwise identical in scope to the ArbOS 60 Elara proposal: no feat
 ### Activation
 
 - **Arbitrum Sepolia** activated ArbOS 61 on Monday, June 29, 2026 at 15:00 UTC.
-- **Arbitrum One and Arbitrum Nova** will activate ArbOS 61 on **Thursday, August 20, 2026 at 17:00 UTC**. Node operators must be running Nitro v3.11.3 ahead of that time to keep syncing the chain. The upgrade was approved by Constitutional AIP: the onchain vote opened on July 16, 2026, closed on July 30, 2026, and passed, followed by the timelock period set out in the ArbitrumDAO Constitution. Executed activation timestamps are recorded in the Arbitrum DAO [network upgrades table](https://docs.arbitrum.foundation/network-upgrades).
+- **Arbitrum One and Arbitrum Nova** activated ArbOS 61 on **Thursday, August 20, 2026 at 17:00 UTC**. Node operators must be running Nitro v3.11.3. The upgrade was approved by Constitutional AIP: the onchain vote opened on July 16, 2026, closed on July 30, 2026, and passed, followed by the timelock period set out in the ArbitrumDAO Constitution. Executed activation timestamps are recorded in the Arbitrum DAO [network upgrades table](https://docs.arbitrum.foundation/network-upgrades).
 
 ### Reference links for this revision
 
@@ -143,8 +145,7 @@ ArbOS 61 is otherwise identical in scope to the ArbOS 60 Elara proposal: no feat
 - [Deploying contracts larger than 24 KB](/stylus/cli-tools/overview#deploying-contracts-larger-than-24-kb) — fragmented deployment flow for Stylus contracts above the 24 KB limit
 - [Trail of Bits ArbOS 60/61 code review, July 10, 2026](/audit-reports/2026_07_10_trail_of_bits_arbitrum_arbos_60_61_code_review_final_comprehensive_report.pdf)
 - [Guide for how to upgrade ArbOS on your Arbitrum chain](/launch-arbitrum-chain/operate/arbos-upgrade)
-- [README for how to upgrade your rollup contracts to support ArbOS 61 on your chain](https://github.com/OffchainLabs/orbit-actions?tab=readme-ov-file#nitro-contracts-upgrades)
+- [README for how to upgrade your rollup contracts to support ArbOS 61 on your chain](https://github.com/OffchainLabs/arbitrum-chain-actions?tab=readme-ov-file#nitro-contracts-upgrades)
 - [Nitro releases](https://github.com/OffchainLabs/nitro/releases)
 - [nitro-contracts releases](https://github.com/OffchainLabs/nitro-contracts/releases)
 - [ArbOS 51 Dia release notes](/run-a-node/arbos-releases/arbos51)
-- [Forum post for ArbOS upgrades](https://forum.arbitrum.foundation/t/arbitrum-arbos-upgrades/19695)
