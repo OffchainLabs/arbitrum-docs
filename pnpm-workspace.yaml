@@ -19,6 +19,10 @@ strictDepBuilds: true
 # For an urgent fix that cannot wait (a security release, as dependabot.yml also allows), list the
 # package under `minimumReleaseAgeExclude` in the same change that bumps it, and remove it after.
 minimumReleaseAge: 10080
+# - cross-spawn: 7.1.0 (2026-11-28) fixes GHSA-ghv9-86vm-4v8m (critical), reached through eslint
+#   and @ai-sdk/mcp, which both allow ^7.0.6. Remove this entry after 2026-12-06.
+minimumReleaseAgeExclude:
+  - cross-spawn
 
 # Security fixes for transitive packages whose parents pin a vulnerable version. CI runs
 # `pnpm audit`; drop an override once `pnpm why <package>` shows every parent allows the fix.
