@@ -609,17 +609,19 @@ curl -L https://foundry.paradigm.xyz | bash && anvil
 <Accordions>
 <Accordion title="Once you've run the above commands, you should see a prompt showing what test accounts automatically were generated for you and other infos about your local Anvil testnet.">
 
-```shell
+```text
+                            _   _
                             (_) | |
       __ _   _ __   __   __  _  | |
      / _` | | '_ \  \ \ / / | | | |
     | (_| | | | | |  \ V /  | | | |
      \__,_| |_| |_|   \_/   |_| |_|
 
-    0.2.0 (7f0f5b4 2024-08-08T00:19:07.020431000Z)
+    1.10.1 (7c15a1dd0c 2026-11-26T19:03:37.081103000Z)
     https://github.com/foundry-rs/foundry
 
-# Available Accounts
+Available Accounts
+==================
 
 (0) 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 (10000.000000000000000000 ETH)
 (1) 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 (10000.000000000000000000 ETH)
@@ -632,7 +634,8 @@ curl -L https://foundry.paradigm.xyz | bash && anvil
 (8) 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f (10000.000000000000000000 ETH)
 (9) 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (10000.000000000000000000 ETH)
 
-# Private Keys
+Private Keys
+==================
 
 (0) 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 (1) 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
@@ -645,14 +648,38 @@ curl -L https://foundry.paradigm.xyz | bash && anvil
 (8) 0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97
 (9) 0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6
 
-# Wallet
+Wallet
+==================
+Mnemonic:          test test test test test test test test test test test junk
+Derivation path:   m/44'/60'/0'/0/
 
-Mnemonic: test test test test test test test test test test test junk
-Derivation path: m/44'/60'/0'/0/
 
-# Chain ID
+Chain ID
+==================
 
-31337.
+31337
+
+Base Fee
+==================
+
+1000000000
+
+Gas Limit
+==================
+
+30000000
+
+Genesis Timestamp
+==================
+
+1796123954
+
+Genesis Number
+==================
+
+0
+
+Listening on 127.0.0.1:8545
 ```
 
 </Accordion>
@@ -691,26 +718,15 @@ You should see a balance of 10,000 **ETH**. Keep your private key handy; we'll u
 
 As we interact with our cupcake vending machine, we'll use Metamask's network selector dropdown to choose which network our cupcake transactions get sent to. We'll leave the network set to `Localhost 8545` for now.
 
-### Connect Remix to Metamask
-
-In the last step, we'll connect Remix to Metamask so we can deploy our smart contract to the local chain using Remix.
-
-<Accordions>
-  <Accordion title="Connect remix to Metamask">![](/img/apps-remix-connect-metamask-2025-01-13.gif)</Accordion>
-</Accordions>
-
-At this point, we're ready to deploy our smart contract to any chain we want.
-
 ### Deploy the smart contract to your local chain
 
-- In MetaMask, ensure that the `Localhost` network is selected.
-- In Remix, deploy the `VendingMachine` contract to the `Localhost` network, then go to the "Deploy & Run Transactions" tab and click "Deploy."
+1. In Remix, click **Deploy** in the left sidebar.
+2. In the **Environment** dropdown, select **Custom - External Http Provider**.
+3. When Remix asks for the RPC endpoint, keep the default `http://127.0.0.1:8545`, the address anvil listens on, and confirm.
+4. Click **Deploy**.
+5. Under **Deployed Contracts**, copy the contract address shown in the **VendingMachine** entry.
 
-<Accordions>
-  <Accordion title="Deploy the VendingMachine contract to the Localhost network">![](/img/apps-remix-deploy-to-local-chain-2025-01-14.gif)</Accordion>
-</Accordions>
-
-Then copy and paste your **contract address** below and click **Get cupcake!**. A prompt should ask you to sign a transaction that gives you a cupcake.
+Then paste your **contract address** below and click **Get cupcake!**. A prompt should ask you to sign a transaction that gives you a cupcake.
 
 <VendingMachine id="smart-local-cupcakes" type="web3-localhost" />
 
@@ -756,19 +772,27 @@ Click Metamask's **Network selector** dropdown, and then click the **Add Network
 
 As we interact with the cupcake vending machine, we'll use Metamask's network selector dropdown to determine which network our cupcake transactions are sent to.
 
-Next, let's deposit some **ETH** into the wallet corresponding to the private key we added to Remix. At the time of this quickstart's writing, the easiest way to acquire **ETH** is to bridge Sepolia **ETH** from Ethereum's parent chain Sepolia network to Arbitrum's child chain Sepolia network:
+Next, add some **ETH** to your MetaMask account on Arbitrum Sepolia. Remix has no wallet of its own: for this deploy, Remix connects through MetaMask and deploys from your MetaMask account.
 
-1. Use a parent chain Sepolia **ETH** faucet like [sepoliafaucet.com](https://sepoliafaucet.com/) to acquire some testnet **ETH** on parent chain Sepolia.
-2. Bridge your parent chain Sepolia **ETH** into Arbitrum child chain using [the Arbitrum bridge](https://bridge.arbitrum.io/).
+<Callout type="warn" title="Use your own account, not the anvil test account">
 
-Once you've acquired some **ETH**, you'll be able to deploy your smart contract to Arbitrum's Sepolia testnet.
-You can proceed exactly as with the local testnet.
+Anvil's test private keys are public. If you send **ETH** to an anvil test account on a public network, anyone can take it. Fund and deploy from an account you created in MetaMask.
 
-1. Connect Remix to the Arbitrum Sepolia testnet
-2. Compile your vending machine contract
-3. Deploy your vending machine contract to the Arbitrum Sepolia testnet
+</Callout>
 
-In this last step, your compiled smart contract will be deployed through the RPC endpoint corresponding to "Arbitrum Sepolia" in MetaMask (MetaMask uses [INFURA](https://www.infura.io)'s nodes as endpoints).
+1. Copy your account address from MetaMask.
+2. Request Arbitrum Sepolia **ETH** for that address from a faucet in the [faucet list](/chain-info#faucet-list).
+3. If the faucet gives you Sepolia **ETH** on Ethereum instead, move it to Arbitrum Sepolia with [the Arbitrum bridge](https://bridge.arbitrum.io/).
+
+Once your account holds some **ETH**, deploy your contract to Arbitrum Sepolia:
+
+1. In MetaMask, select the **Arbitrum Sepolia** network and your funded account.
+2. In Remix, click **Deploy** in the left sidebar.
+3. In the **Environment** dropdown, select **Browser Extension**, then approve the connection in MetaMask.
+4. Click **Deploy**, then confirm the transaction in MetaMask.
+5. Under **Deployed Contracts**, copy the contract address shown in the **VendingMachine** entry.
+
+MetaMask signs the deploy with your account and sends it to the Arbitrum Sepolia RPC URL you added.
 
 Congratulations! You've just deployed **business logic and data** to Arbitrum Sepolia. This logic and data will be hashed and submitted within a transaction to Ethereum's parent chian Sepolia network, and then it will be mirrored across all nodes in the Sepolia network[^6].
 
