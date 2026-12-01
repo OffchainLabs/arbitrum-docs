@@ -16,7 +16,7 @@ Most routing problems in this guide trace back to a single behavior: the <Term i
 
 Each side of the bridge has a router (`L1GatewayRouter` on the <Term id="parent-chain">parent chain</Term>, `L2GatewayRouter` on the <Term id="child-chain">child chain</Term>) holding an `l1TokenToGateway` mapping from a parent chain token address to the gateway that handles it.
 
-The mapping isn't a list of every bridgeable token. It holds only the tokens that someone registered to a <Term id="token-gateway">custom gateway</Term>, so a given **ERC-20** token may or may not have an entry. When you bridge a token, the router calls `getGateway`, which resolves in this order:
+The mapping isn't a list of every bridgeable token. It holds only the tokens that someone registered to a <Term id="custom-gateway">custom gateway</Term>, so a given **ERC-20** token may or may not have an entry. When you bridge a token, the router calls `getGateway`, which resolves in this order:
 
 1. If `l1TokenToGateway` has an entry for the token, use that gateway.
 2. If it has no entry, fall back to `defaultGateway`—the <Term id="standarderc20-gateway">standard **ERC-20** gateway</Term>.
