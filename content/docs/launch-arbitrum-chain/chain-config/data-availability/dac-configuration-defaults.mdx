@@ -126,16 +126,16 @@ The <Term id="parent-chain">parent chain</Term> connection settings (`parent-cha
 
 ### `node.da.anytrust.rest-aggregator.sync-to-storage`
 
-| Key                            | Default    | Description                                                              |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------ |
-| `delay-on-error`               | `1s`       | Wait time before retrying after sync error                               |
-| `eager`                        | `false`    | Eagerly sync batch data using <Term id="L1">L1</Term> as index (vs lazy) |
-| `eager-lower-bound-block`      | —          | Starting L1 block for eager sync (only if no prior state)                |
-| `ignore-write-errors`          | `true`     | Log-only on write failures during sync                                   |
-| `parent-chain-blocks-per-read` | `100`      | Max L1 blocks to read per eager sync poll                                |
-| `retention-period`             | `360h0m0s` | How long to retain synced data                                           |
-| `state-dir`                    | —          | Directory to persist sync progress                                       |
-| `sync-expired-data`            | `true`     | Sync expired data (needed for mirror configs)                            |
+| Key                            | Default    | Description                                                                      |
+| ------------------------------ | ---------- | -------------------------------------------------------------------------------- |
+| `delay-on-error`               | `1s`       | Wait time before retrying after sync error                                       |
+| `eager`                        | `false`    | Eagerly sync batch data using <Term id="layer-1-l1">L1</Term> as index (vs lazy) |
+| `eager-lower-bound-block`      | —          | Starting L1 block for eager sync (only if no prior state)                        |
+| `ignore-write-errors`          | `true`     | Log-only on write failures during sync                                           |
+| `parent-chain-blocks-per-read` | `100`      | Max L1 blocks to read per eager sync poll                                        |
+| `retention-period`             | `360h0m0s` | How long to retain synced data                                                   |
+| `state-dir`                    | —          | Directory to persist sync progress                                               |
+| `sync-expired-data`            | `true`     | Sync expired data (needed for mirror configs)                                    |
 
 ### `node.da.anytrust.rpc-aggregator`
 
