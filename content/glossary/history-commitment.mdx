@@ -3,4 +3,6 @@ id: history-commitment
 title: 'History commitment'
 ---
 
-A Merkle-tree root committing to a sequence of execution states—either block hashes or instruction-level state hashes, depending on the level of the dispute. Each [BoLD](/glossary#bold) [edge](/glossary#edge) carries a start and end history commitment to represent a claim over a range of chain history.
+A Merkle-tree root committing to a sequence of execution states—either block hashes or instruction-level state hashes, depending on the level of the dispute. Each [BoLD](/glossary#bold) [edge](/glossary#edge) carries a start and end history commitment to represent a claim over a range of chain history. Validators use history commitments to narrow down a disagreement efficiently, with Merkle proofs to specific blocks or states within the range. For details, see the [BoLD technical deep dive](/how-arbitrum-works/bold/bold-technical-deep-dive).
+
+_Also known as: commitment, execution claim_
