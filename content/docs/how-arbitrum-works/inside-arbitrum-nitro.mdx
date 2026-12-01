@@ -10,7 +10,7 @@ sme: mehdi salehi
 
 This document provides a deep dive into the design and rationale of <Term id="arbitrum-nitro">Arbitrum Nitro</Term>. This isn't API documentation, nor is it a guided tour of the code—look elsewhere for those. "Inside Arbitrum Nitro" is for people who want to understand Nitro's design.
 
-The majority of this document describes Arbitrum Rollup, the primary use case for Nitro, which runs on the <Term id="arbitrum-one">Arbitrum One</Term> chain. There is a variant use case, called <Term id="arbitrum-anytrust-chain">AnyTrust</Term>, which is used by the <Term id="arbitrum-nova">Arbitrum Nova</Term> chain. AnyTrust is covered by a section at the end of this document.
+The majority of this document describes Arbitrum Rollup, the primary use case for Nitro, which runs on the <Term id="arbitrum-one">Arbitrum One</Term> chain. There is a variant use case, called <Term id="arbitrum-anytrust-protocol">AnyTrust</Term>, which is used by the <Term id="arbitrum-nova">Arbitrum Nova</Term> chain. AnyTrust is covered by a section at the end of this document.
 
 <Term id="arbitrum">Arbitrum</Term> is an <Term id="layer-2-l2">L2</Term> scaling solution for Ethereum, offering a unique combination of benefits:
 
@@ -231,7 +231,7 @@ The key security property of the rollup protocol is that any one <Term id="hones
 
 ### The Rollup chain
 
-The rollup protocol tracks a chain of claims about the L2 state—we'll call these [assertions](/how-arbitrum-works/deep-dives/assertions). They're not the same as Layer 1 Ethereum blocks, and also not the same as Layer 2 (Nitro) blocks. You can think of these assertions as forming a tree of claims about the chain's history, which the <Term id="arbitrum-rollup-chain">Arbitrum Rollup Protocol</Term> manages and oversees.
+The rollup protocol tracks a chain of claims about the L2 state—we'll call these [assertions](/how-arbitrum-works/deep-dives/assertions). They're not the same as Layer 1 Ethereum blocks, and also not the same as Layer 2 (Nitro) blocks. You can think of these assertions as forming a tree of claims about the chain's history, which the <Term id="arbitrum-rollup-protocol">Arbitrum Rollup Protocol</Term> manages and oversees.
 
 Validators can propose assertions. A new assertion is initially unresolved. Eventually, every assertion will be _resolved_ by being either _confirmed_ or _rejected_. The confirmed assertions constitute the chain's confirmed history.
 
