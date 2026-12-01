@@ -73,7 +73,6 @@ A transaction can pass every admission check and still fail when the sequencer b
 | Fee cap below base fee | The transaction's fee cap is below the block's base fee.                                                                                                                                                                |
 | Queue timeout          | The transaction waits in the sequencer's queue longer than the queue timeout.                                                                                                                                           |
 
-{/* SME QUESTION: How long does the sequencer hold a nonce-gap transaction before it drops it? */}
 {/* SME QUESTION: Does a dropped transaction leave a trace, such as a log line or metric? */}
 
 `eth_sendRawTransactionSync` returns most of these errors instead. To detect and resubmit dropped transactions, see [Handle transactions with no receipt](/arbitrum-essentials/arbitrum-vs-ethereum/migrate-transaction-submission#handle-transactions-with-no-receipt).
