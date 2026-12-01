@@ -13,7 +13,7 @@ BoLD’s time-bounded, <Term id="permissionless-validation">permissionless valid
 
 Validators on Arbitrum can post their claim on the validity of state roots, known as **assertions**. Ethereum does not know anything about the validity of these Arbitrum state roots, but it _can_ help prove their correctness. _Anyone_ can initiate a <Term id="challenge">challenge</Term> against any unconfirmed <Term id="assertion">assertion</Term>.
 
-The disputed assertions concern block hashes on an <Term id="arbitrum-chain">Arbitrum chain</Term> at a given <Term id="batch">batch</Term> or inbox position. Because <Term id="arbitrum-chain">Arbitrum chains</Term> are deterministic, only one history is correct for anyone running the standard Nitro software. Using the notion of a one-step proof, Ethereum can check whether someone is making a fraudulent assertion after an interactive game narrows down a dispute to a single winner.
+The disputed assertions concern block hashes on an <Term id="arbitrum-chain">Arbitrum chain</Term> at a given <Term id="batch">batch</Term> or inbox position. Because Arbitrum chains are deterministic, only one history is correct for anyone running the standard Nitro software. Using the notion of a one-step proof, Ethereum can check whether someone is making a fraudulent assertion after an interactive game narrows down a dispute to a single winner.
 
 If a claim is honest, Ethereum can confirm it after a <Var name="arbOneDisputeWindowDays" /> day period (the DAO can change this period). If a claim is malicious, anyone who knows the correct Arbitrum state can challenge it within that <Var name="arbOneDisputeWindowDays" />-day window _and always win_ within a <Term id="challenge-period">challenge period</Term> (plus a small delta).
 
