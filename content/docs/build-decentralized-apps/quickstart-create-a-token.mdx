@@ -182,6 +182,7 @@ A list of chain IDs is available on the [Chain Info page](/chain-info#arbitrum-p
 
    import {Test, console} from "forge-std/Test.sol";
    import {MyToken} from "../src/MyToken.sol";
+   import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
    contract MyTokenTest is Test {
        MyToken public token;
@@ -226,16 +227,18 @@ A list of chain IDs is available on the [Chain Info page](/chain-info#arbitrum-p
            assertEq(token.totalSupply(), INITIAL_SUPPLY - burnAmount);
        }
 
-       function testFailMintExceedsMaxSupply() public {
-           // This test should fail when attempting to mint more than the max supply
+       function test_RevertWhen_MintExceedsMaxSupply() public {
+           // Minting more than the max supply must revert
            uint256 excessiveAmount = token.MAX_SUPPLY() + 1;
 
+           vm.expectRevert("Minting would exceed max supply");
            vm.prank(owner);
            token.mint(user, excessiveAmount);
        }
 
-       function testFailUnauthorizedMinting() public {
-           // This test should fail when a non-owner tries to mint tokens
+       function test_RevertWhen_UnauthorizedMinting() public {
+           // Minting by a non-owner must revert
+           vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, user));
            vm.prank(user);
            token.mint(user, 1000 * 10**18);
        }
