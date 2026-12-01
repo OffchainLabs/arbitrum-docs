@@ -20,6 +20,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   poweredByHeader: false,
+  // The fumadocs-mdx dynamic runtime imports esbuild, whose native binary Turbopack cannot bundle.
+  serverExternalPackages: ['esbuild'],
   // Inlined at build. `proxy.ts` rewrites only these paths to their markdown mirror.
   env: { DOCS_PAGE_PATHS: [...pageUrls].join('\n') },
   async headers() {
