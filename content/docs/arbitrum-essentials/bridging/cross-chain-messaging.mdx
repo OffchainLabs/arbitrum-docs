@@ -189,9 +189,10 @@ console.log(`Parent chain tx: ${receipt.transactionHash}`);
 
 // Wait for the child chain to execute the retryable
 const parentToChildReceipt = new ParentTransactionReceipt(receipt);
-const childTxReceipt = await parentToChildReceipt.waitForChildTransactionReceipt(childProvider);
+const [parentToChildMessage] = await parentToChildReceipt.getParentToChildMessages(childProvider);
+const { status } = await parentToChildMessage.waitForStatus();
 
-if (childTxReceipt.status === ParentToChildMessageStatus.REDEEMED) {
+if (status === ParentToChildMessageStatus.REDEEMED) {
   const updatedGreeting = await greeterChild.greet();
   console.log(`Child chain greeting updated to: ${updatedGreeting}`);
 }

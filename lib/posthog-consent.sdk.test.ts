@@ -265,9 +265,9 @@ describe('PostHog CookieYes consent with the real SDK', () => {
       await reloadFlags();
       // The /flags request bypasses before_send and always carries the timezone.
       expect(flagRequests()).toBe(0);
-      // Turning flags off after init leaves remote config on. It loads as a script tag.
+      // Turning flags off after init leaves remote config on. It loads as a JSON request.
       expect(
-        [...document.scripts].some((script) => script.src.endsWith(`/array/${KEY}/config.js`)),
+        requestedUrls().some((url) => new URL(url).pathname.endsWith(`/array/${KEY}/config`)),
       ).toBe(true);
 
       // The site reads no flags, so consent does not load them either.

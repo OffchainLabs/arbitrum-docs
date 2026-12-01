@@ -8,7 +8,7 @@ author: anegg0
 sme: gligneul
 ---
 
-Priority Gas Auctions (PGA) is an optional <Term id="transaction-ordering-policy">transaction-ordering policy</Term> that you can enable on any <Term id="arbitrum-chains">Arbitrum chain</Term>. Under PGA, the <Term id="sequencer">Sequencer</Term> orders transactions by the priority fee attached to each one. During short ordering rounds that run several times per block, the Sequencer transfers the priority queue into the block it is building.
+Priority Gas Auctions (PGA) is an optional <Term id="transaction-ordering-policy">transaction-ordering policy</Term> that you can enable on any <Term id="arbitrum-chain">Arbitrum chain</Term>. Under PGA, the <Term id="sequencer">Sequencer</Term> orders transactions by the priority fee attached to each one. During short ordering rounds that run several times per block, the Sequencer transfers the priority queue into the block it is building.
 
 Activating PGA requires enabling tip collection on your chain. Once your chain collects tips, the Sequencer switches to PGA ordering automatically. PGA adds no operational overhead, which makes it viable for a much wider range of chains than Timeboost.
 
