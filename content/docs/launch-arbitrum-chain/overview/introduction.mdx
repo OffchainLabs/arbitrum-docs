@@ -9,7 +9,7 @@ sidebar_position: 1
 ---
 
 {/* prettier-ignore */}
-<Term id="arbitrum-chains">Arbitrum chains</Term> give you flexibility and control without the constraint of running your own <Term id="layer-1-l1">Layer 1</Term> blockchain. Instead of bootstrapping and subsidizing your own <Term id="validator">validator</Term> set, your chain [anchors its security and finality to Ethereum](/how-arbitrum-works/deep-dives/transaction-lifecycle), turning security into a variable, usage-based expense.
+<Term id="arbitrum-chain">Arbitrum chains</Term> give you flexibility and control without the constraint of running your own <Term id="layer-1-l1">Layer 1</Term> blockchain. Instead of bootstrapping and subsidizing your own <Term id="validator">validator</Term> set, your chain [anchors its security and finality to Ethereum](/how-arbitrum-works/deep-dives/transaction-lifecycle), turning security into a variable, usage-based expense.
 
 That economic model is the core reason to choose Arbitrum: your business captures the fee revenue and priority-access value that L1s hand off to validators, because costs scale with usage ([gas targets](/launch-arbitrum-chain/chain-config/costs/dynamic-pricing#how-to-set-multiple-gas-targets)) rather than set (fixed) fees. You also control the economics directly—[custom gas tokens](/launch-arbitrum-chain/chain-config/costs/custom-gas-token-rollup), [fee policy](/launch-arbitrum-chain/chain-config/costs/fee-management), and revenue capture—while getting institution-grade settlement: sub-second soft finality for a responsive user experience, [configurable hard finality on Ethereum in minutes](/launch-arbitrum-chain/chain-config/sequencer/chain-finality), and [native withdrawals in as little as 15 minutes](/launch-arbitrum-chain/chain-config/validation/fast-withdrawals), backed by a clean, externally legible counterparty-risk story for your risk, audit, and compliance stakeholders.
 
@@ -17,7 +17,7 @@ Beyond economics, an Arbitrum chain lets you launch fast and customize deeply. Y
 
 Critically, your chain isn't siloed: it plugs directly into Ethereum's deep liquidity and the broader Arbitrum ecosystem. And you can de-risk your go-to-market with a phased ["launch-and-migrate" path](/launch-arbitrum-chain/migrate/from-another-stack)—prove your product on the shared, liquid <Term id="arbitrum-one">Arbitrum One</Term>, then graduate to your own dedicated Arbitrum chain as a seamless continuation on the same stack, not a costly replatforming.
 
-<ImageZoom src="/img/orbit-settlement-layers.svg" alt="Arbitrum chain settlement layers" className="img-800px" />
+<ImageZoom src="/img/orbit-settlement-layers.svg" width={1603} height={901} alt="Arbitrum chain settlement layers" className="img-800px" />
 
 ## Customization
 
@@ -303,7 +303,7 @@ Arbitrum helps Ethereum move towards a **multi-chain future**. This is valuable 
 
 ## Are Arbitrum chains the same thing as "app chains"?
 
-It depends on your definition of "app chain". Arbitrum chains can be used as application-specific chains (often referred to as "app chains" or "appchains"). But **they aren't just for apps**. They're for **hosting EVM-compatible smart contracts using self-managed infrastructure that isolates compute resources away from Arbitrum's public <Term id="L2">L2</Term> chains** based on your unique needs.
+It depends on your definition of "app chain". Arbitrum chains can be used as application-specific chains (often referred to as "app chains" or "appchains"). But **they aren't just for apps**. They're for **hosting EVM-compatible smart contracts using self-managed infrastructure that isolates compute resources away from Arbitrum's public L2 chains** based on your unique needs.
 
 - You can use your Arbitrum chain to host the smart contracts that support one <Term id="dapp">decentralized app</Term>, two apps, an ecosystem of apps, or no apps at all.
 - Ethereum-grade security and interoperability, so your assets, users, and builders flow to/from Ethereum seamlessly and safely.
