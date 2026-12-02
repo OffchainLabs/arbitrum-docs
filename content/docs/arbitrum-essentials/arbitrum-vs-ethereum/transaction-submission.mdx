@@ -79,7 +79,7 @@ A transaction can pass every admission check and still fail when the sequencer b
 
 ## `eth_sendRawTransactionSync`
 
-`eth_sendRawTransactionSync` returns a transaction receipt once the sequencer executes the transaction. One call gives you the transaction's status and logs.
+`eth_sendRawTransactionSync` returns a transaction receipt once the sequencer executes the transaction.
 
 It returns sooner than `eth_sendRawTransaction` did before this change. If your code relied on the old `eth_sendRawTransaction` returning after inclusion, you can switch to `eth_sendRawTransactionSync` without slowing your submission path.
 
