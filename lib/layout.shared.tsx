@@ -33,7 +33,7 @@ export function baseOptions(): BaseLayoutProps {
             key="build-apps"
             sections={[
               docHref('build-decentralized-apps'),
-              docHref('stylus/quickstart'),
+              docHref('stylus'),
               docHref('arbitrum-essentials'),
             ]}
           >
@@ -55,7 +55,7 @@ export function baseOptions(): BaseLayoutProps {
             icon: <Braces />,
             text: 'Build with Stylus',
             description: 'Write contracts in Rust, C, and C++ that compile to WebAssembly.',
-            url: docHref('stylus/quickstart'),
+            url: docHref('stylus'),
           },
           {
             icon: <BookOpen />,
