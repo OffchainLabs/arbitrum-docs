@@ -57,16 +57,18 @@ A successful `eth_sendRawTransaction` response means the sequencer admitted the 
 
 If your workflow needs the transaction's outcome from the receipt after submission, use this option. `eth_sendRawTransactionSync` returns sooner than `eth_sendRawTransaction` did before the change, so switching doesn't slow your submission path.
 
-1. Replace the `eth_sendRawTransaction` call with `eth_sendRawTransactionSync`. The second parameter is an optional timeout in milliseconds:
+1. Replace the `eth_sendRawTransaction` call with `eth_sendRawTransactionSync`:
 
    ```shell
    curl -s "$RPC_URL" -H 'Content-Type: application/json' -d '{
      "jsonrpc": "2.0",
      "id": 1,
      "method": "eth_sendRawTransactionSync",
-     "params": ["'"$SIGNED_TX"'", 5000]
+     "params": ["'"$SIGNED_TX"'"]
    }'
    ```
+
+   To choose your own wait time, add a timeout in milliseconds as a second parameter. The node limits it. See [Timeouts](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission#timeouts).
 
 2. Read the result as a transaction receipt, not a hash. Take the hash from `result.transactionHash`.
 3. Check `result.status`. `0x1` means the transaction succeeded. `0x0` means it reverted.
