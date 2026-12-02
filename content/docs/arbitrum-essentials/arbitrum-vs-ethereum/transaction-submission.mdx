@@ -65,11 +65,11 @@ Before the sequencer admits a transaction, it runs a set of checks. If a check f
 
 A transaction can pass every admission check and still fail when the sequencer builds the block. The sequencer then drops the transaction. `eth_sendRawTransaction` has already returned the hash, so you get no error. `eth_getTransactionReceipt` returns `null` for that hash.
 
-| Cause                  | What it means                                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cause                  | What it means                                                                                                                                                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nonce gap              | The transaction's nonce is higher than the sender's next nonce, and the missing transaction doesn't arrive within the retry window, 1 second by default. See [Nonce management](/arbitrum-essentials/arbitrum-vs-ethereum/nonce-management). |
-| Fee cap below base fee | The transaction's fee cap is below the block's base fee.                                                                                                                                                                |
-| Queue timeout          | The transaction waits in the sequencer's queue longer than the queue timeout.                                                                                                                                           |
+| Fee cap below base fee | The transaction's fee cap is below the block's base fee.                                                                                                                                                                                     |
+| Queue timeout          | The transaction waits in the sequencer's queue longer than the queue timeout.                                                                                                                                                                |
 
 {/* SME QUESTION: Does a dropped transaction leave a trace, such as a log line or metric? */}
 
