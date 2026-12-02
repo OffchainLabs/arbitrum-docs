@@ -47,8 +47,6 @@ To update your code for this behavior, see [Migrate your transaction submission 
 
 A successful response means the sequencer admitted the transaction. It doesn't mean the transaction is in a block. You confirm inclusion separately, through a receipt, the <Term id="sequencer-feed">sequencer feed</Term>, or the sender's nonce.
 
-A revert isn't a submission error. If the transaction reverts, the receipt shows it, with `status` set to `0x0`.
-
 ### Errors from the admission checks
 
 Before the sequencer admits a transaction, it runs a set of checks. If a check fails, `eth_sendRawTransaction` returns an error right away.
