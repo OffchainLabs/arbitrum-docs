@@ -70,10 +70,9 @@ If your workflow needs the transaction's outcome from the receipt after submissi
 
    To choose your own wait time, add a timeout in milliseconds as a second parameter. The node limits it. See [Timeouts](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission#timeouts).
 
-2. Read the result as a transaction receipt, not a hash. Take the hash from `result.transactionHash`.
-3. Check `result.status`. `0x1` means the transaction succeeded. `0x0` means it reverted.
-4. Don't rely on `result.blockHash`. It's the zero hash, because the node returns the receipt before the block is complete. If your client validates the block hash, handle the zero value. If you need the block hash, poll `eth_getTransactionReceipt`.
-5. Verify on Arbitrum Sepolia. Send a valid transaction. The call returns a receipt with `status` set and a zero `blockHash`.
+2. Read the result as a transaction receipt, as `eth_getTransactionReceipt` returns it.
+3. Don't rely on `result.blockHash`. It's the zero hash, because the node returns the receipt before the block is complete. If your client validates the block hash, handle the zero value. If you need the block hash, poll `eth_getTransactionReceipt`.
+4. Verify on Arbitrum Sepolia. Send a valid transaction. The call returns a receipt with `status` set and a zero `blockHash`.
 
 ### Option 2: Keep `eth_sendRawTransaction` and confirm separately
 
