@@ -150,12 +150,11 @@ Track outstanding nonces in your own code. On Arbitrum, `eth_getTransactionCount
 
 If you poll `eth_getTransactionReceipt` after every submission and don't need the `blockHash`, one `eth_sendRawTransactionSync` call can replace both, and it returns sooner.
 
-1. Replace the submit-then-poll code with one `eth_sendRawTransactionSync` call, as shown in [Option 1](#option-1-switch-to-eth_sendrawtransactionsync).
-2. Read the status and logs from the returned receipt.
-3. Keep polling `eth_getTransactionReceipt` only in these cases:
+1. Replace the submit-then-poll code with one `eth_sendRawTransactionSync` call, as shown in [Option 1](#option-1-switch-to-eth_sendrawtransactionsync), and read the status and logs from the returned receipt.
+2. Keep polling `eth_getTransactionReceipt` only in these cases:
    - You need the `blockHash`.
    - You need to rule out a [retracted receipt](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission#a-receipt-can-be-retracted-in-rare-cases), a rare case.
-4. Verify on Arbitrum Sepolia. Send a transaction that emits an event. The receipt includes its status and logs.
+3. Verify on Arbitrum Sepolia. Send a transaction that emits an event. The receipt includes its status and logs.
 
 ## Retire custom infrastructure for `eth_sendRawTransactionSync`
 
