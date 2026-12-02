@@ -101,7 +101,7 @@ If you only need to know that the sequencer admitted the transaction into its qu
    | Fee cap below base fee | Re-sign with the same nonce and a higher fee cap, then retry. |
    | Queue timeout          | Retry the same signed transaction with backoff.               |
 
-4. Handle a timeout. If the call times out, the transaction can still land afterward. EIP-7966 specifies error code `4` for a timeout, with the transaction hash in `error.data`. Before you retry, poll `eth_getTransactionReceipt` with that hash. Retry only with the same signed transaction or the same nonce, so the transaction can't land twice.
+4. Handle a timeout. If the call times out, the transaction can still land afterward. Before you retry, poll `eth_getTransactionReceipt` with the transaction's hash. Retry only with the same signed transaction or the same nonce, so the transaction can't land twice.
 5. Verify on Arbitrum Sepolia. Send a transaction whose nonce is one higher than the sender's next nonce. The call returns an error, not a receipt.
 
 {/* SME QUESTION: What are the exact error strings for each inclusion-time cause from eth_sendRawTransactionSync? */}
