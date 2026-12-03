@@ -264,6 +264,21 @@ h3:has(> button[data-state]) {
   @apply text-[0.8125rem]/[1.5];
 }
 
+/* From `xl`, a page with a flow diagram (components/widgets/FlowDiagram/index.tsx) shows no TOC,
+   and the diagram takes the TOC column. The column stays in the grid, so the page text keeps its
+   width. An open AI chat panel fills that column: the diagram then keeps the text width. */
+@variant xl {
+  #nd-notebook-layout:has([data-flow-diagram]) #nd-toc {
+    display: none;
+  }
+
+  [data-flow-diagram] {
+    --flow-extra: calc(var(--fd-toc-width, 0px) - var(--fd-ai-chat-col, 0px) * 1000);
+    width: calc(100% + clamp(0px, var(--flow-extra), var(--fd-toc-width, 0px)));
+    max-width: none;
+  }
+}
+
 /* Fumadocs tints the current page `bg-fd-primary/10`, which leaves the 13px blue label at 4.31:1
    in light mode. A 5% tint measures 4.63:1 and keeps the brand blue. Dark mode is 11.66:1 as is. */
 :root:not(.dark) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {

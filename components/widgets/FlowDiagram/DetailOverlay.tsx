@@ -91,12 +91,18 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
       const measure = () => {
         content.style.setProperty('--head-h', `${header.offsetHeight}px`);
         content.style.setProperty('--bar-w', `${bar.offsetWidth}px`);
-        const width = content.offsetWidth;
         // The fixed backdrop: its width leaves out a page scrollbar, which `innerWidth` counts.
         const room = content.parentElement!.clientWidth;
         const target = anchor.getBoundingClientRect();
+        const center = target.left + target.width / 2;
+        // A scene has no set width: it narrows until its panel centers inside the gutters.
+        if (scene) {
+          const fit = 2 * Math.min(center - PANEL_GUTTER, room - PANEL_GUTTER - center);
+          content.style.setProperty('--fit-w', `${fit}px`);
+        }
+        const width = content.offsetWidth;
         const left = Math.min(
-          Math.max(target.left + target.width / 2 - width / 2, PANEL_GUTTER),
+          Math.max(center - width / 2, PANEL_GUTTER),
           room - PANEL_GUTTER - width,
         );
         content.style.setProperty('--shift', `${left - (room - width) / 2}px`);
@@ -109,7 +115,7 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
         window.removeEventListener('resize', measure);
       };
     },
-    [anchorRef],
+    [anchorRef, scene],
   );
   const goTo = (next: number) => setIndex(Math.min(Math.max(next, 0), flow.steps.length - 1));
 
@@ -154,7 +160,7 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
               'flex h-full w-full flex-col overflow-y-auto bg-fd-background',
               'md:h-auto md:max-h-[92vh] md:rounded-lg md:border md:border-fd-border',
               // At least the step bar plus a 24px gutter on each side.
-              'md:w-[min(max(var(--panel-w,900px),calc(var(--bar-w,0px)_+_48px)),900px,94vw)]',
+              'md:w-[min(max(min(var(--panel-w,900px),var(--fit-w,900px)),calc(var(--bar-w,0px)_+_48px)),900px,94vw)]',
               'md:translate-x-[var(--shift,0px)]',
             ].join(' ')}
             ref={measureRef}

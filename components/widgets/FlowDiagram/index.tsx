@@ -21,5 +21,11 @@ const LazyFlowDiagram = dynamic<{ flowId: FlowId }>(() => import('./FlowDiagram.
 });
 
 export function FlowDiagram({ flow }: { flow: FlowId }) {
-  return <LazyFlowDiagram flowId={flow} />;
+  // Server-rendered, so app/global.css gives the page's table of contents column to the diagram
+  // from the first paint.
+  return (
+    <div data-flow-diagram="">
+      <LazyFlowDiagram flowId={flow} />
+    </div>
+  );
 }

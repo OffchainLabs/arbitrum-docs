@@ -596,6 +596,13 @@ too wide or tall for that zoom centers on its first active part, and a one-finge
 pans the diagram. A vertical swipe still scrolls the page. Show all and the detail dialog fit the
 whole graph with no zoom floor.
 
+From 1280px (`xl`), a page with a flow diagram shows no "On this page" column, and the diagram
+takes that column's width. The page text keeps its width. `FlowDiagram` in `index.tsx` wraps the
+widget in a server-rendered `<div data-flow-diagram>`, and one rule in `app/global.css` matches
+it with `:has()`, so the first paint already has this layout and scrolling changes nothing. While
+the AI chat panel is open in that column, the diagram is as wide as the page text. Below 1280px
+nothing changes.
+
 - `public/img/<svg>.svg` for every flow with `static:` and `svg:`, for example
   `public/img/haw-transaction-lifecycle.svg`.
 

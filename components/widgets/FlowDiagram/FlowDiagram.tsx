@@ -77,7 +77,7 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   const barRef = useRef<HTMLDivElement>(null);
   const [fullScreen, setFullScreen] = useState(false);
   // The Escape hint shows for a few seconds after each entry to full screen, then fades.
-  const [escHint, setEscHint] = useState(false);
+  const [escHintOver, setEscHintOver] = useState(false);
   const { path, index, started, goTo, selectPath } = useStepNavigation(
     counts,
     canvasRef,
@@ -167,9 +167,12 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
 
   useEffect(() => {
     if (!fullScreen) return;
-    setEscHint(true);
-    const timer = window.setTimeout(() => setEscHint(false), ESC_HINT_MS);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => setEscHintOver(true), ESC_HINT_MS);
+    // Reset on leaving, so the next entry shows the hint from its first frame.
+    return () => {
+      window.clearTimeout(timer);
+      setEscHintOver(false);
+    };
   }, [fullScreen]);
 
   // Escape leaves full screen, from anywhere on the page. Not while the detail dialog is open:
@@ -250,7 +253,7 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
             'pointer-events-none absolute top-14 left-1/2 z-30 hidden -translate-x-1/2 md:flex',
             'items-center gap-1 rounded-md px-3 py-1.5 text-sm whitespace-nowrap',
             'transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none',
-            escHint ? 'opacity-100' : 'opacity-0',
+            escHintOver ? 'opacity-0' : 'opacity-100',
           ].join(' ')}
           style={{
             background: THEME.chip,

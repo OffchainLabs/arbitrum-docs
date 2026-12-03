@@ -6,7 +6,7 @@ import { type Browser, type BrowserContextOptions, type Page, chromium } from 'p
 import { PHONE_MIN_ZOOM } from '../../components/widgets/FlowDiagram/camera.ts';
 import { transactionSubmission } from '../../components/widgets/FlowDiagram/flows.generated.ts';
 import { type ResolvedPath, flowPaths } from '../../components/widgets/FlowDiagram/model.ts';
-import { CANVAS, cardTitle, openFlow, settle } from './flow-page.ts';
+import { CANVAS, baseUrl, cardTitle, openFlow, settle } from './flow-page.ts';
 
 const PAGE_PATH = '/how-arbitrum-works/deep-dives/transaction-submission-flow';
 const PATHS = flowPaths(transactionSubmission);
@@ -374,6 +374,9 @@ const DETAIL_STEPS = DIRECT.steps[DETAIL_INDEX]?.detail?.flow.steps.length ?? 0;
 // The PGA round view covers ordering and execution, so its last Next skips to Fast Feed.
 const LANDING_INDEX = DIRECT.steps.findIndex((step) => step.id === 'fast-feed');
 
+// The picture of a detail flow that has a scene.
+const SCENE = 'svg[role="img"]';
+
 /** Opens the detail dialog of the direct path and returns it. */
 async function openDetail(page: Page) {
   await page.getByRole('button', { name: /^Look inside the / }).click();
@@ -382,11 +385,28 @@ async function openDetail(page: Page) {
   return dialog;
 }
 
-test('the detail dialog frames the whole graph, so its step bar has no Show all', async () => {
+test('the detail dialog shows the whole picture, so its step bar has no Show all', async () => {
   await withFlow(WIDE, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
     const dialog = await openDetail(page);
     await dialog.getByRole('button', { name: 'Next →' }).waitFor();
     assert.equal(await dialog.getByRole('button', { name: 'Show all' }).count(), 0);
+  });
+});
+
+test('the detail dialog shows a scene and no graph, and each Next describes its stage', async () => {
+  const { steps, scene } = DIRECT.steps[DETAIL_INDEX]!.detail!.flow;
+  assert.ok(scene, 'the detail flow has a scene');
+  const alts = steps.map((step) => scene.stages[step.id]!.alt);
+  assert.equal(new Set(alts).size, DETAIL_STEPS, 'each stage has its own description');
+  await withFlow(WIDE, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
+    const dialog = await openDetail(page);
+    await dialog.locator(SCENE).waitFor();
+    assert.equal(await dialog.locator('.react-flow__node-actor').count(), 0);
+    for (let index = 0; index < DETAIL_STEPS; index++) {
+      if (index > 0) await dialog.getByRole('button', { name: 'Next →' }).click();
+      const name = await dialog.locator(SCENE).getAttribute('aria-label');
+      assert.equal(name, alts[index], `sub-step ${index + 1}`);
+    }
   });
 });
 
@@ -560,6 +580,70 @@ test('the step bar keeps its width when the widget gains focus, so a click lands
   });
 });
 
+const widget = (page: Page) => page.getByRole('region', { name: /diagram$/ });
+const TOC = '#nd-toc';
+
+/** The widget's left edge and width, and the width of the block that holds it. */
+function widgetBox(page: Page) {
+  return widget(page).evaluate((root) => {
+    const box = root.getBoundingClientRect();
+    return {
+      left: box.left + window.scrollX,
+      width: box.width,
+      column: root.closest('.prose')!.clientWidth,
+    };
+  });
+}
+
+for (const [name, options] of [
+  ['1440×900', { viewport: { width: 1440, height: 900 } }],
+  ['1280×800', WIDE],
+] as const) {
+  test(`at ${name} the diagram takes the table of contents column at every scroll position`, async () => {
+    await withFlow(options, '#direct-step-1', async (page) => {
+      assert.equal(await page.locator(TOC).isVisible(), false, 'the table of contents shows');
+      const top = await widgetBox(page);
+      assert.ok(top.width > 900, `the widget is ${top.width}px wide`);
+      assert.ok(top.width > top.column, 'the widget is no wider than the page text');
+      const sizes = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      // The scrollbar gutter that app/global.css keeps is in `clientWidth` and not in `scrollWidth`.
+      assert.ok(sizes.scrollWidth <= sizes.clientWidth, 'the page scrolls sideways');
+      assert.ok(top.left + top.width <= sizes.scrollWidth, 'the widget leaves the page');
+      for (const block of ['center', 'end'] as const) {
+        await widget(page).evaluate((root, block) => root.scrollIntoView({ block }), block);
+        assert.deepEqual(await widgetBox(page), top, `scrolled to ${block}`);
+        assert.equal(await page.locator(TOC).isVisible(), false, `scrolled to ${block}`);
+      }
+      await page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+      );
+      assert.deepEqual(await widgetBox(page), top, 'scrolled to the page end');
+    });
+  });
+}
+
+test('at 1024×1366 the diagram is as wide as the page text', async () => {
+  await withFlow({ viewport: { width: 1024, height: 1366 } }, '#direct-step-1', async (page) => {
+    const box = await widgetBox(page);
+    assert.equal(box.width, box.column);
+  });
+});
+
+test('at 1440×900 a page without a flow diagram shows its table of contents', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL(SEQUENCER_PAGE, baseUrl).href);
+    await page.locator(TOC).getByRole('link').first().waitFor();
+    assert.ok((await page.locator(TOC).boundingBox())!.width > 0);
+  } finally {
+    await context.close();
+  }
+});
+
 const DOCK = '[data-step-dock]';
 const grip = (page: Page) => page.getByRole('button', { name: 'Move the step caption' });
 
@@ -623,18 +707,16 @@ test('a click on the backdrop closes the detail dialog', async () => {
   });
 });
 
-test('the detail dialog fits its graph with at most 80px of space around it at 1280×800', async () => {
+test('the detail dialog fits its picture with at most 80px of space around it at 1280×800', async () => {
   await withFlow(WIDE, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
     const dialog = await openDetail(page);
-    await dialog.locator('.react-flow__node-actor').first().waitFor();
-    const gaps = await page.waitForFunction(() => {
+    await dialog.locator(SCENE).waitFor();
+    const gaps = await page.waitForFunction((sceneSelector) => {
       const root = document.querySelector('[role="dialog"]')!;
-      const canvas = root.querySelector('.react-flow')!.parentElement!.parentElement!;
+      const scene = root.querySelector(sceneSelector)!;
+      const canvas = scene.parentElement!.parentElement!;
       const bar = canvas.querySelector('nav')!.getBoundingClientRect();
-      const parts = [
-        ...root.querySelectorAll('.react-flow__node-actor, .react-flow__edgelabel-renderer > *'),
-      ].map((part) => part.getBoundingClientRect());
-      if (parts.length === 0) return null;
+      const parts = [scene.getBoundingClientRect()];
       const box = canvas.getBoundingClientRect();
       return {
         top: Math.min(...parts.map((part) => part.top)) - box.top,
@@ -644,13 +726,13 @@ test('the detail dialog fits its graph with at most 80px of space around it at 1
         barWidth: bar.width,
         canvasWidth: box.width,
       };
-    });
+    }, SCENE);
     const { top, bottom, left, right, barWidth, canvasWidth } = (await gaps.jsonValue())!;
-    assert.ok(top <= 80, `${top}px above the graph`);
-    assert.ok(bottom <= 80, `${bottom}px between the graph and the step bar`);
-    // A graph narrower than the step bar keeps the canvas as wide as the bar plus its margins.
+    assert.ok(top <= 80, `${top}px above the picture`);
+    assert.ok(bottom <= 80, `${bottom}px between the picture and the step bar`);
+    // A picture narrower than the step bar keeps the canvas as wide as the bar plus its margins.
     if (canvasWidth > barWidth + 48) {
-      assert.ok(left <= 80 && right <= 80, `${left}px left and ${right}px right of the graph`);
+      assert.ok(left <= 80 && right <= 80, `${left}px left and ${right}px right of the picture`);
     }
   });
 });
@@ -663,7 +745,7 @@ for (const [name, options] of [
   test(`at ${name} the detail dialog is centered over the diagram that opened it`, async () => {
     await withFlow(options, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
       await openDetail(page);
-      await page.getByRole('dialog').locator('.react-flow__node-actor').first().waitFor();
+      await page.getByRole('dialog').locator(SCENE).waitFor();
       const { dialog, canvas, viewport } = await page.evaluate((canvasSelector) => {
         const rect = (element: Element) => element.getBoundingClientRect().toJSON() as DOMRect;
         return {
