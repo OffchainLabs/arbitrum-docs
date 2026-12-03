@@ -8,17 +8,12 @@ sme: leeederek
 target_audience: 'Traders, solvers, market makers, arbitrageurs, and DeFi teams that submit latency-sensitive transactions'
 ---
 
-{/* SME NOTE: Drafted from the change announcement and engineering review comments. No Nitro PR yet. Send the SME QUESTION items to mglowack. */}
-
 <Callout type="info" title="Rollout status">
 
 This behavior rolls out in stages. It reaches Arbitrum Sepolia first and Arbitrum One later. Until the change reaches a chain, the methods on that chain work the old way:
 
 - `eth_sendRawTransaction` returns after the sequencer executes the transaction and includes it in a block.
 - `eth_sendRawTransactionSync` returns the receipt, with its `blockHash`, after the block is complete.
-
-{/* NOTE: The notice's rollout table has no dates yet. Add dates here when the notice gets them. */}
-{/* SME QUESTION: When do other Arbitrum chains get this behavior? Does it depend only on each chain's sequencer Nitro version? */}
 
 </Callout>
 
@@ -58,9 +53,6 @@ Before the sequencer admits a transaction, it runs a set of checks. If a check f
 | Fee cap            | The transaction's fee cap (`maxFeePerGas`, the most the sender pays per unit of gas) fails the sequencer's check. |
 | Queue full         | The sequencer's queue has no room for the transaction.                                                            |
 
-{/* SME QUESTION: What is the exact error string for each check? */}
-{/* SME QUESTION: What does the fee-cap check compare against at admission? */}
-
 ### Transactions dropped without a receipt
 
 A transaction can pass every admission check and still fail when the sequencer builds the block. The sequencer then drops the transaction. `eth_sendRawTransaction` has already returned the hash, so you get no error. `eth_getTransactionReceipt` returns `null` for that hash.
@@ -70,8 +62,6 @@ A transaction can pass every admission check and still fail when the sequencer b
 | Nonce gap              | The transaction's nonce is higher than the sender's next nonce, and the missing transaction doesn't arrive within the retry window, 1 second by default. See [Nonce management](/arbitrum-essentials/arbitrum-vs-ethereum/nonce-management). |
 | Fee cap below base fee | The transaction's fee cap is below the block's base fee.                                                                                                                                                                                     |
 | Queue timeout          | The transaction waits in the sequencer's queue longer than the queue timeout.                                                                                                                                                                |
-
-{/* SME QUESTION: Does a dropped transaction leave a trace, such as a log line or metric? */}
 
 `eth_sendRawTransactionSync` returns most of these errors instead. To detect and resubmit dropped transactions, see [Handle transactions with no receipt](/arbitrum-essentials/arbitrum-vs-ethereum/migrate-transaction-submission#handle-transactions-with-no-receipt).
 
@@ -91,17 +81,11 @@ The gain is largest on a chain that runs more than one PGA round per block.
 
 `eth_sendRawTransactionSync` also returns most of the inclusion-time errors that `eth_sendRawTransaction` doesn't report.
 
-{/* SME QUESTION: Which inclusion-time errors does `eth_sendRawTransactionSync` return, and which does it not? The announcement says "most." The notice's "What's changing" table says it returns block inclusion errors, with no qualifier. */}
-
 <Callout type="warn" title="The early receipt needs an upgraded Nitro node">
 
 The early receipt applies only when the node that serves your `eth_sendRawTransactionSync` call runs <Term id="arbitrum-nitro">Nitro</Term> 3.13.x. Nitro 3.13.x isn't released yet. If you run the node, also set `--execution.rpc.tx-sync-forward=true` on it. A node that isn't upgraded still serves the call, but without the early receipt. This applies to your own nodes and to third-party RPC (remote procedure call) providers. If you use a provider, call `web3_clientVersion` on its endpoint to check its Nitro version.
 
 The public sequencer endpoint accepts only `eth_sendRawTransaction` and `eth_sendRawTransactionConditional`. Send `eth_sendRawTransactionSync` calls to an RPC node.
-
-{/* SME QUESTION: The notice gives Nitro 3.13.x. Confirm the exact release and Docker image once it ships. */}
-{/* SME QUESTION: Does the eth_sendRawTransaction change depend on the caller's node version, or only on the sequencer? The notice ties only the eth_sendRawTransactionSync change to the node version. */}
-{/* SME QUESTION: Does the public sequencer endpoint accept `eth_sendRawTransactionSync` after the change? */}
 
 </Callout>
 
@@ -110,8 +94,6 @@ The public sequencer endpoint accepts only `eth_sendRawTransaction` and `eth_sen
 The node returns the receipt before the sequencer finishes building the block. The block doesn't exist yet, so the receipt's `blockHash` is `0x0000000000000000000000000000000000000000000000000000000000000000`.
 
 As a result, `eth_sendRawTransactionSync` on Arbitrum doesn't comply with [EIP-7966](https://eips.ethereum.org/EIPS/eip-7966). EIP-7966 is the Ethereum Improvement Proposal that defines this method, and it expects a real block hash.
-
-{/* SME QUESTION: Which other receipt fields are zeroed or omitted, such as `blockNumber` or `transactionIndex`? */}
 
 ### A receipt can be retracted in rare cases
 
@@ -129,6 +111,3 @@ The node waits for the receipt up to a timeout. The timeout parameter follows [E
 | `execution.rpc.tx-sync-max-timeout`     | `1m0s`  | The longest timeout a caller can request.    |
 
 The [Nitro CLI flags reference](/run-a-node/nitro/cli-flags-reference) lists every flag.
-
-{/* SME QUESTION: Do these two flags and defaults still apply? */}
-{/* SME QUESTION: What does the method return when the timeout fires? */}
