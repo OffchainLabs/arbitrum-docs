@@ -12,7 +12,7 @@ target_audience: 'Arbitrum chains owners and operators'
 
 <Callout type="warn">
 
-This document is provided for informational purposes only and does not constitute an end-to-end guide for executing the migration. <Term id="offchain-labs">Offchain Labs</Term> doesn’t have special knowledge or a private “fast path.” This document provides the extent of our guidance. Your current <Term id="raas">RaaS</Term> provider owns and executes the migration. We can provide [introductions to RaaSes](/launch-arbitrum-chain/integrations/infrastructure-providers#rollup-as-a-service-raas-providers).
+This document is provided for informational purposes only and does not constitute an end-to-end guide for executing the migration. <Term id="offchain">Offchain</Term> doesn’t have special knowledge or a private “fast path.” This document provides the extent of our guidance. Your current <Term id="raas">RaaS</Term> provider owns and executes the migration. We can provide [introductions to RaaSes](/launch-arbitrum-chain/integrations/infrastructure-providers#rollup-as-a-service-raas-providers).
 
 </Callout>
 
@@ -166,7 +166,7 @@ Here is a rough outline of the tasks you need to complete to ensure a smooth cut
 - [ ] Stop old chain block/transaction production: disable proposer/sequencer, set legacy RPC to read-only, block `eth_sendRawTransaction` method, thus no new blocks or transactions.
 - [ ] Take a snapshot or confirm the last block for state replay
 - [ ] Bring up the new Arbitrum chain mainnet: import state or launch genesis.
-- [ ] Start batch poster/bonder and verify assertions on <Term id="L1">L1</Term>.
+- [ ] Start batch poster/bonder and verify assertions on <Term id="layer-1-l1">L1</Term>.
 - [ ] Flip DNS for RPC/explorer; enable dual-RPC gateway for historical queries
 - [ ] Open canonical bridges and publish asset list
 - [ ] Make announcements after all health checks clear and partner confirmations pass.

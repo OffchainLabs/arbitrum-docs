@@ -60,9 +60,9 @@ This change is limited to Stylus. The 24 KB limit for Solidity contracts is deli
 
 **This applies only to Arbitrum One and Nova. It does not affect any other Arbitrum chain: the BaseFeeManager delegation is scoped to those two chains, and chain owners elsewhere keep full control of their own minimum base fee.**
 
-ArbOS 61 grants Offchain Labs — acting as a service provider to the Arbitrum Foundation, on behalf of and for the benefit of the ArbitrumDAO — the ability to modify the `minimumL2BaseFee` and `L2BaseFee` values on Arbitrum One and Nova to any value between 0.01 gwei and 0.10 gwei, inclusive.
+ArbOS 61 grants Offchain — acting as a service provider to the Arbitrum Foundation, on behalf of and for the benefit of the ArbitrumDAO — the ability to modify the `minimumL2BaseFee` and `L2BaseFee` values on Arbitrum One and Nova to any value between 0.01 gwei and 0.10 gwei, inclusive.
 
-The mechanism is a newly deployed `BaseFeeManager` contract containing an access list. The ArbitrumDAO uses that access list to designate Offchain Labs as the party permitted to make these calls, in the same pattern as the `ResourceConstraintManager` contract deployed alongside ArbOS 51 Dia.
+The mechanism is a newly deployed `BaseFeeManager` contract containing an access list. The ArbitrumDAO uses that access list to designate Offchain as the party permitted to make these calls, in the same pattern as the `ResourceConstraintManager` contract deployed alongside ArbOS 51 Dia.
 
 Terms and safeguards:
 
@@ -82,7 +82,7 @@ ArbOS 61 introduces a mechanism for an Arbitrum chain to collect tips as priorit
 
 Turning the feature on takes two steps: enabling tip collection itself, and updating the sequencer's sorting logic to take the `PriorityFee` field into account.
 
-The ArbOS 61 AIP grants Offchain Labs the authority to toggle tip collection on Arbitrum One and Nova. That toggle is not flipped at ArbOS 61 activation — enabling it on Arbitrum One is bundled with the separate Priority Gas Auctions (PGA) and Fast Feed vote.
+The ArbOS 61 AIP grants Offchain the authority to toggle tip collection on Arbitrum One and Nova. That toggle is not flipped at ArbOS 61 activation — enabling it on Arbitrum One is bundled with the separate Priority Gas Auctions (PGA) and Fast Feed vote.
 
 For configuration details, see the [Priority fees](/launch-arbitrum-chain/chain-config/costs/priority-fees) section.
 
@@ -107,7 +107,7 @@ ArbOS 61 includes new optional components in the sequencer and the State Transit
 - The feature is gated behind an `ArbOwner` call, so only the chain owner can enable it.
 - A 7-day enable delay is built in: if a chain owner enables filtering on a live chain, it takes 7 days for the change to take effect.
 
-The feature is not enabled on Arbitrum One or Nova. It is included in ArbOS 61 to simplify the codebase and canonicalize the feature in the node software, and is intended for Arbitrum chains with compliance and regulatory obligations to restrict onchain activity from sanctioned entities or actors. You can learn more in our [compliance filtering explainer](/launch-arbitrum-chain/chain-config/sequencer/compliance-filtering).
+The feature is not enabled on Arbitrum One or Nova. It is included in ArbOS 61 to simplify the codebase and canonicalize the feature in the node software, and is intended for Arbitrum chains with compliance and regulatory obligations to restrict onchain activity from restricted entities or actors. You can learn more in our [compliance filtering explainer](/launch-arbitrum-chain/chain-config/sequencer/compliance-filtering).
 
 ### WASM compatibility changes
 
@@ -117,11 +117,13 @@ ArbOS 61 includes several bug fixes and improvements to Stylus. It also removes 
 
 Contracts that rely on multi-value WASM can no longer be activated or reactivated. Chain owners and Stylus developers should confirm their contracts do not depend on the extension before upgrading.
 
+Additionally, ArbOS 61 increments the Stylus version from 2 to 3, so re-activation of already deployed Stylus contracts is required. You can do this using cargo-stylus or the ArbWasm precompile. If a contract isn't reactivated, it becomes uncallable.
+
 ### Gas refund logic fix — the reason for the version bump to ArbOS 61
 
 **This applies to every chain that upgrades to ArbOS 61.**
 
-During testing of ArbOS 60 on Arbitrum Sepolia, an ecosystem partner reported, and Offchain Labs subsequently confirmed, that two interacting bugs in the gas refund logic caused small, unintended changes to gas refund behavior.
+During testing of ArbOS 60 on Arbitrum Sepolia, an ecosystem partner reported, and Offchain subsequently confirmed, that two interacting bugs in the gas refund logic caused small, unintended changes to gas refund behavior.
 
 The required fixes modify the State Transition Function and can only be applied through a new ArbOS version. The corrected release is therefore versioned as ArbOS 61.
 
@@ -130,7 +132,7 @@ ArbOS 61 is otherwise identical in scope to the ArbOS 60 Elara proposal: no feat
 ### Activation
 
 - **Arbitrum Sepolia** activated ArbOS 61 on Monday, June 29, 2026 at 15:00 UTC.
-- **Arbitrum One and Arbitrum Nova** will activate ArbOS 61 on **Thursday, August 20, 2026 at 17:00 UTC**. Node operators must be running Nitro v3.11.3 ahead of that time to keep syncing the chain. The upgrade was approved by Constitutional AIP: the onchain vote opened on July 16, 2026, closed on July 30, 2026, and passed, followed by the timelock period set out in the ArbitrumDAO Constitution. Executed activation timestamps are recorded in the Arbitrum DAO [network upgrades table](https://docs.arbitrum.foundation/network-upgrades).
+- **Arbitrum One and Arbitrum Nova** activated ArbOS 61 on **Thursday, August 20, 2026 at 17:00 UTC**. Node operators must be running Nitro v3.11.3. The upgrade was approved by Constitutional AIP: the onchain vote opened on July 16, 2026, closed on July 30, 2026, and passed, followed by the timelock period set out in the ArbitrumDAO Constitution. Executed activation timestamps are recorded in the Arbitrum DAO [network upgrades table](https://docs.arbitrum.foundation/network-upgrades).
 
 ### Reference links for this revision
 
@@ -143,8 +145,7 @@ ArbOS 61 is otherwise identical in scope to the ArbOS 60 Elara proposal: no feat
 - [Deploying contracts larger than 24 KB](/stylus/cli-tools/overview#deploying-contracts-larger-than-24-kb) — fragmented deployment flow for Stylus contracts above the 24 KB limit
 - [Trail of Bits ArbOS 60/61 code review, July 10, 2026](/audit-reports/2026_07_10_trail_of_bits_arbitrum_arbos_60_61_code_review_final_comprehensive_report.pdf)
 - [Guide for how to upgrade ArbOS on your Arbitrum chain](/launch-arbitrum-chain/operate/arbos-upgrade)
-- [README for how to upgrade your rollup contracts to support ArbOS 61 on your chain](https://github.com/OffchainLabs/orbit-actions?tab=readme-ov-file#nitro-contracts-upgrades)
+- [README for how to upgrade your rollup contracts to support ArbOS 61 on your chain](https://github.com/OffchainLabs/arbitrum-chain-actions?tab=readme-ov-file#nitro-contracts-upgrades)
 - [Nitro releases](https://github.com/OffchainLabs/nitro/releases)
 - [nitro-contracts releases](https://github.com/OffchainLabs/nitro-contracts/releases)
 - [ArbOS 51 Dia release notes](/run-a-node/arbos-releases/arbos51)
-- [Forum post for ArbOS upgrades](https://forum.arbitrum.foundation/t/arbitrum-arbos-upgrades/19695)

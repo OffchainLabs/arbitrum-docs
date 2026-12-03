@@ -23,7 +23,7 @@ This document is currently in **public preview** and may change significantly as
 
 ### tldr;
 
-<Term id="bold">Arbitrum BoLD</Term> is an upgrade to the dispute protocol on <Term id="arbitrum-chains">Arbitrum chains</Term> that delivers both <Term id="permissionless-validation">permissionless validation</Term> and core security benefits. As with all features on the Arbitrum stack, Arbitrum chains can adopt BoLD at their own discretion and on their own timeline. To upgrade to BoLD, it is required to upgrade both the Nitro node software and the Rollup's smart contracts on its <Term id="parent-chain">parent chain</Term>.
+<Term id="bold">Arbitrum BoLD</Term> is an upgrade to the dispute protocol on <Term id="arbitrum-chain">Arbitrum chains</Term> that delivers both <Term id="permissionless-validation">permissionless validation</Term> and core security benefits. As with all features on the Arbitrum stack, Arbitrum chains can adopt BoLD at their own discretion and on their own timeline. To upgrade to BoLD, it is required to upgrade both the Nitro node software and the Rollup's smart contracts on its <Term id="parent-chain">parent chain</Term>.
 
 ### Recommended Adoption Path
 
@@ -31,17 +31,17 @@ BoLD brings new security benefits to Arbitrum chains, regardless of whether thei
 
 <Callout type="warn">
 
-It is strongly recommended that existing and prospective Arbitrum chains upgrade to use Arbitrum BoLD but **keep validation permissioned** because of the increased risks associated with allowing any entity to advance and <Term id="challenge">challenge</Term> the state of your chain. The risks are summarized below. Rigorous testing and research has been poured into the parameters chosen for Arbitrum One and so we cannot formally support or endorse use of permissionless Arbitrum BoLD in other configurations. Please note that when a chain upgrades to use Arbitrum BoLD, any withdrawals (to the parent chain) will be delayed by an additional <Term id="challenge-period">Challenge Period</Term>. The default challenge period is <Var name="arbOneDisputeWindowDays" /> days. We recommend informing the <Term id="offchain-labs">Offchain Labs</Term> teams of your timelines and intent to upgrade so adequate warning can be provided to your chain's users on the [Arbitrum Bridge](https://bridge.arbitrum.io/).
+It is strongly recommended that existing and prospective Arbitrum chains upgrade to use Arbitrum BoLD but **keep validation permissioned** because of the increased risks associated with allowing any entity to advance and <Term id="challenge">challenge</Term> the state of your chain. The risks are summarized below. Rigorous testing and research has been poured into the parameters chosen for Arbitrum One and so we cannot formally support or endorse use of permissionless Arbitrum BoLD in other configurations. Please note that when a chain upgrades to use Arbitrum BoLD, any withdrawals (to the parent chain) will be delayed by an additional <Term id="challenge-period">Challenge Period</Term>. The default challenge period is <Var name="arbOneDisputeWindowDays" /> days. We recommend informing the <Term id="offchain">Offchain</Term> teams of your timelines and intent to upgrade so adequate warning can be provided to your chain's users on the [Arbitrum Bridge](https://bridge.arbitrum.io/).
 
 </Callout>
 
-Below is a quick breakdown of the benefits of permissioned BoLD vs. permissionless BoLD for your <Term id="arbitrum-chain">Arbitrum chain</Term>:
+Below is a quick breakdown of the benefits of permissioned BoLD vs. permissionless BoLD for your Arbitrum chain:
 
-<ImageZoom src="/img/orbit-bold-orbit-permissionless-vs-permissioned.png" alt="AEP scenario 1" className="img-600px" />
+<ImageZoom src="/img/orbit-bold-orbit-permissionless-vs-permissioned.png" width={3000} height={1988} alt="AEP scenario 1" className="img-600px" />
 
 ### Benefits of adopting Arbitrum BoLD
 
-Arbitrum BoLD enables an <Term id="arbitrum-chain">Arbitrum chain</Term> to be permissionlessly validated thanks to several key improvements to the existing dispute protocol. These key improvements benefit an Arbitrum chain even if <Term id="validator">validator</Term> is kept permissioned on a BoLD-enabled Arbitrum chain.
+Arbitrum BoLD enables an Arbitrum chain to be permissionlessly validated thanks to several key improvements to the existing dispute protocol. These key improvements benefit an Arbitrum chain even if <Term id="validator">validator</Term> is kept permissioned on a BoLD-enabled Arbitrum chain.
 
 Below are some benefits for an Arbitrum chain that come with adopting Arbitrum BoLD—**regardless of whether validation is kept permissioned or not**:
 
@@ -51,7 +51,7 @@ Disputes on a BoLD-enabled chain are resolved in a round-robin style format wher
 
 #### Being on the latest version of Arbitrum technology
 
-Adopting Arbitrum BoLD for your Arbitrum chain will require upgrading the Nitro node software and deploying a new set of contracts on your parent chain. While not specifically related to Arbitrum BoLD, it is always strongly recommended that Arbitrum <Term id="chain-owner">chain owners</Term> upgrade and keep their chain on the latest stable releases of both Nitro node software and the relevant onchain contracts. This is critical to ensure your Arbitrum chain benefits from the latest security improvements and features that the Offchain Labs team is constantly churning out.
+Adopting Arbitrum BoLD for your Arbitrum chain will require upgrading the Nitro node software and deploying a new set of contracts on your parent chain. While not specifically related to Arbitrum BoLD, it is always strongly recommended that Arbitrum <Term id="chain-owner">chain owners</Term> upgrade and keep their chain on the latest stable releases of both Nitro node software and the relevant onchain contracts. This is critical to ensure your Arbitrum chain benefits from the latest security improvements and features that the Offchain team is constantly churning out.
 
 #### Secured by interactive fraud-proofs
 
@@ -81,7 +81,7 @@ Enabling permissionless validation means that any entity can spin up a validator
 
 #### Risk of resource exhaustion attacks
 
-Where malicious entities can acquire and use more resources than honest parties can put together during a challenge. Such an attack can take many forms and includes both onchain and offchain computational/infra costs. For example, a well-coordinated attack on an Arbitrum chain could overwhelm honest parties if the malicious actors can spend more gas and computational power and acquire more of the bonding asset than the defenders can. This risk can be mitigated by a combination of high bond sizes, use of a price-independent bonding asset, use of a bonding asset with high liquidity, strong economic guarantees that attackers will lose most of their resources, sufficiently long challenge periods, and robust infrastructure operations and resources that can respond and scale up when necessary. More information on resource exhaustion attacks and how Arbitrum BoLD's design accounts for this risk can be found in [Section 6.1.4 of the BoLD whitepaper](https://arxiv.org/abs/2404.10491). We recommend teams consider a resource exhaustion ratio greater than 5 assuming very high <Term id="L1">L1</Term> gas costs (like 100 `gwei`/gas).
+Where malicious entities can acquire and use more resources than honest parties can put together during a challenge. Such an attack can take many forms and includes both onchain and offchain computational/infra costs. For example, a well-coordinated attack on an Arbitrum chain could overwhelm honest parties if the malicious actors can spend more gas and computational power and acquire more of the bonding asset than the defenders can. This risk can be mitigated by a combination of high bond sizes, use of a price-independent bonding asset, use of a bonding asset with high liquidity, strong economic guarantees that attackers will lose most of their resources, sufficiently long challenge periods, and robust infrastructure operations and resources that can respond and scale up when necessary. More information on resource exhaustion attacks and how Arbitrum BoLD's design accounts for this risk can be found in [Section 6.1.4 of the BoLD whitepaper](https://arxiv.org/abs/2404.10491). We recommend teams consider a resource exhaustion ratio greater than 5 assuming very high <Term id="layer-1-l1">L1</Term> gas costs (like 100 `gwei`/gas).
 
 #### Increased infrastructure costs and overhead
 
@@ -93,7 +93,7 @@ If the bond sizes are set too low, an adversary can cheaply create a challenge a
 
 ### Conclusion for Arbitrum chains considering BoLD Permissionless Validation
 
-Due to the uniquely different tokenomics, sizes, and varying types of Arbitrum chains deployed (or in active development) today, <Term id="offchain-labs">Offchain Labs</Term> does not provide a "one-size-fits-all" recommendation for how best to safely set up and enable permissionless validation for Arbitrum chains. Instead, we recommend teams adopt Arbitrum BoLD but keep validation permissioned.
+Due to the uniquely different tokenomics, sizes, and varying types of Arbitrum chains deployed (or in active development) today, <Term id="offchain">Offchain</Term> does not provide a "one-size-fits-all" recommendation for how best to safely set up and enable permissionless validation for Arbitrum chains. Instead, we recommend teams adopt Arbitrum BoLD but keep validation permissioned.
 
 Should Arbitrum chain teams strongly desire to adopt Arbitrum BoLD in permissionless mode, we do not endorse using configurations that differ from those on [Arbitrum One](https://github.com/OffchainLabs/nitro-contracts/blob/bold-merge/scripts/files/configs/arb1.ts). We especially do not recommend teams use custom **ERC-20** tokens as the bonding asset and/or with low bond minimums. If your team would like to have permissionless validation for your Arbitrum chain, please reach out to us [via this form](https://docs.google.com/forms/d/e/1FAIpQLSe5YWxFbJ8DgWcDNbIW2YYuTRmegtx2FHObym00_sOt0kq4wA/viewform) so that we can schedule some time to understand your needs better.
 
@@ -151,7 +151,7 @@ Note that this process expects your chain to use the canonical contracts. If you
 
 During the upgrade operation, the following actions will be performed:
 
-1. Upgrade the `Bridge`, `Inbox`, `RollupEventInbox`, `Outbox`, and `SequencerInbox` contracts to v3.1.0
+1. Upgrade the `Bridge`, `Inbox`, <Term id="rollup-event-inbox">`RollupEventInbox`</Term>, `Outbox`, and `SequencerInbox` contracts to v3.1.0
 2. Deploy the new v3.1.0 BoLD `ChallengeManager`
 3. Migrate the v2 Rollup contract into a new v3.1.0 Rollup contract address
 4. Set up the Rollup contract according to the new configuration and use the latest confirmed assertion on the old Rollup as the genesis of the new Rollup
