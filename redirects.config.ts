@@ -62,7 +62,18 @@ export const redirects: Redirect[] = [
     destination: '/arbitrum-essentials/precompiles',
     permanent: true,
   },
+  {
+    source: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
+    permanent: true,
+  },
   // AUTO-GENERATED REDIRECTS END
+  // The NodeInterface overview was merged into the NodeInterface page.
+  {
+    source: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
+    permanent: true,
+  },
   // The precompiles overview was merged into the precompiles page.
   {
     source: '/arbitrum-essentials/precompiles/overview',
@@ -421,12 +432,12 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/build-decentralized-apps/nodeinterface/overview',
-    destination: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
     source: '/build-decentralized-apps/nodeinterface/reference',
-    destination: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
@@ -856,7 +867,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/concepts/nodeinterface',
-    destination: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
@@ -926,7 +937,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/dev-tools-and-resources/nodeinterface',
-    destination: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {

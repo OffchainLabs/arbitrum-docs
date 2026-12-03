@@ -20,7 +20,7 @@ If you don't need the formula, call an Arbitrum node's `eth_estimateGas` RPC. It
 
 Multiply that gas limit by the child chain gas price to get the most **ETH** the transaction can cost. The estimate includes padding, so the transaction usually costs less. For the same operation, the estimate changes over time as the parent chain price changes.
 
-Alternatively, call `NodeInterface.gasEstimateComponents` and use the first result (`gasEstimate`) as your gas limit. Multiply it by the third result (`baseFee`) to get the most the transaction can cost. For background on `NodeInterface` itself, see the [NodeInterface overview](/arbitrum-essentials/nodeinterface/overview).
+Alternatively, call `NodeInterface.gasEstimateComponents` and use the first result (`gasEstimate`) as your gas limit. Multiply it by the third result (`baseFee`) to get the most the transaction can cost. For background on `NodeInterface` itself, see the [NodeInterface overview](/arbitrum-essentials/nodeinterface).
 
 Note that when working with [parent to child chain messages](/arbitrum-essentials/bridging/cross-chain-messaging) (also known as [retryable tickets](/how-arbitrum-works/deep-dives/l1-to-l2-messaging)), you can use the function [`ParentToChildMessageGasEstimator.estimateAll`](https://github.com/OffchainLabs/arbitrum-sdk/blob/main/packages/sdk/src/lib/message/ParentToChildMessageGasEstimator.ts) of the Arbitrum SDK or [`NodeInterface.estimateRetryableTicket`](https://github.com/OffchainLabs/{var:nitroRepositorySlug}/blob/{var:nitroVersionTag}/execution/nodeinterface/node_interface.go) to get all the gas information needed to send a successful transaction.
 
@@ -85,7 +85,7 @@ TXFEES is the most the transaction can cost, because G is a gas limit. You pay f
 
 ## Where to get each variable
 
-Call [`NodeInterface.gasEstimateComponents`](/arbitrum-essentials/nodeinterface/reference) with the transaction data. It returns four values, in this order: `gasEstimate`, `gasEstimateForL1`, `baseFee` and `l1BaseFeeEstimate`. Every symbol comes from these four values:
+Call [`NodeInterface.gasEstimateComponents`](/arbitrum-essentials/nodeinterface) with the transaction data. It returns four values, in this order: `gasEstimate`, `gasEstimateForL1`, `baseFee` and `l1BaseFeeEstimate`. Every symbol comes from these four values:
 
 | Symbol | How to get it                                                                                                             |
 | ------ | ------------------------------------------------------------------------------------------------------------------------- |
