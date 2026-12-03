@@ -20,7 +20,7 @@ When calling [`eth_getTransactionByHash`](https://ethereum.org/en/developers/doc
 
 ### Transaction types
 
-In addition to the [three transaction types](https://ethereum.org/en/developers/docs/transactions/#types-of-transactions) currently supported on Ethereum, Arbitrum adds additional types listed below and [documented in full detail here](/how-arbitrum-works/reference/geth#transaction-types). Many of these types are emitted when [bridging from a parent chain](/arbitrum-essentials/bridging/cross-chain-messaging#ethereum-to-arbitrum-messaging).
+In addition to Ethereum's standard [transaction types](https://eips.ethereum.org/EIPS/eip-2718) (`0x00` legacy, `0x01` access list, `0x02` EIP-1559, and others), Arbitrum adds the types listed below and [documented in full detail here](/how-arbitrum-works/reference/geth#transaction-types). Many of these types are emitted when [bridging from a parent chain](/arbitrum-essentials/bridging/cross-chain-messaging#ethereum-to-arbitrum-messaging).
 
 On RPC calls that return transactions, the `type` field will reflect the custom codes where applicable.
 
