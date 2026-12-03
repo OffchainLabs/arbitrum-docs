@@ -178,6 +178,7 @@ export function toFlow(flow: DiagramFlow, ctx: Context): Flow {
       ? {}
       : { paths: flow.paths.map(({ id, label, steps }) => ({ id, label, steps: [...steps] })) }),
     ...(flow.card === undefined ? {} : { card: toCard(flow, flow.card) }),
+    ...(flow.scene === undefined ? {} : { scene: flow.scene }),
   };
 }
 
@@ -199,7 +200,10 @@ const constName = (id: string): string =>
 
 function emitConst(flow: Flow): string {
   const text = JSON.stringify(flow, (key, value: unknown) => {
-    if (key !== 'flow' || typeof value !== 'object' || value === null) return value;
+    // A scene place for a part with the id "flow" holds a chip array, not a detail flow.
+    if (key !== 'flow' || typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return value;
+    }
     return `${DETAIL_PREFIX}${(value as Flow).id}`;
   });
   const body = text.replace(new RegExp(`"${DETAIL_PREFIX}([^"]+)"`, 'g'), (_, id: string) =>

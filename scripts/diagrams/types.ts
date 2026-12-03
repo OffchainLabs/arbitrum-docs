@@ -1,3 +1,5 @@
+import type { Scene } from '../../components/widgets/FlowDiagram/model.ts';
+
 /** A part shared by every flow: a box on the diagram. */
 export interface Part {
   id: string;
@@ -70,6 +72,7 @@ export interface DiagramFlow {
   /** Output file name, without `.svg`, of the static SVG. */
   svg?: string;
   alt?: string;
+  scene?: Scene;
   file: string;
 }
 

@@ -17,6 +17,7 @@ import type { ActorNodeType } from './ActorNode.tsx';
 import type { BandNodeType } from './BandNode.tsx';
 import { FlowCanvas } from './FlowCanvas.tsx';
 import type { RoutedEdgeType } from './RoutedEdge.tsx';
+import { SCENE_MAX_WIDTH, SceneCanvas } from './SceneCanvas.tsx';
 import { StepBar } from './StepBar.tsx';
 import { StepCard } from './StepCard.tsx';
 import { CANVAS_STYLE } from './flows.ts';
@@ -46,8 +47,9 @@ interface DetailOverlayProps {
 // SPIKE: a second diagram in a dialog, with its own sub-steps. Full screen below 768px; from
 // 768px, a panel over a backdrop, centered over the opening diagram.
 export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: DetailOverlayProps) {
-  // A detail flow has one path.
-  const layout = useFlowLayouts(flow).layouts?.[0] ?? null;
+  const { scene } = flow;
+  // A detail flow has one path. A scene replaces the graph, so no layout runs for it.
+  const layout = useFlowLayouts(scene ? null : flow).layouts?.[0] ?? null;
   const [instance, setInstance] = useState<ReactFlowInstance<
     ActorNodeType | BandNodeType,
     RoutedEdgeType
@@ -68,9 +70,14 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
   );
   // The panel and canvas shrink to the graph at zoom 1; the classes below cap them.
   const size = layout ? naturalCanvasSize(layout) : null;
-  const sizeVars: CSSProperties = size
-    ? ({ '--panel-w': `${size.width}px`, '--canvas-h': `${size.height}px` } as CSSProperties)
-    : {};
+  // A scene sets the panel width only: its canvas takes the height of the picture.
+  const sizeVars = (
+    scene
+      ? { '--panel-w': `${SCENE_MAX_WIDTH}px` }
+      : size
+        ? { '--panel-w': `${size.width}px`, '--canvas-h': `${size.height}px` }
+        : {}
+  ) as CSSProperties;
   // The rendered title row height and step bar width, and `--shift`, which moves the panel from the
   // viewport center to the center of the opening diagram, `PANEL_GUTTER` inside the viewport. Kept
   // current while any of them resizes. Child refs are set before this one runs.
@@ -186,12 +193,17 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
               ref={canvasRef}
               className={[
                 'relative flex w-full shrink-0 flex-col',
-                'h-[min(var(--canvas-h,600px),600px)]',
-                // 92vh less the title row, so the sticky step bar never covers the canvas.
-                'md:h-[min(var(--canvas-h,720px),720px,calc(92vh_-_var(--head-h,3rem)))]',
+                ...(scene
+                  ? []
+                  : [
+                      'h-[min(var(--canvas-h,600px),600px)]',
+                      // 92vh less the title row, so the sticky step bar never covers the canvas.
+                      'md:h-[min(var(--canvas-h,720px),720px,calc(92vh_-_var(--head-h,3rem)))]',
+                    ]),
               ].join(' ')}
               style={CANVAS_STYLE}
             >
+              {scene && <SceneCanvas flow={flow} scene={scene} step={step} />}
               {layout && <FlowCanvas nodes={nodes} edges={edges} onInit={setInstance} />}
               <StepBar
                 index={index}

@@ -61,6 +61,21 @@ test('the PGA round opens from the wait-round step on the Sequencer', () => {
   assert.equal(pgaRound.showChains, false);
 });
 
+test('the PGA round scene has one stage per step, and each stage places every chip once', () => {
+  const scene = pgaRound.scene!;
+  const chips = Object.keys(scene.chips).sort();
+  assert.equal(chips.length, 5);
+  assert.deepEqual(
+    Object.keys(scene.stages),
+    pgaRound.steps.map((step) => step.id),
+  );
+  for (const [id, stage] of Object.entries(scene.stages)) {
+    assert.deepEqual(Object.values(stage.places).flat().sort(), chips, `stage ${id}`);
+    assert.equal(stage.boosted !== undefined, id === 'boost', `stage ${id} boosted`);
+  }
+  assert.ok(scene.stages['boost']!.boosted!.length > 0);
+});
+
 test('every docs href resolves to a page and, with a fragment, to an id on it', async () => {
   const index = buildIndex(repoRoot);
   const compile = await createAnchorCompiler(repoRoot);

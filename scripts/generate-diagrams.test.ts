@@ -189,3 +189,16 @@ test('emits THEME unchanged', () => {
   assert.ok(match, 'no THEME constant');
   assert.deepEqual(JSON.parse(match[1]!), theme);
 });
+
+test('emits the chips of a scene place whose part id is "flow"', () => {
+  const flow = widgetFlow({ parts: ['flow'] });
+  flow.parts = [{ id: 'flow', label: 'Flow', tech: 'Go', kind: 'box', lane: 'main' }];
+  flow.scene = {
+    legend: 'Legend.',
+    boost: 'Boosted',
+    chips: { a: '1' },
+    stages: { one: { alt: 'One chip.', places: { flow: ['a'] } } },
+  };
+  const content = buildContent(new Map([[flow.id, flow]]), config, theme);
+  assert.match(content, /"places":\{"flow":\["a"\]\}/);
+});

@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Theme } from '../../components/widgets/FlowDiagram/model.ts';
+import type { Scene, Theme } from '../../components/widgets/FlowDiagram/model.ts';
 import { type FlowHeader, parseFlowHeader, parseSteps } from './parse-flow.ts';
 import { YamlSource, parseParts, parseProjectConfig, parseTheme } from './schema.ts';
 import type { DiagramFlow, DiagramStep, LoadedProject, Part, ProjectConfig } from './types.ts';
@@ -69,6 +69,42 @@ function checkPaths(header: FlowHeader, flow: DiagramFlow): void {
       seen.add(id);
     });
   });
+}
+
+/** The scene with one stage per step, in step order, and every chip once in each stage. */
+function resolveScene(header: FlowHeader, flow: DiagramFlow): Scene {
+  const { source } = header;
+  const { stages, ...scene } = header.scene!;
+  const partIds = new Set(flow.parts.map((part) => part.id));
+  const stepIds = new Set(flow.steps.map((step) => step.id));
+  for (const [id, stage] of Object.entries(stages)) {
+    const at = ['scene', 'stages', id];
+    const fail = (message: string) => source.fail(at, `scene stage "${id}" ${message}`);
+    if (!stepIds.has(id)) fail('is not a step of the flow');
+    const placed = new Set<string>();
+    for (const [part, chips] of Object.entries(stage.places)) {
+      if (!partIds.has(part)) fail(`places chips in "${part}", which is not in the flow's parts`);
+      for (const chip of chips) {
+        if (!(chip in scene.chips)) fail(`places unknown chip "${chip}"`);
+        if (placed.has(chip)) fail(`places chip "${chip}" twice`);
+        placed.add(chip);
+      }
+    }
+    for (const chip of Object.keys(scene.chips)) {
+      if (!placed.has(chip)) fail(`does not place chip "${chip}"`);
+    }
+    for (const chip of stage.boosted ?? []) {
+      if (!(chip in scene.chips)) fail(`boosts unknown chip "${chip}"`);
+    }
+  }
+  const ordered: Scene['stages'] = {};
+  for (const step of flow.steps) {
+    const stage = stages[step.id];
+    if (!stage) source.fail(['scene', 'stages'], `step "${step.id}" has no scene stage`);
+    const { boosted, ...rest } = stage;
+    ordered[step.id] = boosted === undefined ? rest : { ...rest, boosted };
+  }
+  return { ...scene, stages: ordered };
 }
 
 type DetailLines = Map<string, Map<string, number>>;
@@ -152,6 +188,7 @@ export async function loadProject(dir: string): Promise<LoadedProject> {
     const parsed = parseSteps(file, source, stepContext(flow, config));
     flow.steps = parsed.steps;
     checkPaths(header, flow);
+    if (header.scene) flow.scene = resolveScene(header, flow);
     detailLines.set(flow.id, parsed.detailLines);
     flows.set(flow.id, flow);
   }

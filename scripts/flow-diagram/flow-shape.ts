@@ -24,6 +24,14 @@ export function checkFlowShape(flow: Flow): void {
     for (const id of step.actors) assert.ok(actors.has(id), `${flow.id}: ${step.id} actor ${id}`);
     for (const id of step.edges) assert.ok(edges.has(id), `${flow.id}: ${step.id} edge ${id}`);
   }
+  if (flow.scene) {
+    assert.deepEqual(Object.keys(flow.scene.stages), stepIds, `${flow.id}: scene stages`);
+    for (const [id, stage] of Object.entries(flow.scene.stages)) {
+      for (const place of Object.keys(stage.places)) {
+        assert.ok(actors.has(place), `${flow.id}: scene stage ${id} place ${place}`);
+      }
+    }
+  }
   const edgesById = new Map(flow.edges.map((edge) => [edge.id, edge]));
   for (const path of flowPaths(flow)) {
     const pathActors = new Set(path.steps.flatMap((step) => step.actors));

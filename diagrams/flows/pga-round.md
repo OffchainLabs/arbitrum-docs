@@ -5,6 +5,24 @@ parts: [waiting, priority-queue, block]
 edges:
   promote: 'waiting -> priority-queue "At round start"'
   fill: 'priority-queue -> block "Highest priority first"'
+scene:
+  legend: 'The number on a transaction is its priority fee per gas.'
+  boost: 'Boosted'
+  chips: { a: '31', b: '24', c: '10', d: '9', e: '1' }
+  stages:
+    intake:
+      alt: 'Five transactions sit in the waiting list in arrival order, with priority fees per gas of 9, 31, 1, 24 and 10.'
+      places: { waiting: [d, a, e, b, c] }
+    promote:
+      alt: 'The five transactions sit in the priority queue, sorted from the highest priority fee per gas, 31, to the lowest, 1.'
+      places: { priority-queue: [a, b, c, d, e] }
+    fill:
+      alt: 'The three transactions with the highest priority, 31, 24 and 10, are in the block, and the other two stay in the priority queue.'
+      places: { block: [a, b, c], priority-queue: [d, e] }
+    boost:
+      alt: 'The two transactions left in the priority queue, 9 and 1, each show a boost badge.'
+      places: { block: [a, b, c], priority-queue: [d, e] }
+      boosted: [d, e]
 ---
 
 ## Intake {#intake}

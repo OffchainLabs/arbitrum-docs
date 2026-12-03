@@ -38,6 +38,7 @@ export interface FlowHeader {
   static?: Record<string, [number, number]>;
   svg?: string;
   alt?: string;
+  scene?: z.infer<typeof sceneSchema>;
   source: YamlSource;
 }
 
@@ -88,6 +89,20 @@ const partEntry = z.union(
   { error: 'a part entry must be a part id or a mapping of one part id to label or tech' },
 );
 
+const sceneSchema = z.strictObject({
+  legend: text,
+  boost: text,
+  chips: z.record(z.string(), text),
+  stages: z.record(
+    z.string(),
+    z.strictObject({
+      alt: text,
+      places: z.record(z.string(), z.array(text)),
+      boosted: z.array(text).optional(),
+    }),
+  ),
+});
+
 const headerSchema = z.strictObject({
   title: text,
   widget: text.optional(),
@@ -107,6 +122,7 @@ const headerSchema = z.strictObject({
     .regex(/^[a-z0-9][a-z0-9-]*$/, 'must be a file name of lowercase letters, digits and dashes')
     .optional(),
   alt: text.optional(),
+  scene: sceneSchema.optional(),
 });
 
 function toPartRef(entry: z.infer<typeof partEntry>, line: number): PartRef {
@@ -143,6 +159,7 @@ export function parseFlowHeader(file: string, text: string): FlowHeader {
   if (data.static) header.static = data.static;
   if (data.svg !== undefined) header.svg = data.svg;
   if (data.alt !== undefined) header.alt = data.alt;
+  if (data.scene) header.scene = data.scene;
   return header;
 }
 

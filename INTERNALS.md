@@ -627,6 +627,7 @@ fails.
 | `static`    | A mapping of part id to `[column, row]`, the part's grid cell in the static SVG. Needs `svg`, and every part needs a cell.                                      |
 | `svg`       | The output file name, lowercase with dashes, without `.svg`. Needs `alt` and `static`.                                                                          |
 | `alt`       | The alt text, written to the SVG `<desc>`.                                                                                                                      |
+| `scene`     | A picture of chips that move between the parts, one stage per step. In the detail dialog it replaces the graph. See below.                                      |
 
 `tech: ~` drops the sublabel of a part in that flow. Every part and every edge end must be in the
 flow's `parts` list.
@@ -639,6 +640,22 @@ top to bottom. Three rules follow.
 - Both ends of every edge a step uses must be parts of that path's steps. `pnpm test` fails
   otherwise, and the widget would show every tab as not drawn.
 - A tab draws only the parts its steps use.
+
+`scene` takes four keys, and an unknown key fails. `diagrams/flows/pga-round.md` has one.
+
+- `legend` is one line of visible text that says what the text on a chip means.
+- `boost` is the badge text under a boosted chip. Keep it to one short word.
+- `chips` maps a chip id to the text on the chip.
+- `stages` maps a step id to `alt`, `places` and an optional `boosted`. `alt` is one sentence that
+  describes the picture at that step, for a screen reader. `places` maps a part id to the chip ids
+  it holds, in slot order. `boosted` lists the chip ids that show the badge.
+
+The loader fails when a stage key is not a step id, a step has no stage, a `places` key is not in
+the flow's `parts`, a chip id is not in `chips`, a stage leaves out a chip or places it twice, or a
+`boosted` id is not in `chips`. The dialog draws one container per part, stacked in `parts` order,
+with the part's `label` and `tech`. It highlights the parts of the current step. A chip moves when
+its place changes between two steps, or changes at once when the reader asks for reduced motion.
+A flow without `scene` keeps the graph.
 
 A step is a `## Title {#id}` section. A step id must be unique in the file and use lowercase letters
 and digits joined by single dashes. The first paragraph can
