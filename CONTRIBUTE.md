@@ -16,7 +16,7 @@ pnpm install      # runs a postinstall that generates .source/
 pnpm dev          # install, clean, then http://localhost:3000 with hot reload
 ```
 
-Node `22.x` (`>=22.18 <23`, enforced by `engines`; every script is a `.ts` file Node runs directly) and pnpm 10. Other Node majors are rejected.
+Node `26.x` (`>=26.13 <27`, stated in `engines`; every script is a `.ts` file Node runs directly) and pnpm 10. On another Node major, pnpm prints an `Unsupported engine` warning and continues.
 
 `pnpm test` also requires Python 3.9 or newer on PATH as `python3` for the brand-helper security
 tests. No additional Python packages are needed.
