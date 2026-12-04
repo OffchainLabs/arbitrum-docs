@@ -8,8 +8,6 @@ sme: leeederek
 target_audience: 'Developers who maintain transaction submission code for Arbitrum chains'
 ---
 
-{/* SME NOTE: Drafted from the change announcement and engineering review comments. No Nitro PR yet. Send the SME QUESTION items to mglowack. */}
-
 Update your transaction submission code for the new behavior of `eth_sendRawTransaction` and `eth_sendRawTransactionSync` on Arbitrum chains. For how each method behaves, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission).
 
 <Callout type="info" title="Rollout status">
@@ -39,8 +37,6 @@ Find the row that matches how you submit transactions today.
 - **Find out which node serves your calls.** After the change, the early receipt from `eth_sendRawTransactionSync` needs <Term id="arbitrum-nitro">Nitro</Term> 3.13.x on that node, with `--execution.rpc.tx-sync-forward=true` set. Nitro 3.13.x isn't released yet. If you use a third-party RPC (remote procedure call) provider, call `web3_clientVersion` on its endpoint to check its Nitro version.
 - **Send `eth_sendRawTransactionSync` calls to an RPC node.** The public <Term id="sequencer">sequencer</Term> endpoint accepts only `eth_sendRawTransaction` and `eth_sendRawTransactionConditional`.
 - **Have a funded test account on Arbitrum Sepolia.** You verify each change there before mainnet. The Arbitrum Sepolia RPC URL is `https://sepolia-rollup.arbitrum.io/rpc`.
-
-{/* SME QUESTION: When does the change reach Arbitrum Sepolia, and does the public Sepolia RPC URL serve eth_sendRawTransactionSync with the new behavior? */}
 
 The examples call the JSON-RPC API with `curl`, so they work with any library. JSON-RPC is the JSON-based remote procedure call interface that Ethereum nodes expose. Set these variables first:
 
@@ -103,12 +99,6 @@ If you only need to know that the sequencer admitted the transaction into its qu
 4. Handle a timeout. If the call times out, the transaction can still land afterward. Before you retry, poll `eth_getTransactionReceipt` with the transaction's hash. Retry only with the same signed transaction or the same nonce, so the transaction can't land twice.
 5. Verify on Arbitrum Sepolia. Send a transaction whose nonce is one higher than the sender's next nonce. The call returns an error, not a receipt.
 
-{/* SME QUESTION: What are the exact error strings for each inclusion-time cause from eth_sendRawTransactionSync? */}
-{/* SME QUESTION: Is the "How to retry" guidance in the inclusion-time error table correct? It isn't in the announcement. */}
-{/* SME QUESTION: Which inclusion-time errors, if any, does eth_sendRawTransactionSync not return? The announcement says "most"; the notice's table has no qualifier. */}
-{/* SME QUESTION: Does Nitro return EIP-7966 error code 4 on timeout? */}
-{/* SME QUESTION: For a nonce gap, does eth_sendRawTransactionSync wait for the retry window before it returns the error? */}
-
 ## Handle transactions with no receipt
 
 If you keep using `eth_sendRawTransaction`, a transaction can pass the admission checks and still be dropped at block time. You get no error and no receipt that the transaction was dropped. A deadline check keeps these transactions from waiting forever.
@@ -133,8 +123,6 @@ If you keep using `eth_sendRawTransaction`, a transaction can pass the admission
 5. Verify on Arbitrum Sepolia. Send a transaction whose nonce is one higher than the sender's next nonce, and don't send the missing nonce. The call returns a hash, no receipt appears, and your deadline check reports the "less than `N`" case.
 
 Track outstanding nonces in your own code. On Arbitrum, `eth_getTransactionCount` doesn't count transactions the sequencer hasn't included. For details, see [Nonce management](/arbitrum-essentials/arbitrum-vs-ethereum/nonce-management).
-
-{/* SME QUESTION: What deadline should we recommend before treating a transaction as dropped? */}
 
 ## Replace receipt polling with one call
 
