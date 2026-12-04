@@ -1,7 +1,6 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import type { ReactFlowInstance } from '@xyflow/react';
 import {
   type CSSProperties,
   type RefObject,
@@ -13,19 +12,13 @@ import {
   useState,
 } from 'react';
 
-import type { ActorNodeType } from './ActorNode.tsx';
-import type { BandNodeType } from './BandNode.tsx';
-import { FlowCanvas } from './FlowCanvas.tsx';
-import type { RoutedEdgeType } from './RoutedEdge.tsx';
+import { MapCanvas } from './MapCanvas.tsx';
 import { SCENE_MAX_WIDTH, SceneCanvas } from './SceneCanvas.tsx';
 import { StepBar } from './StepBar.tsx';
 import { StepCard } from './StepCard.tsx';
 import { CANVAS_STYLE } from './flows.ts';
-import { flowEdges, flowNodes } from './graph.ts';
-import { stepNumbersByEdge } from './layout.ts';
+import { stepMarks } from './marks.ts';
 import type { CardLabels, Flow } from './model.ts';
-import { useFlowLayouts } from './useFlowLayouts.ts';
-import { naturalCanvasSize, useStepCamera } from './useStepCamera.ts';
 import { motionDuration } from './useStepNavigation.ts';
 
 const FADE_MS = 1000;
@@ -44,40 +37,20 @@ interface DetailOverlayProps {
   anchorRef: RefObject<HTMLElement | null>;
 }
 
-// SPIKE: a second diagram in a dialog, with its own sub-steps. Full screen below 768px; from
-// 768px, a panel over a backdrop, centered over the opening diagram.
+// A second diagram in a dialog, with its own sub-steps: a scene, or a map. Full screen below
+// 768px; from 768px, a panel over a backdrop, centered over the opening diagram.
 export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: DetailOverlayProps) {
-  const { scene } = flow;
-  // A detail flow has one path. A scene replaces the graph, so no layout runs for it.
-  const layout = useFlowLayouts(scene ? null : flow).layouts?.[0] ?? null;
-  const [instance, setInstance] = useState<ReactFlowInstance<
-    ActorNodeType | BandNodeType,
-    RoutedEdgeType
-  > | null>(null);
+  const { scene, map } = flow;
   const [index, setIndex] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const step = flow.steps[index]!;
-  // A detail graph is small: keep every part in view and let the highlight show the sub-step.
-  // The dialog frames the whole graph on every step, so its step bar has no Show all.
-  useStepCamera(instance, layout, step, canvasRef, { inDialog: true });
-  const stepNumbers = useMemo(() => stepNumbersByEdge(flow.steps), [flow]);
-  const nodes = useMemo(() => (layout ? flowNodes(flow, layout, step) : []), [flow, layout, step]);
-  const edges = useMemo(
-    () => (layout ? flowEdges(flow, layout, step, stepNumbers) : []),
-    [flow, layout, step, stepNumbers],
-  );
-  // The panel and canvas shrink to the graph at zoom 1; the classes below cap them.
-  const size = layout ? naturalCanvasSize(layout) : null;
-  // A scene sets the panel width only: its canvas takes the height of the picture.
-  const sizeVars = (
-    scene
-      ? { '--panel-w': `${SCENE_MAX_WIDTH}px` }
-      : size
-        ? { '--panel-w': `${size.width}px`, '--canvas-h': `${size.height}px` }
-        : {}
-  ) as CSSProperties;
+  const marks = useMemo(() => (map ? stepMarks(flow.steps, map) : []), [flow, map]);
+  // The panel takes the picture's width; its canvas takes the picture's height.
+  const sizeVars = {
+    '--panel-w': `${scene ? SCENE_MAX_WIDTH : (map?.width ?? SCENE_MAX_WIDTH)}px`,
+  } as CSSProperties;
   // The rendered title row height and step bar width, and `--shift`, which moves the panel from the
   // viewport center to the center of the opening diagram, `PANEL_GUTTER` inside the viewport. Kept
   // current while any of them resizes. Child refs are set before this one runs.
@@ -197,31 +170,39 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
             </div>
             <div
               ref={canvasRef}
-              className={[
-                'relative flex w-full shrink-0 flex-col',
-                ...(scene
-                  ? []
-                  : [
-                      'h-[min(var(--canvas-h,600px),600px)]',
-                      // 92vh less the title row, so the sticky step bar never covers the canvas.
-                      'md:h-[min(var(--canvas-h,720px),720px,calc(92vh_-_var(--head-h,3rem)))]',
-                    ]),
-              ].join(' ')}
+              className="relative flex w-full shrink-0 flex-col overflow-x-auto"
               style={CANVAS_STYLE}
             >
               {scene && <SceneCanvas flow={flow} scene={scene} step={step} />}
-              {layout && <FlowCanvas nodes={nodes} edges={edges} onInit={setInstance} />}
+              {!scene && map && (
+                <MapCanvas
+                  flow={flow}
+                  map={map}
+                  state={{
+                    litParts: new Set(step.actors),
+                    litEdges: new Set(step.edges),
+                    currentEdges: new Set(step.edges),
+                    lane: undefined,
+                    selected: null,
+                    step: index,
+                  }}
+                  marks={marks}
+                  onSelectPart={() => {}}
+                  onGoToStep={goTo}
+                  fit="width"
+                />
+              )}
               <StepBar
                 index={index}
                 count={flow.steps.length}
-                started
                 barRef={barRef}
                 onGo={goTo}
                 onFinish={finish}
-                keyHint={false}
               />
             </div>
-            <StepCard step={step} labels={labels} />
+            <div className="border-t border-fd-border p-4">
+              <StepCard step={step} labels={labels} />
+            </div>
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

@@ -7,6 +7,12 @@ export interface Actor {
   chain: string;
   // The page a hover card previews. `previewUrl` is the page's static preview JSON.
   docs?: { href: string; previewUrl: string };
+  // Who runs the part, for the component card.
+  runs?: string;
+  // The component card: what the part does, and a few facts.
+  card?: { body: string; facts: string[] };
+  // Not needed for the chain to work: drawn dashed.
+  optional?: boolean;
 }
 
 export interface FlowEdge {
@@ -14,6 +20,11 @@ export interface FlowEdge {
   source: string;
   target: string;
   label: string;
+  // A two-way edge: arrowheads on both ends, and the label of the target-to-source direction.
+  both?: boolean;
+  backLabel?: string;
+  // Drawn dashed: an optional connection.
+  dashed?: boolean;
 }
 
 export interface CodeRef {
@@ -31,6 +42,10 @@ export interface Failure {
 export interface Step {
   id: string;
   title: string;
+  // One line for the step list.
+  summary?: string;
+  // How long the step takes, as chip text with optional {var:name} tokens.
+  time?: string;
   text: string;
   actors: string[];
   edges: string[];
@@ -42,7 +57,7 @@ export interface Step {
   citations: CodeRef[];
   // Where the user's transaction is during this step; that lane's band is highlighted.
   txChain: string;
-  // SPIKE: an inner flow the reader opens by clicking `actor` on this step.
+  // An inner flow the reader opens from this step, about `actor`.
   detail?: StepDetail;
 }
 
@@ -83,12 +98,16 @@ export interface LaneInfo {
   widget?: { accent: string; fill: [string, string]; border: [string, string] };
 }
 
+export type KindShape = 'rounded' | 'pill' | 'double';
+
 export interface KindInfo {
   label: string;
   widget: {
     fill: string;
     title: string;
     sub: string;
+    // rounded: a rounded box; pill: fully rounded ends; double: a box with an inner border.
+    shape: KindShape;
     offLane?: { lane: string; label: string };
   };
 }
@@ -103,6 +122,11 @@ export interface Project {
   // A code link base per repo, with {var:name} tokens.
   repos: Record<string, { code: string }>;
   card: CardLabels;
+  // Who runs a group of parts, by group id: the legend text and the short label on the map. With
+  // a logo, the map shows the logo in place of the short label.
+  groups: Record<string, { label: string; short: string; logo?: MapLogo }>;
+  // The map's fixed texts: the line between the bands, and the legend entry for optional parts.
+  map: { boundary: string; optional: string };
 }
 
 /** The colors and font of `diagrams/theme.yaml`, shared by the widget and the static SVG. */
@@ -110,14 +134,11 @@ export interface Theme {
   gradient: string;
   connector: string;
   active: string;
-  activeGlow: string;
-  startGlow: string;
   focus: string;
   chip: string;
   ink: string;
   badge: string;
   badgeText: string;
-  attribution: string;
   font: string;
   dimmed: number;
 }
@@ -148,11 +169,66 @@ export interface Scene {
   stages: Record<string, SceneStage>;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type Anchor = 'start' | 'middle' | 'end';
+
+/** A text on a chip: `x`, `y` is the text anchor and baseline, `width` the chip width. */
+export interface MapLabel {
+  x: number;
+  y: number;
+  anchor: Anchor;
+  width: number;
+  // On a two-way edge, the arrow drawn before the text: the way that label's direction runs.
+  arrow?: string;
+}
+
+export interface MapEdge {
+  points: Point[];
+  label?: MapLabel;
+  backLabel?: MapLabel;
+  // Where a step number badge sits: halfway along the route.
+  mark: Point;
+}
+
+/** A one-colour logo, drawn in the theme ink: its viewBox size and its path data. */
+export interface MapLogo {
+  width: number;
+  height: number;
+  paths: string[];
+}
+
+export interface MapBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** A flow's fixed map, resolved by `pnpm diagrams:generate`: every part and edge in place. */
+export interface FlowMap {
+  width: number;
+  height: number;
+  // The size of every part box.
+  box: { width: number; height: number };
+  // Part id to the center of its box.
+  nodes: Record<string, Point>;
+  edges: Record<string, MapEdge>;
+  // In project lane order. The label sits at the band's top left.
+  bands: (MapBox & { lane: string })[];
+  // The line between two bands, where parent chain transactions and reads cross.
+  boundary?: { y: number; x1: number; x2: number; label: MapLabel };
+  // A dashed outline around parts one operator runs.
+  // With a logo, `text` is the flow's prefix (or empty) and `logo` is where the logo sits.
+  groups: (MapBox & { group: string; label: MapLabel; text: string; logo?: MapBox })[];
+}
+
 export interface Flow {
   id: string;
   title: string;
-  // SPIKE: false for a detail flow inside one process, where the chain carries no information.
-  showChains?: boolean;
   actors: Actor[];
   edges: FlowEdge[];
   steps: Step[];
@@ -160,6 +236,8 @@ export interface Flow {
   card?: CardLabels;
   // Replaces the graph in the detail dialog.
   scene?: Scene;
+  // Every flow the widget shows has one; a detail flow with a scene does not need one.
+  map?: FlowMap;
 }
 
 export function flowPaths(flow: Flow): ResolvedPath[] {

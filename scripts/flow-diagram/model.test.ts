@@ -82,11 +82,10 @@ test('codeRefs includes refs from detail flows', () => {
   assert.deepEqual(keys, ['nitro:only/in/detail.go']);
 });
 
-test('FLOWS has the four widget keys', () => {
+test('FLOWS has the three widget keys', () => {
   assert.deepEqual(Object.keys(FLOWS).sort(), [
     'nitro-transaction-flow',
     'pga-round',
-    'sequencer-step-3',
     'transaction-submission-flow',
   ]);
 });

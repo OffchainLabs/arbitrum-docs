@@ -26,39 +26,62 @@ test('the submission flow and the PGA round flow have a valid shape', () => {
   checkFlowShape(pgaRound);
 });
 
-test('paths have 9 and 10 steps and share the last five', () => {
-  const [direct, retryable] = flowPaths(flow);
-  assert.equal(direct!.steps.length, 9);
-  assert.equal(retryable!.steps.length, 10);
+test('six paths; send and the retryable deposit share the last five steps', () => {
+  const paths = flowPaths(flow);
+  assert.deepEqual(
+    paths.map((p) => [p.id, p.steps.length]),
+    [
+      ['direct', 8],
+      ['deposit-eth', 6],
+      ['retryable', 10],
+      ['withdraw', 6],
+      ['force', 5],
+      ['dispute', 5],
+    ],
+  );
   const tail = (p: ResolvedPath) => p.steps.slice(-5).map((s) => s.id);
-  assert.deepEqual(tail(direct!), ['feed', 'batch', 'finalize', 'assert', 'settle']);
-  assert.deepEqual(tail(retryable!), tail(direct!));
+  assert.deepEqual(tail(paths[0]!), ['feed', 'batch', 'finalize', 'assert', 'settle']);
+  assert.deepEqual(tail(paths[2]!), tail(paths[0]!));
 });
 
-test('each finality marker appears once, on its step', () => {
+test('the ETH deposit runs no ticket and ends when its batch is final', () => {
+  const eth = flowPaths(flow).find((p) => p.id === 'deposit-eth')!;
+  assert.deepEqual(
+    eth.steps.map((s) => s.id),
+    ['deposit-eth', 'wait-parent', 'sequence-delayed', 'deposit-arrives', 'batch', 'finalize'],
+  );
+  assert.ok(eth.steps.every((s) => !s.actors.includes('retryable')));
+});
+
+test('every step has a summary for the step list', () => {
+  for (const step of flow.steps) assert.ok(step.summary?.trim(), `${step.id} has no summary`);
+});
+
+test('each finality marker sits on its step', () => {
   const marked = flow.steps.filter((s) => s.finality).map((s) => [s.id, s.finality]);
   assert.deepEqual(marked, [
     ['feed', 'soft-confirmation'],
     ['finalize', 'hard'],
     ['settle', 'settled'],
+    ['deposit-arrives', 'soft-confirmation'],
+    ['send-root', 'soft-confirmation'],
   ]);
 });
 
-test('only submit and auto-redeem carry failure notes', () => {
+test('only the steps a reader can act on carry failure notes', () => {
   assert.deepEqual(
     flow.steps
       .filter((s) => s.failure)
       .map((s) => s.id)
       .sort(),
-    ['auto-redeem', 'submit'],
+    ['auto-redeem', 'execute-withdrawal', 'force-include', 'submit'],
   );
 });
 
-test('the PGA round opens from the wait-round step on the Sequencer', () => {
-  const step = flow.steps.find((s) => s.id === 'wait-round')!;
+test('the PGA round opens from the execute step on the Sequencer', () => {
+  const step = flow.steps.find((s) => s.id === 'execute')!;
   assert.equal(step.detail?.actor, 'seq');
   assert.equal(step.detail?.flow, pgaRound);
-  assert.equal(pgaRound.showChains, false);
 });
 
 test('the PGA round scene has one stage per step, and each stage places every chip once', () => {
@@ -159,10 +182,22 @@ test('no step text calls settlement hard finality', () => {
 test('the legend names contracts by chain only when every contract is on the parent chain', () => {
   const contract = PROJECT.kinds['contract']!;
   assert.equal(kindKey(transactionLifecycle, 'contract', contract), 'Parent chain contract');
-  assert.equal(kindKey(flow, 'contract', contract), 'Contract');
+  assert.equal(kindKey(flow, 'contract', contract), 'Parent chain contract');
+  const childContract = {
+    ...flow,
+    actors: flow.actors.map((a) => (a.id === 'retryable' ? { ...a, kind: 'contract' } : a)),
+  };
+  assert.equal(kindKey(childContract, 'contract', contract), 'Contract');
 });
 
-test('the legend lists the process, contract and user kinds with their labels', () => {
+test('ArbRetryableTx is drawn as an ArbOS precompile, not a contract', () => {
+  const retryable = flow.actors.find((a) => a.id === 'retryable')!;
+  assert.equal(retryable.kind, 'precompile');
+  assert.equal(PROJECT.kinds['precompile']!.label, 'ArbOS precompile');
+  assert.notEqual(PROJECT.kinds['precompile']!.widget.shape, 'double');
+});
+
+test('the legend lists the process, contract, precompile and user kinds with their labels', () => {
   assert.deepEqual(
     Object.entries(PROJECT.kinds).map(([id, kind]) => [
       id,
@@ -171,6 +206,7 @@ test('the legend lists the process, contract and user kinds with their labels', 
     [
       ['process', 'Nitro process'],
       ['contract', 'Parent chain contract'],
+      ['precompile', 'ArbOS precompile'],
       ['user', 'User'],
     ],
   );

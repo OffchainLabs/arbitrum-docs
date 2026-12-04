@@ -7,15 +7,18 @@ import type {
   CardLabels,
   CodeRef,
   Flow,
+  FlowEdge,
   Project,
   Step,
   Theme,
 } from '../components/widgets/FlowDiagram/model.ts';
 import { docsPreviewRoute } from '../lib/shared.ts';
 import { loadProject, loadTheme } from './diagrams/load.ts';
+import { resolveMap } from './diagrams/map-layout.ts';
 import { renderSvg } from './diagrams/render-svg.ts';
 import type {
   CodeRef as DiagramCodeRef,
+  DiagramEdge,
   DiagramFlow,
   DiagramStep,
   LoadedProject,
@@ -58,12 +61,6 @@ function toActor(flow: DiagramFlow, part: Part, config: ProjectConfig): Actor {
         'project.yaml',
     );
   }
-  if (flow.showLanes && config.lanes[part.lane]?.short === undefined) {
-    throw new Error(
-      `${flow.file}: part "${part.id}" has lane "${part.lane}", which has no short name in ` +
-        'project.yaml',
-    );
-  }
   return {
     id: part.id,
     label: part.label,
@@ -73,6 +70,11 @@ function toActor(flow: DiagramFlow, part: Part, config: ProjectConfig): Actor {
     ...(part.docs === undefined
       ? {}
       : { docs: { href: part.docs, previewUrl: `${docsPreviewRoute}${part.docs}/preview.json` } }),
+    ...(part.runs === undefined ? {} : { runs: part.runs }),
+    ...(part.card === undefined
+      ? {}
+      : { card: { body: part.card.body, facts: [...part.card.facts] } }),
+    ...(part.optional ? { optional: true } : {}),
   };
 }
 
@@ -103,8 +105,10 @@ function toCard(flow: DiagramFlow, card: NonNullable<DiagramFlow['card']>): Card
 }
 
 function stepOptionals(flow: DiagramFlow, step: DiagramStep, config: ProjectConfig) {
-  const { flag, finality, docs, failure } = step;
+  const { flag, finality, docs, failure, summary, time } = step;
   return {
+    ...(summary === undefined ? {} : { summary }),
+    ...(time === undefined ? {} : { time }),
     ...(flag === undefined ? {} : { flag }),
     ...(step.code === undefined ? {} : { code: toCodeRef(flow, step, step.code, config) }),
     ...(finality === undefined ? {} : { finality: toFinality(flow, step, finality, config) }),
@@ -119,6 +123,9 @@ function toStep(flow: DiagramFlow, step: DiagramStep, ctx: Context): Step {
       `${flow.file}: step "${step.id}" lane "${step.lane}" has no widget band colors in ` +
         'project.yaml',
     );
+  }
+  if (flow.widget !== undefined && step.summary === undefined) {
+    throw new Error(`${flow.file}: step "${step.id}" needs a summary: for the step list`);
   }
   const out: Step = {
     id: step.id,
@@ -158,27 +165,41 @@ function toFinality(
   return value;
 }
 
-/** Map a generic diagram flow to the `Flow` the FlowDiagram widget reads. */
+function toEdge({ id, source, target, label, both, backLabel, style }: DiagramEdge): FlowEdge {
+  return {
+    id,
+    source,
+    target,
+    label,
+    ...(both ? { both } : {}),
+    ...(backLabel === undefined ? {} : { backLabel }),
+    ...(style === 'solid' ? {} : { dashed: true }),
+  };
+}
+
+/**
+ * Map a generic diagram flow to the `Flow` the FlowDiagram widget reads. A widget flow needs a
+ * `map:`; a detail flow needs a `scene:` or a `map:`.
+ */
 export function toFlow(flow: DiagramFlow, ctx: Context): Flow {
-  for (const edge of flow.edges) {
-    if (edge.both || edge.style !== 'solid') {
-      throw new Error(
-        `${flow.file}: edge "${edge.id}" needs a solid, one-way arrow for the widget`,
-      );
-    }
+  if (flow.widget !== undefined && flow.map === undefined) {
+    throw new Error(`${flow.file}: a widget flow needs a map: header`);
+  }
+  if (flow.widget === undefined && flow.map === undefined && flow.scene === undefined) {
+    throw new Error(`${flow.file}: a detail flow needs a scene: or a map: header`);
   }
   return {
     id: flow.id,
     title: flow.title,
-    ...(flow.showLanes ? {} : { showChains: false }),
     actors: flow.parts.map((part) => toActor(flow, part, ctx.config)),
-    edges: flow.edges.map(({ id, source, target, label }) => ({ id, source, target, label })),
+    edges: flow.edges.map(toEdge),
     steps: flow.steps.map((step) => toStep(flow, step, ctx)),
     ...(flow.paths === undefined
       ? {}
       : { paths: flow.paths.map(({ id, label, steps }) => ({ id, label, steps: [...steps] })) }),
     ...(flow.card === undefined ? {} : { card: toCard(flow, flow.card) }),
     ...(flow.scene === undefined ? {} : { scene: flow.scene }),
+    ...(flow.map === undefined ? {} : { map: resolveMap(flow, ctx.config) }),
   };
 }
 
@@ -215,6 +236,7 @@ function emitConst(flow: Flow): string {
 /** The part of project.yaml the widget reads: no SVG settings, and only kinds with widget colors. */
 export function toProject(config: ProjectConfig): Project {
   if (config.card === undefined) throw new Error('diagrams/project.yaml: card is required');
+  if (config.map === undefined) throw new Error('diagrams/project.yaml: map is required');
   const lanes: Project['lanes'] = {};
   for (const [id, { svg: _svg, ...lane }] of Object.entries(config.lanes)) lanes[id] = lane;
   const kinds: Project['kinds'] = {};
@@ -225,7 +247,20 @@ export function toProject(config: ProjectConfig): Project {
   for (const [id, { code }] of Object.entries(config.repos)) {
     if (code !== undefined) repos[id] = { code };
   }
-  return { lanes, kinds, finality: config.finality ?? {}, repos, card: config.card };
+  const groups: Project['groups'] = {};
+  for (const [id, { logo, ...group }] of Object.entries(config.groups ?? {})) {
+    if (typeof logo === 'string') throw new Error(`group "${id}": logo ${logo} was not loaded`);
+    groups[id] = logo ? { ...group, logo } : group;
+  }
+  return {
+    lanes,
+    kinds,
+    finality: config.finality ?? {},
+    repos,
+    card: config.card,
+    groups,
+    map: { boundary: config.map.boundary, optional: config.map.optional },
+  };
 }
 
 export function buildContent(

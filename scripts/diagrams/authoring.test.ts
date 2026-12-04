@@ -112,7 +112,8 @@ test('it counts the key cell and warns the widget accepts less than the static S
   const text = read(AUTHORING);
   assert.match(text, /top-right cell holds the key/);
   const offer = section(text, 'Offer an interactive diagram');
-  assert.match(offer, /solid, one-way/);
+  assert.match(offer, /`widget:` colours/);
+  assert.match(offer, /`map:` header/);
   assert.match(offer, /separate flow/);
 });
 

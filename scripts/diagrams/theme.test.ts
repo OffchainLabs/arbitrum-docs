@@ -9,14 +9,11 @@ import { loadTheme } from './load.ts';
 const THEME = `gradient: 'linear-gradient(180deg, #000000 0%, #ffffff 100%)'
 connector: '#111111'
 active: '#222222'
-activeGlow: '0 0 0 5px #333333'
-startGlow: '0 0 0 3px #444444'
 focus: '#555555'
 chip: '#666666'
 ink: '#777777'
 badge: '#888888'
 badgeText: '#999999'
-attribution: '#aaaaaa'
 font: sans-serif
 dimmed: 0.5
 `;
@@ -38,7 +35,7 @@ test('loads every theme key', async () => {
   assert.equal(theme.ink, '#777777');
   assert.equal(theme.font, 'sans-serif');
   assert.equal(theme.dimmed, 0.5);
-  assert.equal(Object.keys(theme).length, 13);
+  assert.equal(Object.keys(theme).length, 10);
 });
 
 test('rejects a missing theme key and names the file and the key', async () =>

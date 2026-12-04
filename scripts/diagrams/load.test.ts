@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 
-import { loadProject, loadTheme } from './load.ts';
+import { loadLogo, loadProject, loadTheme } from './load.ts';
 
 const fixture = (name: string) => new URL(`./fixtures/${name}`, import.meta.url).pathname;
 
@@ -121,3 +124,35 @@ test('reads a part docs link, and leaves it out when absent', async () => {
 
 test('rejects a part docs link that is not a root-absolute page path', () =>
   rejects('bad-docs', /parts\.yaml:1: .*docs.*must be a root-absolute page path/));
+
+async function withLogo(svg: string, run: (dir: string) => Promise<void>) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'logo-'));
+  try {
+    await writeFile(path.join(dir, 'logo.svg'), svg);
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}
+
+test('reads a logo: its viewBox size and every path, without fills or classes', () =>
+  withLogo(
+    '<svg viewBox="0 0 158 34" class="h-auto"><path d="M0 0H1Z" class="fill-current"/>' +
+      '<path fill="#000" d="M2 2H3Z"/></svg>',
+    async (dir) =>
+      assert.deepEqual(await loadLogo(dir, 'logo.svg'), {
+        width: 158,
+        height: 34,
+        paths: ['M0 0H1Z', 'M2 2H3Z'],
+      }),
+  ));
+
+test('rejects a logo with anything but paths', () =>
+  withLogo('<svg viewBox="0 0 10 10"><path d="M0 0Z"/><image href="x.png"/></svg>', (dir) =>
+    assert.rejects(loadLogo(dir, 'logo.svg'), /a logo holds only <svg> and <path> elements/),
+  ));
+
+test('rejects a logo without a viewBox', () =>
+  withLogo('<svg><path d="M0 0Z"/></svg>', (dir) =>
+    assert.rejects(loadLogo(dir, 'logo.svg'), /the logo needs a viewBox/),
+  ));

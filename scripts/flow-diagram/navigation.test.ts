@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  WHOLE_FLOW,
   clampStep,
   parseStepHash,
   stepHash,
@@ -38,6 +39,15 @@ test('parseStepHash returns null for malformed hashes', () => {
 test('stepHash writes the path id only when it is not empty', () => {
   assert.equal(stepHash({ path: 0, index: 0 }, ONE), '#step-1');
   assert.equal(stepHash({ path: 1, index: 4 }, TWO), '#retryable-step-5');
+});
+test('#<path>-all opens the whole flow of that path; an unknown path gives null', () => {
+  assert.deepEqual(parseStepHash('#retryable-all', TWO), { path: 1, index: WHOLE_FLOW });
+  assert.equal(parseStepHash('#nope-all', TWO), null);
+});
+test('the whole flow of the first path has no hash; of another path, #<path>-all', () => {
+  assert.equal(stepHash({ path: 0, index: WHOLE_FLOW }, TWO), '');
+  assert.equal(stepHash({ path: 0, index: WHOLE_FLOW }, ONE), '');
+  assert.equal(stepHash({ path: 1, index: WHOLE_FLOW }, TWO), '#retryable-all');
 });
 
 test('clampStep keeps the index inside the step range', () => {

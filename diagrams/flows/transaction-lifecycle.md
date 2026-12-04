@@ -11,6 +11,30 @@ edges:
   post: 'poster -> seqinbox "Batch (parent chain tx)"'
   append: 'seqinbox -> bridge "Append to accumulator"'
   read: 'seqinbox -> fullnode-late "Batch events (JSON-RPC)"'
+# Map units. Parts are box centers. The wallet sits outside both bands: it is off-chain.
+map:
+  size: [1160, 600]
+  bands:
+    child: [200, 24, 950, 304]
+    parent: [200, 384, 950, 200]
+  parts:
+    wallet: [100, 110]
+    fullnode: [320, 110]
+    seq: [540, 110]
+    relay: [760, 110]
+    fullnode-late: [980, 110]
+    poster: [540, 250]
+    bridge: [320, 470]
+    seqinbox: [540, 470]
+  edges:
+    submit: { label: [210, 66] }
+    forward: { label: [430, 72] }
+    publish: { label: [668, 66] }
+    stream: { label: [870, 72] }
+    share: {}
+    post: { label: [548, 404], anchor: start }
+    append: { label: [430, 516] }
+    read: { from: e, to: s, label: [972, 300], anchor: end }
 ---
 
 ## Submit {#submit}
@@ -18,6 +42,7 @@ edges:
 parts: wallet, fullnode
 edges: submit
 flag: --execution.tx-pre-checker.strictness
+summary: A full node checks the signed transaction against its latest block.
 code: nitro/execution/gethexec/tx_pre_checker.go
 cites: arb_interface.go:44, node.go:475, tx_pre_checker.go:240, 249, 141, 160, 164, 251, 256, 44, 138, 253, 57, nitro/cmd/nitro/config/config.go:41, node.go:145, tx_pre_checker.go:49
 lane: child
@@ -37,6 +62,7 @@ A wallet sends the signed transaction to a full node. The full node checks the t
 parts: fullnode, seq
 edges: forward
 flag: --execution.forwarding-target
+summary: The full node forwards it to the sequencer over JSON-RPC.
 code: nitro/execution/gethexec/forwarder.go
 cites: node.go:463, forwarder.go:135, node.go:462, 182, 460, forwarder.go:296, 143, 148, 144, 149, node.go:149, forwarder.go:132, 142, 146, nitro/cmd/nitro/config/config.go:41, node.go:148
 lane: child
@@ -58,7 +84,7 @@ flag: --node.sequencer and --execution.sequencer.enable
 code: nitro/execution/gethexec/sequencer.go
 cites: sequencer.go:629, 1359, nitro/arbnode/transaction_streamer.go:1233, 1249, sequencer.go:67, 355, nitro/cmd/nitro/nitro.go:201, sequencer.go:625, 1159, 218, 641, 100, nitro/cmd/nitro/config/config.go:40, nitro/arbnode/node.go:75, nitro/cmd/nitro/config/config.go:41, node.go:143, sequencer.go:92
 lane: child
-detail: seq -> sequencer-step-3
+summary: The sequencer orders it, executes it into a block and logs the message.
 
 The sequencer puts the transaction in its queue, orders it, and executes it into a child chain block. It writes the result to its message log as the next message.
 
@@ -75,6 +101,7 @@ The sequencer puts the transaction in its queue, orders it, and executes it into
 parts: seq, relay, fullnode-late
 edges: publish, stream
 flag: --node.feed.output.enable (sequencer), --node.feed.input.url (full node)
+summary: Feed relays pass the message to full nodes over WebSocket.
 code: nitro/broadcaster/broadcaster.go
 cites: nitro/arbnode/transaction_streamer.go:1255, 1390, broadcaster.go:77, nitro/relay/relay.go:99, nitro/broadcastclient/broadcastclient.go:409, nitro/arbnode/transaction_streamer.go:794, 874, 1158, 1161, nitro/broadcastclient/broadcastclient.go:224, 415, 226, 443, nitro/arbnode/inbox_reader.go:664, nitro/broadcastclient/broadcastclient.go:77, nitro/broadcastclients/broadcastclients.go:27, 307, nitro/cmd/nitro/config/config.go:40, nitro/arbnode/node.go:84, nitro/broadcastclient/broadcastclient.go:46, 76, 45, nitro/wsbroadcastserver/wsbroadcastserver.go:54
 finality: soft-confirmation
@@ -95,6 +122,7 @@ Feed relays pass each new message on the sequencer's feed to full nodes over Web
 parts: seq, poster
 edges: share
 flag: --node.batch-poster.enable
+summary: The batch poster reads new messages and compresses them into a batch.
 code: nitro/arbnode/batch_poster.go
 cites: batch_poster.go:1621, 1009, 1010, 1659, 1623, 1657, 2171, 2158, 2176, 185, 313, nitro/cmd/nitro/config/config.go:40, node.go:79, batch_poster.go:168
 lane: child
@@ -114,6 +142,7 @@ The batch poster reads new messages from the sequencer's message log. It compres
 parts: poster, seqinbox, bridge
 edges: post, append
 flag: --node.batch-poster.post-4844-blobs
+summary: It posts the batch to SequencerInbox in a parent chain transaction.
 code: nitro-contracts/src/bridge/SequencerInbox.sol
 cites: nitro/arbnode/batch_poster.go:1897, 88, 89, 1455, 1458, 1466, 1467, 1509, 1520, 1248, 1254, SequencerInbox.sol:733, nitro/arbnode/batch_poster.go:2171, 2105, 2162, nitro/util/log.go:62, 65, nitro/arbnode/batch_poster.go:2173, 2174, 2106, 2166, nitro/util/log.go:55, nitro/arbnode/batch_poster.go:79, SequencerInbox.sol:352, 368, nitro/cmd/nitro/config/config.go:40, nitro/arbnode/node.go:79, nitro/arbnode/batch_poster.go:197
 finality: batch-posted
@@ -134,6 +163,7 @@ The batch poster sends the batch to SequencerInbox in a parent chain transaction
 parts: seqinbox, fullnode-late
 edges: read
 flag: --node.inbox-reader.read-mode
+summary: Every full node reads the batch back from the parent chain.
 code: nitro/arbnode/inbox_reader.go
 cites: inbox_reader.go:495, 664, inbox_tracker.go:766, transaction_streamer.go:1105, 1019, 1062, 1187, 1190, inbox_reader.go:72, transaction_streamer.go:1080, 1155, inbox_reader.go:312, 314, node.go:116, 118, 119, nitro/cmd/nitro/config/config.go:40, node.go:77, inbox_reader.go:39
 lane: parent

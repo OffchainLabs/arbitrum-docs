@@ -1,8 +1,9 @@
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   type PathCount,
   type StepPosition,
+  WHOLE_FLOW,
   clampStep,
   parseStepHash,
   stepHash,
@@ -12,75 +13,61 @@ import {
 // plus 16px. Fumadocs sets `--fd-docs-row-3` to their total height: 56px at 1280px, 96px at 375px.
 export const SITE_HEADER = 'calc(var(--fd-docs-row-3, 56px) + 16px)';
 
-/** `SITE_HEADER` in pixels, read back from the canvas, which uses it as its scroll margin. */
-export function siteHeaderPx(canvas: HTMLElement): number {
-  return parseFloat(getComputedStyle(canvas).scrollMarginTop);
+/** `SITE_HEADER` in pixels, read back from an element that uses it as its scroll margin. */
+export function siteHeaderPx(element: HTMLElement): number {
+  return parseFloat(getComputedStyle(element).scrollMarginTop);
 }
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-/** 500ms camera and scroll moves, or none under `prefers-reduced-motion: reduce`. */
+/** 500ms moves, or none under `prefers-reduced-motion: reduce`. */
 export function motionDuration(): number {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches ? 0 : 500;
 }
 
 /**
- * The current path and step, synced with the `#step-n` or `#<path>-step-n` hash. A hash that is
- * not a step hash (a heading link) keeps the current position. `goTo` also scrolls the canvas on
- * screen when it is not fully visible, so the step bar does not cover the active step, unless
- * `scrollOnStep` is false: a full screen canvas is fixed, and the page behind it must not move.
- * `paths` must be a stable array: it is an effect dependency.
+ * The current path and step, synced with the URL hash. The server and the first client render show
+ * the whole flow of the first path; a step hash in the URL applies right after hydration. A hash
+ * that is not a step hash (a heading link) keeps the current position. `paths` must be a stable
+ * array: it is an effect dependency.
  */
-export function useStepNavigation(
-  paths: PathCount[],
-  canvasRef: RefObject<HTMLElement | null>,
-  scrollOnStep = true,
-) {
-  const [position, setPosition] = useState<StepPosition>(
-    () => parseStepHash(window.location.hash, paths) ?? { path: 0, index: 0 },
-  );
+export function useStepNavigation(paths: PathCount[]) {
+  const [position, setPosition] = useState<StepPosition>({ path: 0, index: WHOLE_FLOW });
   const { path, index } = position;
-  // Start cue: shown on first load at step 1 until the reader moves once.
-  const [started, setStarted] = useState(path > 0 || index > 0);
-  const hashed = useRef(position);
+  const hashed = useRef<StepPosition | null>(null);
 
-  useEffect(() => {
-    const onHashChange = () => {
-      const next = parseStepHash(window.location.hash, paths);
-      if (next === null) return;
-      setStarted(true);
-      setPosition(next);
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [paths]);
-
-  // On a step change only, so a heading hash on load stays in the URL. A ref of the last written
+  // On a change only, so a heading hash on load stays in the URL. A ref of the last written
   // position, not a first-run flag, because Strict Mode runs the effect twice on mount.
   useEffect(() => {
+    if (hashed.current === null) {
+      hashed.current = { path, index };
+      return;
+    }
     if (hashed.current.path === path && hashed.current.index === index) return;
     hashed.current = { path, index };
-    window.history.replaceState(null, '', stepHash({ path, index }, paths));
+    const hash = stepHash({ path, index }, paths);
+    const url = `${window.location.pathname}${window.location.search}${hash}`;
+    window.history.replaceState(null, '', url);
   }, [path, index, paths]);
 
-  const selectPath = (next: number) => {
-    setStarted(true);
-    setPosition({ path: next, index: 0 });
-  };
+  // After the effect above, so its first run records the initial position, not the hash's.
+  useEffect(() => {
+    const read = () => {
+      const next = parseStepHash(window.location.hash, paths);
+      if (next === null) return;
+      hashed.current = next;
+      setPosition(next);
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, [paths]);
 
+  const selectPath = (next: number) => setPosition({ path: next, index: WHOLE_FLOW });
+  const showAll = () => setPosition({ path, index: WHOLE_FLOW });
   // Clamped: at the first or last step, Back or Next does nothing.
-  const goTo = (next: number) => {
-    const target = clampStep(next, paths[path]!.stepCount);
-    if (target === index) return;
-    setStarted(true);
-    setPosition({ path, index: target });
-    const canvas = canvasRef.current;
-    if (!canvas || !scrollOnStep) return;
-    const box = canvas.getBoundingClientRect();
-    if (box.top < siteHeaderPx(canvas) || box.bottom > window.innerHeight) {
-      canvas.scrollIntoView({ block: 'start', behavior: motionDuration() ? 'smooth' : 'auto' });
-    }
-  };
+  const goTo = (next: number) =>
+    setPosition({ path, index: clampStep(next, paths[path]!.stepCount) });
 
-  return { path, index, started, goTo, selectPath };
+  return { path, index, goTo, selectPath, showAll };
 }
