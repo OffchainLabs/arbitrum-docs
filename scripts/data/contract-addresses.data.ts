@@ -97,9 +97,9 @@ export const resourceConstraintManager: AddressesByChain<ChainKey> = {
 /** Canonical factory contracts, deployed on the child chain (L2). Key order is row order. */
 export const factories: Record<string, Record<ChainKey, string>> = {
   RollupCreator: {
-    arbOne: '0xB90e53fd945Cd28Ec4728cBfB566981dD571eB8b',
-    nova: '0xF916Bfe431B7A7AaE083273F5b862e00a15d60F4',
-    sepolia: '0x5F45675AC8DDF7d45713b2c7D191B287475C16cF',
+    arbOne: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
+    nova: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
+    sepolia: '0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B',
   },
   TokenBridgeCreator: {
     arbOne: '0x2f5624dc8800dfA0A82AC03509Ef8bb8E7Ac000e',
