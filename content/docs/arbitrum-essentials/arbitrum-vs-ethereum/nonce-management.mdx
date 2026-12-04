@@ -25,9 +25,6 @@ Arbitrum's sequencer behaves differently. It maintains an in-memory **nonce-fail
 
    The change reaches Arbitrum Sepolia first and Arbitrum One later. For details, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission#transactions-dropped-without-a-receipt).
 
-{/* SME QUESTION: Does `eth_sendRawTransactionSync` return `nonce too high` when the retry window expires? */}
-{/* SME QUESTION: Does the retry buffer still hold nonce-gap transactions sent with `eth_sendRawTransaction`? */}
-
 The animation below shows step 2. Transactions from other senders pass through the queue in arrival order. Your transaction with nonce 8 arrives before nonce 7, so the sequencer holds it in the retry buffer and starts the timer. Nonce 7 arrives inside the window and executes, and the sequencer then revives nonce 8 and executes it next.
 
 <ImageZoom>
