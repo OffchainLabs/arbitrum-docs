@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent } from 'react';
+import { type CSSProperties, type KeyboardEvent, useId } from 'react';
 
 import { PROJECT, THEME } from './flows.ts';
 import { BAND_LABEL, LOGO_GAP, MAP_TEXT, badgeBox, chipBox, chipLabel } from './mapMetrics.ts';
@@ -23,7 +23,8 @@ interface MapCanvasProps {
   map: FlowMap;
   state: MapState;
   marks: StepMark[];
-  onSelectPart: (id: string) => void;
+  // Without it the parts are not buttons, as in the detail dialog, where a part has no card.
+  onSelectPart?: (id: string) => void;
   onGoToStep: (index: number) => void;
   // On a page, app/global.css sizes the map to the viewport (`data-map-svg`); in the dialog it
   // takes the dialog's width.
@@ -32,8 +33,6 @@ interface MapCanvasProps {
   view?: MapView;
 }
 
-const ARROW_IDLE = 'flow-arrow-idle';
-const ARROW_LIT = 'flow-arrow-lit';
 const SVG_FONT = { fontFamily: THEME.font };
 
 const pathOf = (points: Point[]) =>
@@ -100,14 +99,16 @@ function Edge({
   map,
   lit,
   current,
+  markers,
 }: {
   edge: FlowEdge;
   map: FlowMap;
   lit: boolean;
   current: boolean;
+  markers: { idle: string; lit: string };
 }) {
   const resolved = map.edges[edge.id]!;
-  const marker = `url(#${lit ? ARROW_LIT : ARROW_IDLE})`;
+  const marker = `url(#${lit ? markers.lit : markers.idle})`;
   return (
     <g
       data-edge={edge.id}
@@ -141,7 +142,7 @@ interface NodeProps {
   size: { width: number; height: number };
   lit: boolean;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (() => void) | undefined;
 }
 
 function Node({ actor, center, size, lit, selected, onSelect }: NodeProps) {
@@ -153,7 +154,7 @@ function Node({ actor, center, size, lit, selected, onSelect }: NodeProps) {
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    onSelect();
+    onSelect?.();
   };
   const ring = (inset: number, props: Record<string, string | number>) => (
     <rect
@@ -170,15 +171,18 @@ function Node({ actor, center, size, lit, selected, onSelect }: NodeProps) {
     <g
       data-part={actor.id}
       data-lit={lit ? '' : undefined}
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
-      aria-label={`${actor.label}${actor.tech ? `, ${actor.tech}` : ''}. Show what it does`}
-      onClick={onSelect}
-      onKeyDown={onKeyDown}
+      {...(onSelect && {
+        'role': 'button',
+        'tabIndex': 0,
+        'aria-pressed': selected,
+        'aria-label': `${actor.label}${actor.tech ? `, ${actor.tech}` : ''}. Show what it does`,
+        'onClick': onSelect,
+        onKeyDown,
+      })}
       opacity={lit ? 1 : THEME.dimmed}
       className={[
-        'cursor-pointer outline-none motion-safe:transition-opacity motion-safe:duration-200',
+        onSelect ? 'cursor-pointer' : '',
+        'outline-none motion-safe:transition-opacity motion-safe:duration-200',
         // The focus ring: the selected ring drawn by the browser's own focus style is unreliable on
         // SVG, so the ring below shows on :focus-visible.
         'group/node',
@@ -289,6 +293,9 @@ export function MapCanvas({
   view = WHOLE_MAP,
 }: MapCanvasProps) {
   const describedParts = flow.actors.map((actor) => actor.label).join(', ');
+  // Per map, so a page that also has the detail dialog's map open never repeats an id.
+  const arrows = `flow-arrow-${useId().replace(/[^\w-]/g, '')}`;
+  const markers = { idle: `${arrows}-idle`, lit: `${arrows}-lit` };
   return (
     <svg
       viewBox={`0 0 ${map.width} ${map.height}`}
@@ -300,8 +307,8 @@ export function MapCanvas({
     >
       <defs>
         {[
-          [ARROW_IDLE, THEME.connector],
-          [ARROW_LIT, THEME.active],
+          [markers.idle, THEME.connector],
+          [markers.lit, THEME.active],
         ].map(([id, color]) => (
           <marker
             key={id}
@@ -395,6 +402,7 @@ export function MapCanvas({
               map={map}
               lit={state.litEdges.has(edge.id)}
               current={state.currentEdges.has(edge.id)}
+              markers={markers}
             />
           ))}
         </g>
@@ -406,7 +414,7 @@ export function MapCanvas({
             size={map.box}
             lit={state.litParts.has(actor.id)}
             selected={state.selected === actor.id}
-            onSelect={() => onSelectPart(actor.id)}
+            onSelect={onSelectPart && (() => onSelectPart(actor.id))}
           />
         ))}
         {marks.map((mark) => (

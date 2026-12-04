@@ -39,7 +39,7 @@ interface StepCardProps {
   labels: CardLabels;
   // Off in the step panel, where the step list above already names the step.
   title?: boolean;
-  // Off in the step panel, where the finality track shows the level.
+  // Off in the full screen panel, where the finality track shows the level.
   finality?: boolean;
 }
 

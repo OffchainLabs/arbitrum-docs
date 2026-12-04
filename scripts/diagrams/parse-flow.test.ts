@@ -5,6 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 
 import { loadProject } from './load.ts';
+import { parseEdge } from './parse-flow.ts';
+import { YamlSource } from './schema.ts';
 
 const PROJECT = `lanes:
   l1: { label: Lane one }
@@ -422,4 +424,20 @@ test('rejects a boosted id that is not a chip', () =>
   rejects(
     { demo: withScene({ s2: 's2: { alt: Two., places: { a: [x, y] }, boosted: [q] }' }) },
     /demo\.md:10: scene stage "s2" boosts unknown chip "q"/,
+  ));
+
+const SOURCE = new YamlSource('flows/demo.md', '');
+
+test('a two-way edge takes a second label, for the way back', () => {
+  const edge = parseEdge(SOURCE, 'ab', 'a <-> b "there" "back"', 5);
+  assert.equal(edge.both, true);
+  assert.equal(edge.label, 'there');
+  assert.equal(edge.backLabel, 'back');
+  assert.equal('backLabel' in parseEdge(SOURCE, 'ab', 'a <-> b "there"', 5), false);
+});
+
+test('rejects a second label on a one-way edge', () =>
+  assert.throws(
+    () => parseEdge(SOURCE, 'ab', 'a -> b "there" "back"', 5),
+    /flows\/demo\.md:5: edge "ab" has a second label but is not <->/,
   ));

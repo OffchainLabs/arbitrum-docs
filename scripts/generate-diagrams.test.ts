@@ -145,6 +145,37 @@ test('rejects a repo that project.yaml does not declare', () =>
     /step "one" uses repo "other", which has no code link/,
   ));
 
+test('rejects a widget flow without a map: header', () => {
+  const flow = { ...widgetFlow({ summary: 'One.' }), widget: 'demo' };
+  delete flow.map;
+  assert.throws(() => toWidget(flow), /flows\/demo\.md: a widget flow needs a map: header/);
+});
+
+test('rejects a detail flow with neither a scene: nor a map: header', () => {
+  const flow = widgetFlow();
+  delete flow.map;
+  assert.throws(() => toWidget(flow), /a detail flow needs a scene: or a map: header/);
+});
+
+test('rejects a dotted edge in a flow with a map:', () => {
+  const flow = widgetFlow();
+  flow.parts.push({ id: 'b', label: 'B', kind: 'box', lane: 'main' });
+  flow.edges = [{ id: 'ab', source: 'a', target: 'b', label: '', both: false, style: 'dotted' }];
+  assert.throws(
+    () => toWidget(flow),
+    /flows\/demo\.md: edge "ab" is dotted, which the map does not draw/,
+  );
+});
+
+test('rejects a widget step without a summary:, and accepts one with it', () => {
+  assert.throws(
+    () => toWidget({ ...widgetFlow(), widget: 'demo' }),
+    /step "one" needs a summary: for the step list/,
+  );
+  const flow = toWidget({ ...widgetFlow({ summary: 'One.' }), widget: 'demo' });
+  assert.equal(flow.steps[0]!.summary, 'One.');
+});
+
 test('emits PROJECT: lanes without svg, kinds with widget colors, repos with code links', () => {
   const flow = widgetFlow();
   const content = buildContent(new Map([[flow.id, flow]]), config, theme);

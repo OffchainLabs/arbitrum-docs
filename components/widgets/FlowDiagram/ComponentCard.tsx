@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 import { LinkPreview } from '@/components/LinkPreview';
 import { vars } from '@/content/vars';
 
@@ -6,15 +8,21 @@ import { PROJECT } from './flows.ts';
 import { type Actor, type Flow, kindKey } from './model.ts';
 import { fillVars } from './text.ts';
 
-/** What a part on the map is: where it runs, who runs it, what it does, and a docs link. */
+/**
+ * What a part on the map is: where it runs, who runs it, what it does, and a docs link. The widget
+ * moves focus to `headingRef` when the card opens, so a screen reader reads it and Tab continues
+ * inside it.
+ */
 export function ComponentCard({
   flow,
   actor,
   onClose,
+  headingRef,
 }: {
   flow: Flow;
   actor: Actor;
   onClose: () => void;
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const kind = PROJECT.kinds[actor.kind]!;
   const lane = PROJECT.lanes[actor.chain]!;
@@ -27,7 +35,9 @@ export function ComponentCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs tracking-wide text-fd-muted-foreground uppercase">{lane.label}</p>
-          <h3 className="text-base font-semibold">{actor.label}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className="text-base font-semibold">
+            {actor.label}
+          </h3>
         </div>
         <button
           type="button"

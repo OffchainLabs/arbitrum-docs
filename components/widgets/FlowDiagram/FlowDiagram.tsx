@@ -289,6 +289,27 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   }, [current, index, fullScreen, map, mapView]);
   const actor = selected ? flow.actors.find((each) => each.id === selected) : undefined;
 
+  // A part's card takes focus when it opens, so a screen reader reads it and Tab reaches its link
+  // and Close next, not every other part first. When it closes, focus goes back to its part, unless
+  // the reader already moved focus somewhere else (focus on the body means it was in the card).
+  const cardHeadingRef = useRef<HTMLHeadingElement>(null);
+  const cardOpener = useRef<string | null>(null);
+  useEffect(() => {
+    if (selected) {
+      cardOpener.current = selected;
+      cardHeadingRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    const opener = cardOpener.current;
+    cardOpener.current = null;
+    if (opener === null) return;
+    const active = document.activeElement;
+    if (active !== null && active !== document.body) return;
+    rootRef.current
+      ?.querySelector<SVGGElement>(`[data-part="${opener}"]`)
+      ?.focus({ preventScroll: true });
+  }, [selected]);
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // React bubbles keys from the detail dialog's portal up to here. Escape there closes the
     // dialog, and must not also return the map to the whole flow.
@@ -340,7 +361,12 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
                   : 'top-13 right-2 max-h-[calc(100%-3.75rem)]',
               ].join(' ')}
             >
-              <ComponentCard flow={flow} actor={actor} onClose={() => setSelected(null)} />
+              <ComponentCard
+                flow={flow}
+                actor={actor}
+                onClose={() => setSelected(null)}
+                headingRef={cardHeadingRef}
+              />
             </div>
           )}
         </div>
@@ -356,6 +382,7 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
           onGo={goTo}
           onShowAll={showAll}
           onOpenDetail={(step) => setOpenDetail(step.detail ?? null)}
+          finality={!fullScreen}
         >
           {fullScreen && <StepList path={current} index={index} onGo={goTo} />}
         </StepStrip>

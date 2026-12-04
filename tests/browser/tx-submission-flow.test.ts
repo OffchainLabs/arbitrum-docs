@@ -183,14 +183,32 @@ test('a part opens its card; Escape closes the card, then returns to the whole f
   });
 });
 
-test('Enter on a focused part opens its card, and Close closes it', async () => {
+const focusIn = (page: Page) =>
+  page.evaluate(() => {
+    const active = document.activeElement;
+    if (!active) return null;
+    if (active.closest('[data-component-card]')) return `card ${active.tagName.toLowerCase()}`;
+    return active.getAttribute('data-part') ? `part ${active.getAttribute('data-part')}` : null;
+  });
+
+test('from the keyboard alone, a part card takes focus, Tab reaches Close, and focus returns to the part', async () => {
   await withFlow(WIDE, '', async (page) => {
     await part(page, 'rollup').focus();
     await page.keyboard.press('Enter');
     const card = widget(page).locator('[data-component-card]');
     await card.getByRole('heading', { name: 'Rollup' }).waitFor();
-    await card.getByRole('button', { name: 'Close' }).click();
+    assert.equal(await focusIn(page), 'card h3');
+    await page.keyboard.press('Tab');
+    assert.equal(await focusIn(page), 'card button');
+    await page.keyboard.press('Enter');
     await card.waitFor({ state: 'detached' });
+    assert.equal(await focusIn(page), 'part rollup');
+    // Escape from inside the card also gives focus back to the part.
+    await page.keyboard.press('Enter');
+    await card.getByRole('heading', { name: 'Rollup' }).waitFor();
+    await page.keyboard.press('Escape');
+    await card.waitFor({ state: 'detached' });
+    assert.equal(await focusIn(page), 'part rollup');
   });
 });
 
@@ -452,6 +470,48 @@ test('in full screen Escape closes a card first, then leaves full screen where t
 const TOC = '#nd-toc';
 const SEQUENCER_PAGE = '/how-arbitrum-works/deep-dives/sequencer';
 
+/** The widget's left edge and width, and the width of the block that holds it. */
+function widgetBox(page: Page) {
+  return widget(page).evaluate((root) => {
+    const box = root.getBoundingClientRect();
+    return {
+      left: box.left + window.scrollX,
+      width: box.width,
+      column: root.closest('.prose')!.clientWidth,
+    };
+  });
+}
+
+for (const [name, options] of [
+  ['1440×900', WIDE],
+  ['1280×800', LAPTOP],
+] as const) {
+  test(`at ${name} the diagram takes the table of contents column at every scroll position`, async () => {
+    await withFlow(options, '', async (page) => {
+      assert.equal(await page.locator(TOC).isVisible(), false, 'the table of contents shows');
+      const top = await widgetBox(page);
+      assert.ok(top.width > 900, `the widget is ${top.width}px wide`);
+      assert.ok(top.width > top.column, 'the widget is no wider than the page text');
+      const sizes = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      // The scrollbar gutter that app/global.css keeps is in `clientWidth` and not in `scrollWidth`.
+      assert.ok(sizes.scrollWidth <= sizes.clientWidth, 'the page scrolls sideways');
+      assert.ok(top.left + top.width <= sizes.scrollWidth, 'the widget leaves the page');
+      for (const block of ['center', 'end'] as const) {
+        await widget(page).evaluate((root, where) => root.scrollIntoView({ block: where }), block);
+        assert.deepEqual(await widgetBox(page), top, `scrolled to ${block}`);
+        assert.equal(await page.locator(TOC).isVisible(), false, `scrolled to ${block}`);
+      }
+      await page.evaluate(() =>
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+      );
+      assert.deepEqual(await widgetBox(page), top, 'scrolled to the page end');
+    });
+  });
+}
+
 test('at 1440×900 a page without a flow diagram shows its table of contents', async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -561,6 +621,27 @@ test('Escape closes the detail dialog and returns focus to its opener', async ()
     const opener = await page.evaluate(() => document.activeElement?.textContent ?? '');
     assert.match(opener, /^Look inside/);
     assert.equal(await currentTitle(page), DIRECT.steps[DETAIL_INDEX]!.title);
+  });
+});
+
+test('the page behind the detail dialog is hidden from assistive technology', async () => {
+  await withFlow(WIDE, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
+    const dialog = await openDetail(page);
+    // The page's own Next is still in the DOM, but only the dialog's is in the accessibility tree.
+    assert.equal(await page.getByRole('button', { name: 'Next →' }).count(), 1);
+    assert.equal(await dialog.getByRole('button', { name: 'Next →' }).count(), 1);
+  });
+});
+
+test('Escape in the detail dialog closes only the dialog, not full screen', async () => {
+  await withFlow(WIDE, `#direct-step-${DETAIL_INDEX + 1}`, async (page) => {
+    await toggle(page).click();
+    await page.locator('[data-flow-map][data-full-screen]').waitFor();
+    const dialog = await openDetail(page);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await toggle(page).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-flow-map][data-full-screen]').count(), 1);
   });
 });
 

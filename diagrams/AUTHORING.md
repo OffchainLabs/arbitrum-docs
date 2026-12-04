@@ -88,7 +88,7 @@ An interactive diagram shows every part at once on a fixed map, and the reader s
 each step lights up the parts and edges it uses and shows its own text, and can show code links, a
 finality badge and what happens when the step fails. A click on a part shows what it does.
 [transaction-lifecycle.md](flows/transaction-lifecycle.md) is a complete example.
-[transaction-submission-flow.md](flows/transaction-submission-flow.md) puts five paths on one map.
+[transaction-submission-flow.md](flows/transaction-submission-flow.md) puts six paths on one map.
 
 After the static image, check the source and the page. Offer the interactive version when the
 content has at least one of these:

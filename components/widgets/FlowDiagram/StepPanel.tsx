@@ -21,6 +21,8 @@ interface StepStripProps {
   onOpenDetail: (step: Step) => void;
   // In full screen, the step list, under the step text in the same scroll area.
   children?: ReactNode;
+  // The step's finality badge. Off in full screen, where the finality track is in the same panel.
+  finality?: boolean;
 }
 
 /** The path's finality levels in step order, and the index of the last one this step reaches. */
@@ -102,6 +104,7 @@ export function StepStrip({
   onShowAll,
   onOpenDetail,
   children,
+  finality = true,
 }: StepStripProps) {
   const count = path.steps.length;
   const whole = index === WHOLE_FLOW;
@@ -158,7 +161,7 @@ export function StepStrip({
               {step.time && <TimeChip time={step.time} />}
             </p>
             <div className="mt-1">
-              <StepCard step={step} labels={labels} title={false} />
+              <StepCard step={step} labels={labels} title={false} finality={finality} />
             </div>
             {step.detail && (
               <button

@@ -739,7 +739,9 @@ the flow's `parts`, a chip id is not in `chips`, a stage leaves out a chip or pl
 `boosted` id is not in `chips`. The dialog draws one container per part, stacked in `parts` order,
 with the part's `label` and `tech`. It highlights the parts of the current step. A chip moves when
 its place changes between two steps, or changes at once when the reader asks for reduced motion.
-A detail flow without `scene` draws its `map` in the dialog.
+A detail flow without `scene` draws its `map` in the dialog, where a part is not a button and
+opens no card. A flow with a `map` cannot use `dotted` edges: the generator fails on one, and only
+the static SVG draws them.
 
 A step is a `## Title {#id}` section. A step id must be unique in the file and use lowercase letters
 and digits joined by single dashes. The first paragraph can

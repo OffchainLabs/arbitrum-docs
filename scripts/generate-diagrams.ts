@@ -188,6 +188,11 @@ export function toFlow(flow: DiagramFlow, ctx: Context): Flow {
   if (flow.widget === undefined && flow.map === undefined && flow.scene === undefined) {
     throw new Error(`${flow.file}: a detail flow needs a scene: or a map: header`);
   }
+  // The map draws solid and dashed lines only; the static SVG keeps dotted.
+  const dotted = flow.map && flow.edges.find((edge) => edge.style === 'dotted');
+  if (dotted) {
+    throw new Error(`${flow.file}: edge "${dotted.id}" is dotted, which the map does not draw`);
+  }
   return {
     id: flow.id,
     title: flow.title,

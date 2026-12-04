@@ -187,7 +187,6 @@ export function DetailOverlay({ flow, labels, onClose, onFinish, anchorRef }: De
                     step: index,
                   }}
                   marks={marks}
-                  onSelectPart={() => {}}
                   onGoToStep={goTo}
                   fit="width"
                 />

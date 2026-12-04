@@ -217,6 +217,71 @@ test('rejects a step badge under an edge label', () =>
     /path "default" badge "1" \(edge:ab\) overlaps edge "ab" label/,
   ));
 
+test('rejects two edges that cross', () => {
+  // cb climbs from c past the right of a, crosses ab at x 250, and enters b from above.
+  const flow = demo(
+    {},
+    {
+      cb: {
+        points: [
+          [140, 200],
+          [140, 150],
+          [250, 150],
+          [250, 20],
+          [400, 20],
+          [400, 40],
+        ],
+      },
+    },
+  );
+  flow.edges.push({ id: 'cb', source: 'c', target: 'b', label: '', both: false, style: 'solid' });
+  assert.throws(() => resolveMap(flow, config), /edges "ab" and "cb" cross or overlap/);
+});
+
+test('rejects two labels that overlap', () =>
+  assert.throws(
+    () => resolveMap(demo({}, { ab: { label: [30, 30], anchor: 'start' } }), config),
+    /edge "ab" label overlaps band "top" label/,
+  ));
+
+test('rejects a title wider than its box', () => {
+  const flow = demo();
+  flow.parts[0]!.label = 'Abcdefghijkl';
+  assert.throws(
+    () => resolveMap(flow, config),
+    /part "a" label "Abcdefghijkl" is wider than its box/,
+  );
+});
+
+test('rejects a part with no position, a position for an unlisted part, and an unknown route', () => {
+  assert.throws(
+    () => resolveMap(demo({ parts: { a: [100, 60], b: [400, 60] } }), config),
+    /part "c" has no position/,
+  );
+  assert.throws(
+    () =>
+      resolveMap(
+        demo({ parts: { a: [100, 60], b: [400, 60], c: [100, 220], e: [400, 220] } }),
+        config,
+      ),
+    /position for unlisted part "e"/,
+  );
+  assert.throws(() => resolveMap(demo({}, { zz: {} }), config), /route for unknown edge "zz"/);
+});
+
+test('rejects a group that project.yaml does not list', () =>
+  assert.throws(
+    () => resolveMap(demo({ groups: [{ group: 'nope', parts: ['a'] }] }), config),
+    /group "nope" is not in project\.yaml groups/,
+  ));
+
+test('rejects a group outline over a part outside the group', () =>
+  // b and c span the whole left of the map, so the outline takes in a.
+  assert.throws(
+    () => resolveMap(demo({ groups: [{ group: 'team', parts: ['b', 'c'] }] }), config),
+    /group "team" outline overlaps part "a"/,
+  ));
+
 test('a step that lights no edge puts its badge on the top right corner of its first part', () => {
   const map = resolveMap(demo(), config);
   const steps = [
