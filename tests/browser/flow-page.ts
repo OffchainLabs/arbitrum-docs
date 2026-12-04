@@ -58,5 +58,5 @@ export async function litEdges(page: Page): Promise<string[]> {
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-edge')!).sort());
 }
 
-export const next = (page: Page) =>
-  widget(page).locator('[data-step-panel]').getByRole('button', { name: 'Next →' });
+/** Next: an arrow on the right of the map on the page, a button in the panel in full screen. */
+export const next = (page: Page) => widget(page).locator('[data-step-next]');

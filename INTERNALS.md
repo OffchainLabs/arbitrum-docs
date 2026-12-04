@@ -601,23 +601,24 @@ uses it, such as `4, 5`. A step that lights no edge puts its badge on the top ri
 first part, so every step number shows on the map. A click on a badge opens its first step.
 
 The key is a strip along the bottom of the map, in the map's column. Under it sits the step strip:
-the counter, Whole flow, Back and Next, and the current step's text, capped at `min(20svh, 15rem)`
-and scrolling inside itself. The strip sticks to the bottom of the screen while the map is in view.
+the counter, Whole flow, and the current step's text in full. The strip is a plain block: it never
+covers the map or the key, and on a short screen the reader scrolls down to it.
+Back and Next are two arrows in the map's frame, one against each side of the map (`StepArrow` in
+`FlowDiagram.tsx`). They carry `data-step-back` and `data-step-next`, as the panel buttons do in
+full screen, and only one pair renders at a time.
 Then come the finality track and every step of the path as one line (its `summary`, in two columns
 from a 720px widget). A part is a button. Clicking it, or Enter on it, opens a card over the map's
 top corner away from the part, with `runs`, `card.body`, `card.facts` and a docs link that
 `LinkPreview` previews on hover. Escape closes the card, then returns to the whole flow. ArrowLeft
 and ArrowRight step while focus is inside the widget.
 
-The map is as large as it can be with the step strip on screen: its width comes from the screen
-height, the site header, the path tabs, the key and the strip (`[data-map-svg]` in
-`app/global.css`, with `--map-ratio` set per flow). It never draws narrower than 820px, so its text never draws below
-about 10px. In a narrower widget the map scrolls sideways inside its frame, and the page does not.
+The map fills the width of its frame between the two arrows (`[data-map-svg]` in
+`app/global.css`; the frame is a flex row). The map never draws narrower than 820px, so its text never draws below
+about 10px. In a narrower widget the map scrolls sideways inside its frame, under the arrows, which
+stick to the frame's edges, and the page does not scroll.
 In a widget of 1080px or more on a screen under 920px tall, the strip is a 290px column beside the
 map instead, and the map's floor is 720px. After each step change the widget scrolls the step's lit
-parts into view: sideways in the frame, and up or down into the space between the site header and
-the sticky strip. A landscape phone has too little height for both, and the strip can cover a lit
-part there.
+parts into view: sideways in the frame, and up or down into the space under the site header.
 
 A step also zooms the map to what it uses: its parts, the routes and labels of its edges, and its
 badge, plus a 40-unit margin (`components/widgets/FlowDiagram/zoom.ts`). The zoom is a CSS
@@ -625,11 +626,14 @@ badge, plus a 40-unit margin (`components/widgets/FlowDiagram/zoom.ts`). The zoo
 the sizing above still holds. It goes to at most 1.8x, never past the map's edges, and moves over
 500ms, or at once under `prefers-reduced-motion`. When the frame scrolls sideways, the step must fit
 the part of the map the frame shows, so a phone page barely zooms and keeps its sideways scroll.
-The whole flow, the server render and the detail dialog show the whole map. A button left of full
+The whole flow, the server render and the detail dialog show the whole map. A button below full
 screen turns the zoom off, for a reader who wants every part in view at every step; it starts on.
 
-The rightmost button over the map's top right corner turns full screen on and off. The top corner stays in
-view where the sticky strip or a short screen hides the bottom of the map. A part card that opens on
+The button at the top of the controls column, on the map's right, turns full screen on and off, and
+the button below it turns the zoom on and off. The
+column is 44px wide and also holds Next, so the buttons never cover the map; in a widget too narrow
+for the map's floor, the column sticks to the frame's right edge over the scrolling map. The top stays in
+view where a short screen cuts off the bottom of the map. A part card that opens on
 the right starts below the buttons, and picks its side from where the part is drawn, zoom included. Escape also leaves it,
 after closing an open card, and the page returns to where it was. Full screen fixes the widget over
 the page and fits the screen, so nothing scrolls but the map frame (sideways, on a phone) and the
