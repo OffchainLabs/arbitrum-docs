@@ -646,6 +646,12 @@ floor.
 A step hash is `#<path>-step-<n>`, or `#step-<n>` for a flow with one unnamed path. `#<path>-all`
 opens the whole flow of a path. The whole flow of the first path has no hash.
 
+A step with a `detail` flow shows a "Look inside" button in the step strip, which opens the detail
+dialog. While that step is current, the map also draws a "Look inside" pill on the bottom edge of
+the detail's part. The pill is for mouse and touch only, and it pulses until the reader opens a
+detail once. While the dialog is open the step hash ends in `-detail`, and loading such a hash
+opens the dialog.
+
 From 1280px (`xl`), a page with a flow diagram shows no "On this page" column, and the diagram
 takes that column's width. The page text keeps its width. `FlowDiagram` in `index.tsx` wraps the
 widget in a server-rendered `<div data-flow-diagram>`, and one rule in `app/global.css` matches

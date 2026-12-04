@@ -166,9 +166,12 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   const view = VIEWS[flowId];
   if (!view) throw new Error(`Flow "${flowId}" has no map, so no page can render it`);
   const { flow, map, paths, counts, marks } = view;
-  const { path, index, goTo, selectPath, showAll } = useStepNavigation(counts);
+  const nav = useStepNavigation(counts);
+  const { path, index, goTo, selectPath, showAll } = nav;
   const [selected, setSelected] = useState<string | null>(null);
   const [openDetail, setOpenDetail] = useState<StepDetail | null>(null);
+  // The map's detail trigger blinks until the reader has opened a detail once.
+  const [seenDetail, setSeenDetail] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
   const [zoom, setZoom] = useState(true);
   // The share of the map's width its frame shows: under 1 when the frame scrolls sideways.
@@ -184,6 +187,15 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
     rootRef.current?.querySelector<HTMLElement>('[data-step-next]')?.focus();
   }, [openDetail]);
   const current = paths[path]!;
+  const stepDetail = index === WHOLE_FLOW ? undefined : current.steps[index]!.detail;
+  // The dialog opens from the position, so a `-detail` hash opens it too. It outlives the position:
+  // its last Next moves to another step, which clears `nav.detail`, while the dialog fades out.
+  useEffect(() => {
+    if (nav.detail && stepDetail) {
+      setOpenDetail(stepDetail);
+      setSeenDetail(true);
+    } else if (!finishedDetail.current) setOpenDetail(null);
+  }, [nav.detail, stepDetail]);
   const state = useMemo(
     () => mapState(current.steps, index, selected, map),
     [current, index, selected, map],
@@ -346,6 +358,13 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
               onSelectPart={(id) => setSelected((was) => (was === id ? null : id))}
               onGoToStep={goTo}
               view={mapView}
+              detail={
+                stepDetail && {
+                  actor: stepDetail.actor,
+                  blink: !seenDetail,
+                  onOpen: nav.openDetail,
+                }
+              }
             />
           </div>
           <ZoomButton on={zoom} onToggle={() => setZoom((was) => !was)} />
@@ -381,7 +400,7 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
           labels={labels}
           onGo={goTo}
           onShowAll={showAll}
-          onOpenDetail={(step) => setOpenDetail(step.detail ?? null)}
+          onOpenDetail={nav.openDetail}
           finality={!fullScreen}
         >
           {fullScreen && <StepList path={current} index={index} onGo={goTo} />}
@@ -434,7 +453,10 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
           flow={openDetail.flow}
           labels={labels}
           anchorRef={mapRef}
-          onClose={() => setOpenDetail(null)}
+          onClose={() => {
+            setOpenDetail(null);
+            nav.closeDetail();
+          }}
           onFinish={() => {
             finishedDetail.current = true;
             const next = openDetail.next;

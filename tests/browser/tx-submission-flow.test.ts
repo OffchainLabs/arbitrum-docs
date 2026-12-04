@@ -542,6 +542,12 @@ const LANDING_INDEX = DIRECT.steps.findIndex((step) => step.id === 'fast-feed');
 // The picture of a detail flow that has a scene.
 const SCENE = 'svg[role="img"]';
 
+const DETAIL_HASH = `#direct-step-${DETAIL_INDEX + 1}`;
+// The mouse trigger on the map, on the part the detail flow looks inside.
+const mapTrigger = (page: Page) => widget(page).locator('svg [data-detail-trigger]');
+const hashIs = (page: Page, hash: string) =>
+  page.waitForFunction((want) => window.location.hash === want, hash);
+
 async function openDetail(page: Page) {
   await widget(page)
     .getByRole('button', { name: /^Look inside/ })
@@ -594,7 +600,7 @@ test('ArrowRight in the detail dialog steps only the dialog', async () => {
     const dialog = await openDetail(page);
     await page.keyboard.press('ArrowRight');
     assert.match((await dialog.textContent()) ?? '', /Step 2 of/);
-    assert.equal(new URL(page.url()).hash, `#direct-step-${DETAIL_INDEX + 1}`);
+    assert.equal(new URL(page.url()).hash, `${DETAIL_HASH}-detail`);
   });
 });
 
@@ -696,5 +702,80 @@ test('a step zooms the map to its parts; the whole flow and zoom off show the wh
 test('on a phone the map keeps its scale and scrolls sideways to the step', async () => {
   await withFlow(PHONE, '#retryable-step-4', async (page) => {
     assert.equal(await zoomScale(page), 1);
+  });
+});
+
+test('the map shows a detail trigger on the Sequencer on the detail step only', async () => {
+  assert.equal(DIRECT.steps[DETAIL_INDEX]!.detail!.actor, 'seq');
+  await withFlow(WIDE, '', async (page) => {
+    assert.equal(await mapTrigger(page).count(), 0, 'whole flow');
+    await next(page).click();
+    for (let index = 0; index < DIRECT.steps.length; index++) {
+      if (index > 0) await next(page).click();
+      const want = index === DETAIL_INDEX ? 1 : 0;
+      assert.equal(await mapTrigger(page).count(), want, `step ${index + 1}`);
+    }
+  });
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    assert.equal(await mapTrigger(page).getAttribute('data-detail-trigger'), 'seq');
+    const trigger = (await mapTrigger(page).boundingBox())!;
+    const box = (await part(page, 'seq').locator('rect').nth(1).boundingBox())!;
+    const overlapX = trigger.x < box.x + box.width && trigger.x + trigger.width > box.x;
+    const overlapY = trigger.y < box.y + box.height && trigger.y + trigger.height > box.y;
+    assert.ok(overlapX && overlapY, 'the trigger is not on the Sequencer box');
+    const badge = (await widget(page).locator('svg [data-badge][data-current]').boundingBox())!;
+    const apart =
+      trigger.x >= badge.x + badge.width ||
+      trigger.x + trigger.width <= badge.x ||
+      trigger.y >= badge.y + badge.height ||
+      trigger.y + trigger.height <= badge.y;
+    assert.ok(apart, 'the trigger covers the step badge');
+  });
+});
+
+test('a click on the map trigger opens the detail dialog and adds -detail to the hash', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    await mapTrigger(page).click();
+    await page.getByRole('dialog').waitFor();
+    await hashIs(page, `${DETAIL_HASH}-detail`);
+    assert.equal(await widget(page).locator('[data-part="seq"][aria-pressed="true"]').count(), 0);
+  });
+});
+
+test('the map trigger blinks until the reader opens the detail once', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    assert.equal(await mapTrigger(page).getAttribute('data-blink'), '');
+    await mapTrigger(page).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await mapTrigger(page).getAttribute('data-blink'), null);
+  });
+});
+
+test('a -detail hash opens the dialog on load, and a close removes the suffix', async () => {
+  await withFlow(WIDE, `${DETAIL_HASH}-detail`, async (page) => {
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    assert.equal(await currentTitle(page), DIRECT.steps[DETAIL_INDEX]!.title);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await hashIs(page, DETAIL_HASH);
+  });
+});
+
+test('the panel button also writes the -detail hash', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    await openDetail(page);
+    await hashIs(page, `${DETAIL_HASH}-detail`);
+  });
+});
+
+test('a -detail hash on a step with no detail shows the step and no dialog', async () => {
+  const plain = DIRECT.steps.findIndex((step) => !step.detail);
+  await withFlow(WIDE, `#direct-step-${plain + 1}-detail`, async (page) => {
+    assert.equal(await currentTitle(page), DIRECT.steps[plain]!.title);
+    assert.equal(await page.getByRole('dialog').count(), 0);
   });
 });

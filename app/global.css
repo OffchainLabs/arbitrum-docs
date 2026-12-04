@@ -50,6 +50,13 @@
       stroke-dashoffset: -24;
     }
   }
+  /* The flow map: the detail trigger pulses until the reader opens a detail. */
+  --animate-flow-blink: flow-blink 0.8s ease-in-out infinite alternate;
+  @keyframes flow-blink {
+    to {
+      opacity: 0.45;
+    }
+  }
 }
 
 .dark {

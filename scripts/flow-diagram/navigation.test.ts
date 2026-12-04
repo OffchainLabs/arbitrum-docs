@@ -49,6 +49,26 @@ test('the whole flow of the first path has no hash; of another path, #<path>-all
   assert.equal(stepHash({ path: 0, index: WHOLE_FLOW }, ONE), '');
   assert.equal(stepHash({ path: 1, index: WHOLE_FLOW }, TWO), '#retryable-all');
 });
+test('a -detail suffix on a step hash asks for the step detail dialog', () => {
+  assert.deepEqual(parseStepHash('#direct-step-2-detail', TWO), {
+    path: 0,
+    index: 1,
+    detail: true,
+  });
+  assert.deepEqual(parseStepHash('#step-4-detail', ONE), { path: 0, index: 3, detail: true });
+});
+test('a step hash without the suffix carries no detail key', () => {
+  assert.deepEqual(parseStepHash('#direct-step-2', TWO), { path: 0, index: 1 });
+});
+test('-detail is valid on a step only', () => {
+  assert.equal(parseStepHash('#retryable-all-detail', TWO), null);
+  assert.equal(parseStepHash('#direct-step-2-details', TWO), null);
+});
+test('stepHash writes the -detail suffix for a step with its detail open', () => {
+  assert.equal(stepHash({ path: 0, index: 1, detail: true }, TWO), '#direct-step-2-detail');
+  assert.equal(stepHash({ path: 0, index: 3, detail: true }, ONE), '#step-4-detail');
+  assert.equal(stepHash({ path: 0, index: 1 }, TWO), '#direct-step-2');
+});
 
 test('clampStep keeps the index inside the step range', () => {
   assert.equal(clampStep(-1, 7), 0);
