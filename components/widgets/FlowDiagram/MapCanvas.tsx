@@ -1,7 +1,16 @@
 import { type CSSProperties, type KeyboardEvent, useId } from 'react';
 
 import { PROJECT, THEME } from './flows.ts';
-import { BAND_LABEL, LOGO_GAP, MAP_TEXT, badgeBox, chipBox, chipLabel } from './mapMetrics.ts';
+import {
+  BAND_LABEL,
+  LOGO_GAP,
+  MAP_TEXT,
+  badgeBox,
+  chipBox,
+  chipLabel,
+  edgePath,
+  textWidth,
+} from './mapMetrics.ts';
 import type { StepMark } from './marks.ts';
 import type { Actor, Flow, FlowEdge, FlowMap, MapBox, MapLabel, Point } from './model.ts';
 import { type MapView, WHOLE_MAP, viewTransform } from './zoom.ts';
@@ -26,6 +35,8 @@ interface MapCanvasProps {
   // Without it the parts are not buttons, as in the detail dialog, where a part has no card.
   onSelectPart?: (id: string) => void;
   onGoToStep: (index: number) => void;
+  // The current step's detail flow: the part it looks inside gets a trigger that opens it.
+  detail?: { actor: string; blink: boolean; onOpen: () => void };
   // On a page, app/global.css sizes the map to the viewport (`data-map-svg`); in the dialog it
   // takes the dialog's width.
   fit?: 'page' | 'width';
@@ -34,9 +45,6 @@ interface MapCanvasProps {
 }
 
 const SVG_FONT = { fontFamily: THEME.font };
-
-const pathOf = (points: Point[]) =>
-  points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
 
 function Chip({
   label,
@@ -118,7 +126,7 @@ function Edge({
       className="motion-safe:transition-opacity motion-safe:duration-200"
     >
       <path
-        d={pathOf(resolved.points)}
+        d={edgePath(resolved.points)}
         fill="none"
         stroke={lit ? THEME.active : THEME.connector}
         strokeWidth={current ? 3 : lit ? 2 : 1.5}
@@ -278,6 +286,58 @@ function Badge({ mark, step, onGo }: { mark: StepMark; step: number; onGo: () =>
   );
 }
 
+const DETAIL_LABEL = 'Look inside ›';
+const DETAIL_HEIGHT = 18;
+
+/** A pill on the bottom edge of a part, clear of the step badge on its top right corner. */
+function DetailTrigger({
+  actor,
+  center,
+  size,
+  blink,
+  onOpen,
+}: {
+  actor: string;
+  center: Point;
+  size: { height: number };
+  blink: boolean;
+  onOpen: () => void;
+}) {
+  const width = textWidth(DETAIL_LABEL, MAP_TEXT.label) + DETAIL_HEIGHT;
+  const y = center.y + size.height / 2;
+  return (
+    // Mouse only: the "Look inside" button in the step panel is the keyboard path.
+    <g
+      data-detail-trigger={actor}
+      data-blink={blink ? '' : undefined}
+      aria-hidden="true"
+      onClick={onOpen}
+      className={`cursor-pointer${blink ? ' motion-safe:animate-flow-blink' : ''}`}
+    >
+      <rect
+        x={center.x - width / 2}
+        y={y - DETAIL_HEIGHT / 2}
+        width={width}
+        height={DETAIL_HEIGHT}
+        rx={DETAIL_HEIGHT / 2}
+        fill={THEME.badge}
+        stroke={THEME.active}
+        strokeWidth={2}
+      />
+      <text
+        x={center.x}
+        y={y + 4}
+        textAnchor="middle"
+        fontSize={MAP_TEXT.label}
+        fontWeight={700}
+        fill={THEME.badgeText}
+      >
+        {DETAIL_LABEL}
+      </text>
+    </g>
+  );
+}
+
 /**
  * The whole flow on one fixed map: bands, the line between them, operator outlines, every edge
  * and part, and the step badges of the selected path. Nothing moves on the map; the state lights parts, and `view` zooms the whole drawing.
@@ -289,6 +349,7 @@ export function MapCanvas({
   marks,
   onSelectPart,
   onGoToStep,
+  detail,
   fit = 'page',
   view = WHOLE_MAP,
 }: MapCanvasProps) {
@@ -425,6 +486,15 @@ export function MapCanvas({
             onGo={() => onGoToStep(mark.steps[0]!)}
           />
         ))}
+        {detail && map.nodes[detail.actor] && (
+          <DetailTrigger
+            actor={detail.actor}
+            center={map.nodes[detail.actor]!}
+            size={map.box}
+            blink={detail.blink}
+            onOpen={detail.onOpen}
+          />
+        )}
       </g>
     </svg>
   );

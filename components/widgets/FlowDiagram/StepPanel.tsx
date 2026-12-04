@@ -19,6 +19,8 @@ interface StepStripProps {
   onShowAll: () => void;
   // The "look inside" button for a step with a detail flow.
   onOpenDetail: (step: Step) => void;
+  // Back and Next as buttons here. On the page they are arrows on the sides of the map instead.
+  stepButtons: boolean;
   // In full screen, the step list, under the step text in the same scroll area.
   children?: ReactNode;
   // The step's finality badge. Off in full screen, where the finality track is in the same panel.
@@ -92,9 +94,9 @@ export function TimeChip({ time }: { time: string }) {
 }
 
 /**
- * The step controls and the current step's full text, right under the map. It sticks to the bottom
- * of the screen while the map is in view, so the text of the step the map lights is always on
- * screen; its text scrolls inside it. Beside the map (app/global.css), it is a plain column.
+ * The step counter, Whole flow and the current step's full text, under the map and its key. It
+ * never covers the map: on a short screen the reader scrolls down to it. Beside the map and in full
+ * screen (app/global.css), its text scrolls inside it.
  */
 export function StepStrip({
   path,
@@ -103,6 +105,7 @@ export function StepStrip({
   onGo,
   onShowAll,
   onOpenDetail,
+  stepButtons,
   children,
   finality = true,
 }: StepStripProps) {
@@ -113,7 +116,7 @@ export function StepStrip({
   return (
     <section
       aria-label="Current step"
-      className="sticky bottom-0 z-20 grid min-w-0 content-start gap-2 rounded-lg border border-fd-border bg-fd-background p-2.5 shadow-lg"
+      className="grid min-w-0 content-start gap-2 rounded-lg border border-fd-border bg-fd-background p-2.5"
       data-step-panel=""
     >
       <nav aria-label="Steps" className="flex flex-wrap items-center gap-1.5 @min-[480px]:gap-2">
@@ -132,28 +135,32 @@ export function StepStrip({
         >
           Whole flow
         </button>
-        <button
-          type="button"
-          className={BUTTON}
-          data-step-back=""
-          aria-disabled={whole || index === 0}
-          aria-keyshortcuts="ArrowLeft"
-          onClick={() => !whole && onGo(index - 1)}
-        >
-          ← Back
-        </button>
-        <button
-          type="button"
-          className={`${BUTTON} font-semibold`}
-          data-step-next=""
-          aria-disabled={index === count - 1}
-          aria-keyshortcuts="ArrowRight"
-          onClick={() => onGo(whole ? 0 : index + 1)}
-        >
-          Next →
-        </button>
+        {stepButtons && (
+          <>
+            <button
+              type="button"
+              className={BUTTON}
+              data-step-back=""
+              aria-disabled={whole || index === 0}
+              aria-keyshortcuts="ArrowLeft"
+              onClick={() => !whole && onGo(index - 1)}
+            >
+              ← Back
+            </button>
+            <button
+              type="button"
+              className={`${BUTTON} font-semibold`}
+              data-step-next=""
+              aria-disabled={index === count - 1}
+              aria-keyshortcuts="ArrowRight"
+              onClick={() => onGo(whole ? 0 : index + 1)}
+            >
+              Next →
+            </button>
+          </>
+        )}
       </nav>
-      <div className="max-h-(--map-strip) overflow-y-auto pr-1" data-step-detail="">
+      <div className="overflow-y-auto pr-1" data-step-detail="">
         {step ? (
           <>
             <p className="text-base font-semibold">

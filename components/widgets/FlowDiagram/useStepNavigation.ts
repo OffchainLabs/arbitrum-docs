@@ -28,27 +28,29 @@ export function motionDuration(): number {
 /**
  * The current path and step, synced with the URL hash. The server and the first client render show
  * the whole flow of the first path; a step hash in the URL applies right after hydration. A hash
- * that is not a step hash (a heading link) keeps the current position. `paths` must be a stable
- * array: it is an effect dependency.
+ * that is not a step hash (a heading link) keeps the current position. `detail` says the step's
+ * detail dialog is open; any step or path change clears it. `paths` must be a stable array: it is
+ * an effect dependency.
  */
 export function useStepNavigation(paths: PathCount[]) {
   const [position, setPosition] = useState<StepPosition>({ path: 0, index: WHOLE_FLOW });
-  const { path, index } = position;
+  const { path, index, detail } = position;
   const hashed = useRef<StepPosition | null>(null);
 
   // On a change only, so a heading hash on load stays in the URL. A ref of the last written
   // position, not a first-run flag, because Strict Mode runs the effect twice on mount.
   useEffect(() => {
     if (hashed.current === null) {
-      hashed.current = { path, index };
+      hashed.current = { path, index, detail };
       return;
     }
-    if (hashed.current.path === path && hashed.current.index === index) return;
-    hashed.current = { path, index };
-    const hash = stepHash({ path, index }, paths);
+    const was = hashed.current;
+    if (was.path === path && was.index === index && was.detail === detail) return;
+    hashed.current = { path, index, detail };
+    const hash = stepHash({ path, index, detail }, paths);
     const url = `${window.location.pathname}${window.location.search}${hash}`;
     window.history.replaceState(null, '', url);
-  }, [path, index, paths]);
+  }, [path, index, detail, paths]);
 
   // After the effect above, so its first run records the initial position, not the hash's.
   useEffect(() => {
@@ -68,6 +70,8 @@ export function useStepNavigation(paths: PathCount[]) {
   // Clamped: at the first or last step, Back or Next does nothing.
   const goTo = (next: number) =>
     setPosition({ path, index: clampStep(next, paths[path]!.stepCount) });
+  const openDetail = () => setPosition({ path, index, detail: true });
+  const closeDetail = () => setPosition({ path, index });
 
-  return { path, index, goTo, selectPath, showAll };
+  return { path, index, detail, goTo, selectPath, showAll, openDetail, closeDetail };
 }

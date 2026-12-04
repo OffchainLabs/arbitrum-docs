@@ -50,6 +50,13 @@
       stroke-dashoffset: -24;
     }
   }
+  /* The flow map: the detail trigger pulses until the reader opens a detail. */
+  --animate-flow-blink: flow-blink 0.8s ease-in-out infinite alternate;
+  @keyframes flow-blink {
+    to {
+      opacity: 0.45;
+    }
+  }
 }
 
 .dark {
@@ -273,16 +280,15 @@ h3:has(> button[data-state]) {
   }
 }
 
-/* The flow map (components/widgets/FlowDiagram/FlowDiagram.tsx) is as large as it can be with the
-   current step's text in view. `--map-ratio` is the map's width over its height, set per flow.
-   Stacked: the map leaves the viewport height for the site header, the path tabs, the key along
-   its bottom and the sticky step strip, and never draws narrower than 820px, where its 14-unit titles are 10px; a narrower
+/* The flow map (components/widgets/FlowDiagram/FlowDiagram.tsx) fills the width of its frame
+   between the Back and Next arrows. `--map-ratio` is the map's width over its height, set per flow.
+   Stacked: the step strip sits under the map and its key, and never covers them; on a short screen
+   the reader scrolls down to it. The map never draws narrower than 820px, where its 14-unit titles are 10px; a narrower
    widget scrolls the map sideways. Beside: in a widget of 1080px or more on a screen under 920px
-   tall, a 290px step column beside the map gives a larger map than the stacked layout does. Full
-   screen has no site header over it, and is beside from 1080px at any height, since the map then
-   fills the screen width before its height. */
+   tall, the step strip is a 290px column beside the map, so it covers nothing, and the map's floor
+   is 720px. Full screen has no site header over it, and is beside from 1080px at any height, since
+   the map then fills the screen width before its height. */
 [data-flow-map] {
-  --map-strip: min(20svh, 15rem);
   --map-top: calc(var(--fd-docs-row-3, 56px) + 16px + 64px);
 }
 
@@ -290,11 +296,22 @@ h3:has(> button[data-state]) {
   --map-top: calc(16px + 64px);
 }
 
+/* On the page the frame is a row: Back, the map, Next. The arrows sit against the map's two sides
+   and the map gives them their width, down to its floor. In a narrower widget the map scrolls
+   sideways under the arrows, which stick to the edges of the frame. */
+[data-flow-map]:not([data-full-screen]) [data-map-frame] {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+}
+
 [data-map-svg] {
-  width: max(
-    820px,
-    min(100%, calc((100svh - var(--map-top) - var(--map-strip) - 116px) * var(--map-ratio)))
-  );
+  flex: 1 1 0;
+  min-width: 820px;
+}
+
+[data-flow-map]:not([data-full-screen]) [data-map-svg] {
+  margin-inline: 0;
 }
 
 @container (min-width: 1080px) {
@@ -308,13 +325,11 @@ h3:has(> button[data-state]) {
     }
 
     [data-map-svg] {
-      width: max(720px, min(100%, calc((100svh - var(--map-top) - 64px) * var(--map-ratio))));
+      min-width: 720px;
     }
 
     [data-step-panel] {
-      position: static;
       align-self: start;
-      box-shadow: none;
     }
 
     [data-step-panel] [data-step-detail] {
@@ -376,7 +391,9 @@ h3:has(> button[data-state]) {
 }
 
 [data-full-screen] [data-map-svg] {
-  width: min(calc(100cqh * var(--map-ratio)), max(var(--map-floor), 100cqw));
+  /* 2.75rem: the controls column on the map's right, which holds the full screen button. */
+  width: min(calc(100cqh * var(--map-ratio)), calc(max(var(--map-floor), 100cqw) - 2.75rem));
+  min-width: 0;
   flex: none;
 }
 
@@ -390,14 +407,12 @@ h3:has(> button[data-state]) {
 }
 
 [data-full-screen] [data-step-panel] {
-  position: static;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   gap: 12px;
   min-height: 0;
   padding: 12px 14px;
-  box-shadow: none;
 }
 
 /* Two rows: the counter and Whole flow, then Back and Next, equal and easy to hit. */

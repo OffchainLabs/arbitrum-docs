@@ -110,6 +110,77 @@ test('Next from the whole flow opens step 1; Whole flow returns and clears the h
   });
 });
 
+test('on the page, Back and Next are arrows against the sides of the map, not buttons in the strip', async () => {
+  await withFlow(WIDE, '', async (page) => {
+    const stage = widget(page).locator('[data-map-stage]');
+    const back = stage.getByRole('button', { name: 'Back', exact: true });
+    const forward = stage.getByRole('button', { name: 'Next', exact: true });
+    await forward.waitFor();
+    assert.equal(await widget(page).locator('[data-step-panel] button[data-step-next]').count(), 0);
+    assert.equal(await widget(page).locator('[data-step-panel] button[data-step-back]').count(), 0);
+    assert.equal(await back.getAttribute('aria-disabled'), 'true');
+
+    const [map, left, right] = await Promise.all([
+      widget(page).locator('[data-map-svg]').boundingBox(),
+      back.boundingBox(),
+      forward.boundingBox(),
+    ]);
+    const middle = map!.y + map!.height / 2;
+    const gapLeft = map!.x - (left!.x + left!.width);
+    const gapRight = right!.x - (map!.x + map!.width);
+    assert.ok(gapLeft >= 0 && gapLeft <= 8, `Back is against the map: ${gapLeft}px away`);
+    assert.ok(gapRight >= 0 && gapRight <= 8, `Next is against the map: ${gapRight}px away`);
+    for (const arrow of [left!, right!]) {
+      assert.ok(Math.abs(arrow.y + arrow.height / 2 - middle) <= 2, 'halfway up the map');
+    }
+
+    await forward.click();
+    assert.equal(await counter(page).textContent(), `Step 1 of ${DIRECT.steps.length}`);
+    await forward.click();
+    await back.click();
+    assert.equal(await counter(page).textContent(), `Step 1 of ${DIRECT.steps.length}`);
+    assert.equal(await back.getAttribute('aria-disabled'), 'true');
+  });
+});
+
+test('in full screen, Back and Next are buttons in the panel, and the map has no arrows', async () => {
+  await withFlow(WIDE, '#direct-step-2', async (page) => {
+    await widget(page).locator('[data-full-screen-toggle]').click();
+    await page.locator('[data-flow-map][data-full-screen]').waitFor();
+    const panel = widget(page).locator('[data-step-panel]');
+    await panel.getByRole('button', { name: 'Next →' }).waitFor();
+    await panel.getByRole('button', { name: '← Back' }).waitFor();
+    assert.equal(await widget(page).locator('[data-map-stage] [data-step-next]').count(), 0);
+    assert.equal(await widget(page).locator('[data-map-stage] [data-step-back]').count(), 0);
+  });
+});
+
+for (const [name, options] of [
+  ['1920×1080', { viewport: { width: 1920, height: 1080 } }],
+  ['1440×900', WIDE],
+  ['1280×800', LAPTOP],
+] as const) {
+  test(`at ${name} the full screen and zoom buttons are beside the map, not on it, on the page and in full screen`, async () => {
+    await withFlow(options, '', async (page) => {
+      const beside = async () => {
+        const [map, full, zoom] = await Promise.all(
+          ['[data-map-svg]', '[data-full-screen-toggle]', '[data-zoom-toggle]'].map((each) =>
+            widget(page).locator(each).boundingBox(),
+          ),
+        );
+        const mapEnd = map!.x + map!.width;
+        assert.ok(full!.x >= mapEnd, `full screen starts at ${full!.x}, the map ends at ${mapEnd}`);
+        assert.ok(zoom!.x >= mapEnd, `zoom starts at ${zoom!.x}, the map ends at ${mapEnd}`);
+        assert.ok(zoom!.y >= full!.y + full!.height, 'the zoom button is below full screen');
+      };
+      await beside();
+      await widget(page).locator('[data-full-screen-toggle]').click();
+      await page.locator('[data-flow-map][data-full-screen]').waitFor();
+      await beside();
+    });
+  });
+}
+
 test('selecting the retryable tab shows its whole flow and writes #retryable-all', async () => {
   await withFlow(WIDE, '', async (page) => {
     await tab(page, RETRYABLE).click();
@@ -271,8 +342,7 @@ test('the submit step has "What happens" and "If it fails" tabs with this flow\'
 test('at 1440×900 the whole map shows without scrolling sideways', async () => {
   await withFlow(WIDE, '', async (page) => {
     const scroll = await widget(page)
-      .locator('svg')
-      .first()
+      .locator('[data-map-svg]')
       .evaluate((svg) => {
         const box = svg.parentElement!;
         return { scroll: box.scrollWidth, client: box.clientWidth };
@@ -289,25 +359,24 @@ test('at 375px the page does not scroll sideways; the map scrolls inside its fra
     }));
     assert.ok(page_.scroll <= page_.client, JSON.stringify(page_));
     const frame = await widget(page)
-      .locator('svg')
-      .first()
+      .locator('[data-map-svg]')
       .evaluate((svg) => svg.parentElement!.scrollWidth > svg.parentElement!.clientWidth);
     assert.ok(frame, 'the map frame scrolls');
   });
 });
 
-/** Rects of the current step's title, its lit parts and the step strip, in viewport pixels. */
+/** Rects of the current step's lit parts and of the step strip and the key, in viewport pixels. */
 const onScreen = (page: Page) =>
   widget(page).evaluate((root) => {
     const rect = (el: Element) => {
       const { top, bottom, left, right } = el.getBoundingClientRect();
       return { top, bottom, left, right };
     };
-    const strip = root.querySelector('[data-step-panel]')!;
     return {
-      title: rect(root.querySelector('[data-step-title]')!),
       parts: [...root.querySelectorAll('[data-part][data-lit]')].map(rect),
-      strip: { ...rect(strip), sticky: getComputedStyle(strip).position === 'sticky' },
+      strip: rect(root.querySelector('[data-step-panel]')!),
+      key: rect(root.querySelector('[data-map-key]')!),
+      map: rect(root.querySelector('[data-map-frame]')!),
       height: window.innerHeight,
     };
   });
@@ -317,23 +386,24 @@ for (const [name, options] of [
   ['1280×800', LAPTOP],
   ['375px', PHONE],
 ] as const) {
-  test(`at ${name}, after Next the step title shows and no lit part is under the step strip`, async () => {
+  test(`at ${name}, after Next every lit part is on screen, and the step strip covers neither the map nor the key`, async () => {
     await withFlow(options, '#retryable-step-7', async (page) => {
       await next(page).click();
       await page.waitForFunction(() => window.location.hash === '#retryable-step-8');
       // The step's parts scroll into view, smoothly unless reduced motion.
       await page.waitForTimeout(400);
       const seen = await onScreen(page);
+      assert.ok(seen.key.top >= seen.map.bottom, 'the key is under the map');
+      // Under the key, or in a column beside the map on a wide, short screen.
       assert.ok(
-        seen.title.top >= 0 && seen.title.bottom <= seen.height,
-        JSON.stringify(seen.title),
+        seen.strip.top >= seen.key.bottom || seen.strip.left >= seen.map.right,
+        `the step strip covers the map or the key: ${JSON.stringify(seen)}`,
       );
       for (const box of seen.parts) {
         assert.ok(
           box.bottom > 0 && box.top < seen.height,
           `lit part off screen: ${JSON.stringify(box)}`,
         );
-        if (seen.strip.sticky) assert.ok(box.top < seen.strip.top, 'lit part under the strip');
       }
     });
   });
@@ -542,6 +612,12 @@ const LANDING_INDEX = DIRECT.steps.findIndex((step) => step.id === 'fast-feed');
 // The picture of a detail flow that has a scene.
 const SCENE = 'svg[role="img"]';
 
+const DETAIL_HASH = `#direct-step-${DETAIL_INDEX + 1}`;
+// The mouse trigger on the map, on the part the detail flow looks inside.
+const mapTrigger = (page: Page) => widget(page).locator('svg [data-detail-trigger]');
+const hashIs = (page: Page, hash: string) =>
+  page.waitForFunction((want) => window.location.hash === want, hash);
+
 async function openDetail(page: Page) {
   await widget(page)
     .getByRole('button', { name: /^Look inside/ })
@@ -555,7 +631,7 @@ const focusIsOnNext = (page: Page) =>
   page.evaluate(
     (selector) =>
       document.activeElement ===
-      document.querySelector(selector)!.querySelector('[data-step-panel] [data-step-next]'),
+      document.querySelector(selector)!.querySelector('[data-step-next]'),
     WIDGET,
   );
 
@@ -594,7 +670,7 @@ test('ArrowRight in the detail dialog steps only the dialog', async () => {
     const dialog = await openDetail(page);
     await page.keyboard.press('ArrowRight');
     assert.match((await dialog.textContent()) ?? '', /Step 2 of/);
-    assert.equal(new URL(page.url()).hash, `#direct-step-${DETAIL_INDEX + 1}`);
+    assert.equal(new URL(page.url()).hash, `${DETAIL_HASH}-detail`);
   });
 });
 
@@ -696,5 +772,80 @@ test('a step zooms the map to its parts; the whole flow and zoom off show the wh
 test('on a phone the map keeps its scale and scrolls sideways to the step', async () => {
   await withFlow(PHONE, '#retryable-step-4', async (page) => {
     assert.equal(await zoomScale(page), 1);
+  });
+});
+
+test('the map shows a detail trigger on the Sequencer on the detail step only', async () => {
+  assert.equal(DIRECT.steps[DETAIL_INDEX]!.detail!.actor, 'seq');
+  await withFlow(WIDE, '', async (page) => {
+    assert.equal(await mapTrigger(page).count(), 0, 'whole flow');
+    await next(page).click();
+    for (let index = 0; index < DIRECT.steps.length; index++) {
+      if (index > 0) await next(page).click();
+      const want = index === DETAIL_INDEX ? 1 : 0;
+      assert.equal(await mapTrigger(page).count(), want, `step ${index + 1}`);
+    }
+  });
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    assert.equal(await mapTrigger(page).getAttribute('data-detail-trigger'), 'seq');
+    const trigger = (await mapTrigger(page).boundingBox())!;
+    const box = (await part(page, 'seq').locator('rect').nth(1).boundingBox())!;
+    const overlapX = trigger.x < box.x + box.width && trigger.x + trigger.width > box.x;
+    const overlapY = trigger.y < box.y + box.height && trigger.y + trigger.height > box.y;
+    assert.ok(overlapX && overlapY, 'the trigger is not on the Sequencer box');
+    const badge = (await widget(page).locator('svg [data-badge][data-current]').boundingBox())!;
+    const apart =
+      trigger.x >= badge.x + badge.width ||
+      trigger.x + trigger.width <= badge.x ||
+      trigger.y >= badge.y + badge.height ||
+      trigger.y + trigger.height <= badge.y;
+    assert.ok(apart, 'the trigger covers the step badge');
+  });
+});
+
+test('a click on the map trigger opens the detail dialog and adds -detail to the hash', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    await mapTrigger(page).click();
+    await page.getByRole('dialog').waitFor();
+    await hashIs(page, `${DETAIL_HASH}-detail`);
+    assert.equal(await widget(page).locator('[data-part="seq"][aria-pressed="true"]').count(), 0);
+  });
+});
+
+test('the map trigger blinks until the reader opens the detail once', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    assert.equal(await mapTrigger(page).getAttribute('data-blink'), '');
+    await mapTrigger(page).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await mapTrigger(page).getAttribute('data-blink'), null);
+  });
+});
+
+test('a -detail hash opens the dialog on load, and a close removes the suffix', async () => {
+  await withFlow(WIDE, `${DETAIL_HASH}-detail`, async (page) => {
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    assert.equal(await currentTitle(page), DIRECT.steps[DETAIL_INDEX]!.title);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await hashIs(page, DETAIL_HASH);
+  });
+});
+
+test('the panel button also writes the -detail hash', async () => {
+  await withFlow(WIDE, DETAIL_HASH, async (page) => {
+    await openDetail(page);
+    await hashIs(page, `${DETAIL_HASH}-detail`);
+  });
+});
+
+test('a -detail hash on a step with no detail shows the step and no dialog', async () => {
+  const plain = DIRECT.steps.findIndex((step) => !step.detail);
+  await withFlow(WIDE, `#direct-step-${plain + 1}-detail`, async (page) => {
+    assert.equal(await currentTitle(page), DIRECT.steps[plain]!.title);
+    assert.equal(await page.getByRole('dialog').count(), 0);
   });
 });

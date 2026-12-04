@@ -68,7 +68,10 @@ function mapState(
   };
 }
 
-/** A toggle over the map's top right corner, drawn as a 16-unit stroked icon. */
+/**
+ * A toggle in the controls column on the map's right, so it never covers the map. Drawn as a
+ * 16-unit stroked icon.
+ */
 function MapButton({
   label,
   title = label,
@@ -93,7 +96,7 @@ function MapButton({
       aria-pressed={on}
       title={title}
       onClick={onToggle}
-      className={`absolute top-2 z-10 grid size-9 place-items-center rounded-md shadow-md focus-visible:outline-(--flow-focus) ${className}`}
+      className={`absolute right-1 grid size-9 place-items-center rounded-md shadow-md focus-visible:outline-(--flow-focus) ${className}`}
       style={
         {
           'background': THEME.chip,
@@ -117,7 +120,7 @@ function MapButton({
   );
 }
 
-/** Full screen on and off, in the map's top right corner. Escape also leaves full screen. */
+/** Full screen on and off, at the top of the controls column. Escape also leaves full screen. */
 function FullScreenButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const label = on ? 'Exit full screen' : 'Full screen';
   return (
@@ -130,14 +133,14 @@ function FullScreenButton({ on, onToggle }: { on: boolean; onToggle: () => void 
       icon={
         on ? 'M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4' : 'M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4'
       }
-      className="right-2"
+      className="top-2"
       data-full-screen-toggle=""
     />
   );
 }
 
 /**
- * Zoom to each step on and off, left of full screen. On, a step zooms the map to the parts, edges
+ * Zoom to each step on and off, below full screen. On, a step zooms the map to the parts, edges
  * and badge it uses; off, the map always shows every part. The whole flow shows the whole map.
  * The icon shows what a press does: a magnifier with a plus to zoom, with a minus to show it all.
  */
@@ -149,9 +152,62 @@ function ZoomButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       on={on}
       onToggle={onToggle}
       icon={`M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M10.3 10.3L14 14M5 7h4${on ? '' : 'M7 5v4'}`}
-      className="right-13"
+      className="top-13"
       data-zoom-toggle=""
     />
+  );
+}
+
+/**
+ * On the page, Back and Next: an arrow against each side of the map, in the map's frame
+ * (app/global.css). Full screen has them as buttons in its panel instead.
+ */
+function StepArrow({
+  to,
+  disabled,
+  onGo,
+}: {
+  to: 'back' | 'next';
+  disabled: boolean;
+  onGo: () => void;
+}) {
+  const back = to === 'back';
+  return (
+    <button
+      type="button"
+      aria-label={back ? 'Back' : 'Next'}
+      aria-disabled={disabled}
+      aria-keyshortcuts={back ? 'ArrowLeft' : 'ArrowRight'}
+      onClick={onGo}
+      className={[
+        'grid shrink-0 place-items-center rounded-md px-0.5 py-1 text-(--flow-arrow) hover:text-(--flow-arrow-on) focus-visible:outline-(--flow-focus) aria-disabled:opacity-30 aria-disabled:hover:text-(--flow-arrow)',
+        // Back is its own column of the frame. Next sits in the controls column, against the map.
+        back ? 'sticky left-0 z-[5]' : 'my-auto mr-auto',
+      ].join(' ')}
+      style={
+        {
+          '--flow-arrow': THEME.connector,
+          '--flow-arrow-on': THEME.ink,
+          '--flow-focus': THEME.focus,
+        } as CSSProperties
+      }
+      {...(back ? { 'data-step-back': '' } : { 'data-step-next': '' })}
+    >
+      <svg
+        viewBox="0 0 24 64"
+        className="h-14 w-auto @min-[1160px]:h-20"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d={back ? 'M20 4 4 32l16 28' : 'M4 4l16 28L4 60'}
+          stroke="currentColor"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
   );
 }
 
@@ -161,14 +217,16 @@ function ZoomButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
  * zooms the map to them unless the reader turns zoom off. Selecting a part opens its card.
  * Server-rendered as the whole flow of the first path.
  */
-
 export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   const view = VIEWS[flowId];
   if (!view) throw new Error(`Flow "${flowId}" has no map, so no page can render it`);
   const { flow, map, paths, counts, marks } = view;
-  const { path, index, goTo, selectPath, showAll } = useStepNavigation(counts);
+  const nav = useStepNavigation(counts);
+  const { path, index, goTo, selectPath, showAll } = nav;
   const [selected, setSelected] = useState<string | null>(null);
   const [openDetail, setOpenDetail] = useState<StepDetail | null>(null);
+  // The map's detail trigger blinks until the reader has opened a detail once.
+  const [seenDetail, setSeenDetail] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
   const [zoom, setZoom] = useState(true);
   // The share of the map's width its frame shows: under 1 when the frame scrolls sideways.
@@ -184,6 +242,15 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
     rootRef.current?.querySelector<HTMLElement>('[data-step-next]')?.focus();
   }, [openDetail]);
   const current = paths[path]!;
+  const stepDetail = index === WHOLE_FLOW ? undefined : current.steps[index]!.detail;
+  // The dialog opens from the position, so a `-detail` hash opens it too. It outlives the position:
+  // its last Next moves to another step, which clears `nav.detail`, while the dialog fades out.
+  useEffect(() => {
+    if (nav.detail && stepDetail) {
+      setOpenDetail(stepDetail);
+      setSeenDetail(true);
+    } else if (!finishedDetail.current) setOpenDetail(null);
+  }, [nav.detail, stepDetail]);
   const state = useMemo(
     () => mapState(current.steps, index, selected, map),
     [current, index, selected, map],
@@ -199,11 +266,14 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   // A transform does not change layout, so the zoom never feeds back into this measure.
   useEffect(() => {
     const frame = mapRef.current;
-    const svg = frame?.querySelector('svg');
+    const svg = frame?.querySelector('[data-map-svg]');
     if (!frame || !svg) return;
     const measure = () => {
       const drawn = svg.getBoundingClientRect().width;
-      setVisible(drawn > 0 ? Math.min(1, frame.clientWidth / drawn) : 1);
+      // A frame that scrolls has no free space, so what it holds beside the map (Back and the
+      // controls column, which stick to its edges) is its scroll width less the map.
+      const beside = frame.scrollWidth - drawn;
+      setVisible(drawn > 0 ? Math.min(1, (frame.clientWidth - beside) / drawn) : 1);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -245,15 +315,15 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   }, [fullScreen, openDetail, selected]);
 
   // After a step change, bring the step's parts into view: sideways inside the map frame when the
-  // map is wider than it (a phone), and up or down into the space between the site header and the
-  // sticky step strip. Full screen fits the screen, so only the map frame can scroll, sideways on a
+  // map is wider than it (a phone), and up or down into the space under the site header. Full
+  // screen fits the screen, so only the map frame can scroll, sideways on a
   // phone. Nothing moves when the parts are already in view.
   // The parts' screen boxes come from the map and the zoom, not from the drawn parts, which are
   // still mid zoom when this runs.
   useEffect(() => {
     const frame = mapRef.current;
     const root = rootRef.current;
-    const svg = frame?.querySelector('svg');
+    const svg = frame?.querySelector('[data-map-svg]');
     if (!frame || !root || !svg || index === WHOLE_FLOW) return;
     const parts = partsBox(current.steps[index]!.actors, map);
     if (!parts) return;
@@ -276,10 +346,8 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
       root.querySelector('[data-step-detail]')?.scrollTo({ top: 0 });
       return;
     }
-    const strip = root.querySelector<HTMLElement>('[data-step-panel]');
-    const stuck = strip && getComputedStyle(strip).position === 'sticky';
     const header = siteHeaderPx(frame);
-    const floor = window.innerHeight - (stuck ? strip.getBoundingClientRect().height : 0);
+    const floor = window.innerHeight;
     if (top < header || bottom > floor) {
       const room = floor - header;
       const height = bottom - top;
@@ -323,21 +391,28 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
   };
 
   const body = (
-    // Stacked: the map with the key along its bottom, the sticky step strip, then the step list. On
+    // Stacked: the map with the key along its bottom, the step strip, then the step list. On
     // a wide, short screen the strip sits beside the map instead. Full screen keeps all of it: the
     // map and key, and the rest in a panel beside or under them (app/global.css).
     <div className="grid gap-3 p-3" data-map-body="">
       <figure className="m-0 grid content-start gap-2">
         {fullScreen && <StepCaption path={current} index={index} />}
-        {/* The map and what floats over it. The full screen button sits in the top right corner,
-            which no sticky strip or short screen covers. */}
-        <div className="relative" data-map-stage="">
+        {/* The frame is a row: Back, the map, and a controls column with the full screen button
+            at its top, which a short screen does not cut off. A part card floats over the map. */}
+        <div className="relative min-w-0" data-map-stage="">
           <div
             ref={mapRef}
             style={{ ...CANVAS_STYLE, scrollMarginTop: SITE_HEADER }}
             className="overflow-x-auto rounded-lg"
             data-map-frame=""
           >
+            {!fullScreen && (
+              <StepArrow
+                to="back"
+                disabled={index === WHOLE_FLOW || index === 0}
+                onGo={() => index > 0 && goTo(index - 1)}
+              />
+            )}
             <MapCanvas
               flow={flow}
               map={map}
@@ -346,10 +421,31 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
               onSelectPart={(id) => setSelected((was) => (was === id ? null : id))}
               onGoToStep={goTo}
               view={mapView}
+              detail={
+                stepDetail && {
+                  actor: stepDetail.actor,
+                  blink: !seenDetail,
+                  onOpen: nav.openDetail,
+                }
+              }
             />
+            {/* The controls column on the map's right: full screen and zoom at its top, Next
+                halfway up. */}
+            <div
+              className="sticky right-0 z-[5] flex w-11 shrink-0 flex-col self-stretch"
+              data-map-controls=""
+            >
+              <FullScreenButton on={fullScreen} onToggle={() => setFullScreen((was) => !was)} />
+              <ZoomButton on={zoom} onToggle={() => setZoom((was) => !was)} />
+              {!fullScreen && (
+                <StepArrow
+                  to="next"
+                  disabled={index === current.steps.length - 1}
+                  onGo={() => goTo(index === WHOLE_FLOW ? 0 : index + 1)}
+                />
+              )}
+            </div>
           </div>
-          <ZoomButton on={zoom} onToggle={() => setZoom((was) => !was)} />
-          <FullScreenButton on={fullScreen} onToggle={() => setFullScreen((was) => !was)} />
           {actor && (
             // Over the map, in the top corner away from the part as drawn, so the part stays in
             // view. On the right it starts below the map's buttons.
@@ -358,7 +454,7 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
                 'absolute z-10 w-[min(340px,calc(100%-1rem))] overflow-y-auto rounded-lg shadow-lg',
                 toView(mapView, map.nodes[actor.id]!).x > map.width / 2
                   ? 'top-2 left-2 max-h-[calc(100%-1rem)]'
-                  : 'top-13 right-2 max-h-[calc(100%-3.75rem)]',
+                  : 'top-24 right-2 max-h-[calc(100%-6.5rem)]',
               ].join(' ')}
             >
               <ComponentCard
@@ -381,8 +477,9 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
           labels={labels}
           onGo={goTo}
           onShowAll={showAll}
-          onOpenDetail={(step) => setOpenDetail(step.detail ?? null)}
+          onOpenDetail={nav.openDetail}
           finality={!fullScreen}
+          stepButtons={fullScreen}
         >
           {fullScreen && <StepList path={current} index={index} onGo={goTo} />}
         </StepStrip>
@@ -434,7 +531,10 @@ export default function FlowDiagramView({ flowId }: { flowId: FlowId }) {
           flow={openDetail.flow}
           labels={labels}
           anchorRef={mapRef}
-          onClose={() => setOpenDetail(null)}
+          onClose={() => {
+            setOpenDetail(null);
+            nav.closeDetail();
+          }}
           onFinish={() => {
             finishedDetail.current = true;
             const next = openDetail.next;
