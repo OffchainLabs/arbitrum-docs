@@ -18,6 +18,7 @@ see [README.md](README.md). For the path from a first edit to an open PR, see
 - [Global variables](#global-variables)
 - [Glossary and inline references](#glossary-and-inline-references)
 - [Custom MDX components](#custom-mdx-components)
+- [Diagram sources](#diagram-sources)
 - [Page weight and what loads late](#page-weight-and-what-loads-late)
 - [Theme](#theme)
 - [Redirects](#redirects)
@@ -407,6 +408,11 @@ Paths into the Nitro repository live as `nitroPathTo*` keys in `content/vars.jso
 what registers them: `nitro:check-release` verifies each one, plus every content link under
 `github.com/OffchainLabs/<nitroRepositorySlug>/blob/<nitroVersionTag>/`, against the GitHub
 contents API at the target tag before it writes anything (`scripts/lib/nitro-upstream-paths.ts`).
+It also verifies the code paths of every flow in `FLOWS` (`scripts/lib/nitro-flow-paths.ts`, which
+reads `components/widgets/FlowDiagram/flows.ts`, which re-exports `FLOWS` from the generated
+`flows.generated.ts`): `nitro`
+paths at the target tag, `nitro-contracts` paths at the `nitroContractsCommit` resolved for that
+tag.
 The NodeInterface pins for `nitro-contracts` stay in `scripts/generate-precompile-tables.ts`
 because they point at a fixed commit.
 
@@ -552,6 +558,291 @@ renders broken. Commit the file under `public/img/`, or wrap a plain `<img>`:
 ```
 
 Rule `docs/remote-image` blocks the markdown form.
+
+## Diagram sources
+
+Diagrams of Nitro parts and the messages between them live in `diagrams/` as text files. One source
+feeds two outputs, so the interactive widget and the static SVG cannot drift apart. To make a new
+diagram from a raster or a description with a coding assistant, follow
+[diagrams/AUTHORING.md](diagrams/AUTHORING.md).
+
+```text
+diagrams/
+  project.yaml              lanes, kinds, repos, finality, card and the SVG layout
+  theme.yaml                the colours and font that the widget and the SVG share
+  parts.yaml                every part, once
+  flows/<flow-id>.md        one flow: YAML header, then one section per step
+  assets/bg-frag.svg        background drawn under every static SVG
+  assets/offchain-logo.svg  the logo on the map's Offchain group outlines
+```
+
+`pnpm diagrams:generate` (`scripts/generate-diagrams.ts`) writes two kinds of output:
+
+- `components/widgets/FlowDiagram/flows.generated.ts`, the data the flow widget reads.
+  `FLOWS` holds every flow that has steps, keyed by its `widget:` value or, without one, by its
+  id. Each flow carries its resolved `map`: box centers, edge routes, label and badge positions.
+  `PROJECT` holds the part of `project.yaml` the widget reads: every lane, the kinds with
+  `widget:` colours, `finality`, the repos with a `code:` link, `card`, `groups` and the `map`
+  texts. `THEME` holds `theme.yaml` unchanged. A page renders a flow with `<FlowDiagram flow="<key>" />`, from
+  `components/widgets/FlowDiagram/index.tsx`.
+
+The widget code holds no project content and no colour. Labels, per-lane and per-kind colours,
+repos and card text come from `PROJECT`. The form values (gradient, connector, focus ring, chip,
+badge, font, opacity) come from `THEME`. Another project reuses the widget with its own `diagrams/`
+folder, and changes the look by changing `diagrams/theme.yaml`. `pnpm test` fails when a file in
+`components/widgets/FlowDiagram/` other than `flows.generated.ts` holds a hex or `rgb(` colour.
+
+The widget draws a flow as one fixed map, a plain SVG at the coordinates in the flow's `map:`
+header. Every part is always drawn. The browser runs no layout, so the server renders the map, and
+a reader without JavaScript sees the whole flow and its step list. The map opens on the whole flow
+of the first path, with every step of the path lit. A step lights only its own parts and edges, and
+the band of its lane. Each edge a path uses carries a badge with the numbers of every step that
+uses it, such as `4, 5`. A step that lights no edge puts its badge on the top right corner of its
+first part, so every step number shows on the map. A click on a badge opens its first step.
+
+The key is a strip along the bottom of the map, in the map's column. Under it sits the step strip:
+the counter, Whole flow, and the current step's text in full. The strip is a plain block: it never
+covers the map or the key, and on a short screen the reader scrolls down to it.
+Back and Next are two arrows in the map's frame, one against each side of the map (`StepArrow` in
+`FlowDiagram.tsx`). They carry `data-step-back` and `data-step-next`, as the panel buttons do in
+full screen, and only one pair renders at a time.
+Then come the finality track and every step of the path as one line (its `summary`, in two columns
+from a 720px widget). A part is a button. Clicking it, or Enter on it, opens a card over the map's
+top corner away from the part, with `runs`, `card.body`, `card.facts` and a docs link that
+`LinkPreview` previews on hover. Escape closes the card, then returns to the whole flow. ArrowLeft
+and ArrowRight step while focus is inside the widget.
+
+The map fills the width of its frame between the two arrows (`[data-map-svg]` in
+`app/global.css`; the frame is a flex row). The map never draws narrower than 820px, so its text never draws below
+about 10px. In a narrower widget the map scrolls sideways inside its frame, under the arrows, which
+stick to the frame's edges, and the page does not scroll.
+In a widget of 1080px or more on a screen under 920px tall, the strip is a 290px column beside the
+map instead, and the map's floor is 720px. After each step change the widget scrolls the step's lit
+parts into view: sideways in the frame, and up or down into the space under the site header.
+
+A step also zooms the map to what it uses: its parts, the routes and labels of its edges, and its
+badge, plus a 40-unit margin (`components/widgets/FlowDiagram/zoom.ts`). The zoom is a CSS
+`transform` on one `<g data-map-zoom>` inside the SVG, so the SVG keeps its size and `viewBox`, and
+the sizing above still holds. It goes to at most 1.8x, never past the map's edges, and moves over
+500ms, or at once under `prefers-reduced-motion`. When the frame scrolls sideways, the step must fit
+the part of the map the frame shows, so a phone page barely zooms and keeps its sideways scroll.
+The whole flow, the server render and the detail dialog show the whole map. A button below full
+screen turns the zoom off, for a reader who wants every part in view at every step; it starts on.
+
+The button at the top of the controls column, on the map's right, turns full screen on and off, and
+the button below it turns the zoom on and off. The
+column is 44px wide and also holds Next, so the buttons never cover the map; in a widget too narrow
+for the map's floor, the column sticks to the frame's right edge over the scrolling map. The top stays in
+view where a short screen cuts off the bottom of the map. A part card that opens on
+the right starts below the buttons, and picks its side from where the part is drawn, zoom included. Escape also leaves it,
+after closing an open card, and the page returns to where it was. Full screen fixes the widget over
+the page and fits the screen, so nothing scrolls but the map frame (sideways, on a phone) and the
+panel's one scroll area. It keeps every part of the widget: the path tabs, a caption over the map
+with the current step's number, `summary` and time, the map, and a panel. The panel has the
+counter and Whole flow, then Back and Next as two equal buttons, then one scroll area: the step
+text, an "All steps" heading, the finality track and the step list. A step change scrolls that area
+back to the step text. The key stays along the bottom of the map. From a 900px widget the panel is
+a column beside the map, 26% of the widget between 340px and 440px, and the map scales to fit what
+is left. A landscape phone gets a 240px column and no caption, which repeats the panel. Narrower,
+the panel sits under the map and key, and the map takes three fifths of the height with a 720px
+floor.
+
+A step hash is `#<path>-step-<n>`, or `#step-<n>` for a flow with one unnamed path. `#<path>-all`
+opens the whole flow of a path. The whole flow of the first path has no hash.
+
+A step with a `detail` flow shows a "Look inside" button in the step strip, which opens the detail
+dialog. While that step is current, the map also draws a "Look inside" pill on the bottom edge of
+the detail's part. The pill is for mouse and touch only, and it pulses until the reader opens a
+detail once. While the dialog is open the step hash ends in `-detail`, and loading such a hash
+opens the dialog.
+
+From 1280px (`xl`), a page with a flow diagram shows no "On this page" column, and the diagram
+takes that column's width. The page text keeps its width. `FlowDiagram` in `index.tsx` wraps the
+widget in a server-rendered `<div data-flow-diagram>`, and one rule in `app/global.css` matches
+it with `:has()`, so the first paint already has this layout and scrolling changes nothing. While
+the AI chat panel is open in that column, the diagram is as wide as the page text. Below 1280px
+nothing changes.
+
+- `public/img/<svg>.svg` for every flow with `static:` and `svg:`, for example
+  `public/img/haw-transaction-lifecycle.svg`.
+
+Edit `diagrams/project.yaml`, `diagrams/theme.yaml`, `diagrams/parts.yaml` and
+`diagrams/flows/*.md`. Never edit
+`flows.generated.ts` or a generated SVG, because the next run overwrites them. `pnpm diagrams:check`
+is a CI gate. It fails when either output differs from what the sources produce.
+
+A part in `parts.yaml` takes `label`, `kind` and `lane`, and optional `tech`, `docs`, `runs`,
+`card` and `optional`. `tech` is the sub-line on the box; for a contract, write its Solidity name.
+`docs` is the path of a docs page, such as `/how-arbitrum-works/deep-dives/sequencer`, linked from
+the part's card. `pnpm diagrams:generate` fails when `docs` is not the URL of a page under
+`content/docs/`. `runs` says who runs the part. `card: { body, facts }` is what the part does, and
+a list of short facts; both take `{var:name}` and inline code in backticks. `optional: true` draws
+the box dashed, for a part the chain works without.
+
+### A flow file
+
+The file name without `.md` is the flow id. The YAML header takes these keys, and an unknown key
+fails.
+
+| Key         | Meaning                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`     | Required. The diagram title.                                                                                                                                     |
+| `parts`     | Required. Part ids from `parts.yaml`. `{ seq: { label: 'Sequencer', tech: 'Go' } }` overrides the label or tech for this flow only.                              |
+| `edges`     | A mapping of edge id to `<source> -> <target> "label" [dashed\|dotted]`. `<->` draws a double-headed arrow and takes an optional second label, for the way back. |
+| `widget`    | The key in `FLOWS`. Defaults to the flow id.                                                                                                                     |
+| `showLanes` | `false` hides the lane bands. Defaults to `true`.                                                                                                                |
+| `paths`     | A list of `id`, `label` and `steps`, the ordered paths the widget offers. Each step id must be a step of the flow, once per path.                                |
+| `card`      | Overrides the `card` from `project.yaml`. Needs all six keys: `overviewTab`, `failureTab`, `symptoms`, `impact`, `recovery` (strings) and `showFlag` (boolean).  |
+| `static`    | A mapping of part id to `[column, row]`, the part's grid cell in the static SVG. Needs `svg`, and every part needs a cell.                                       |
+| `svg`       | The output file name, lowercase with dashes, without `.svg`. Needs `alt` and `static`.                                                                           |
+| `alt`       | The alt text, written to the SVG `<desc>`.                                                                                                                       |
+| `scene`     | A picture of chips that move between the parts, one stage per step. In the detail dialog it replaces the map. See below.                                         |
+| `map`       | The fixed positions the widget draws. Required for a widget flow; a detail flow needs `map` or `scene`. See below.                                               |
+
+`tech: ~` drops the sublabel of a part in that flow. Every part and every edge end must be in the
+flow's `parts` list.
+
+Both ends of every edge a step uses must be parts of that path's steps. `pnpm test` fails
+otherwise.
+
+`map` takes these keys, in map units. A unit is one pixel when the map is drawn at its full width.
+
+- `size: [width, height]`, the canvas.
+- `box: [width, height]` overrides `map.box` from `project.yaml` for this flow.
+- `bands` maps a lane id to `[x, y, width, height]`. Only a lane with `widget:` colours can have a
+  band. The first two bands get a dashed line midway between them, labelled with
+  `map.boundary` from `project.yaml`.
+- `parts` maps every part id of the flow to the `[x, y]` center of its box.
+- `edges` maps an edge id to how it runs; an edge left out runs between the facing sides of its two
+  boxes. `from` and `to` pick a side, `n`, `e`, `s` or `w`, or `[side, offset]` along it. `points`
+  gives the whole route instead: the first point on the source box border, the last on the target
+  box border. `label` and `anchor` place the label, `back` and `backAnchor` the second label of a
+  `<->` edge, and `mark` the step badge. On a `<->` edge each label starts with an arrow (↓, ↑, →
+  or ←) for the way it runs, from the route's start and end points; screen readers skip it, and the
+  chip widths count it. By default the label sits above the longest horizontal
+  segment, or right of the longest vertical one, and the badge sits halfway along the route.
+- `groups` lists `{ group, parts, label?, at? }`. It draws a dashed outline 8 units around the
+  parts, labelled with the group's `short` from `project.yaml`, or `label`. When the group has a
+  `logo`, the chip shows the logo instead of `short`, after `label` when there is one (such as
+  `incl.`). `at` moves the label.
+
+`pnpm diagrams:generate` checks the map and fails with the flow file when a part has no position,
+lies outside the canvas or outside its lane's band, or sits less than 12 units from another box;
+when a title or sub-line is wider than its box; when an edge segment is neither horizontal nor
+vertical, a route does not start and end on its boxes' borders, an edge runs through a box, or two
+edges cross or overlap; when a label is off the canvas, on a box, on another label or on an edge;
+and when, on any path, a step badge sits on a label, a box other than its own, or another badge.
+The widget draws with the same text sizes (`components/widgets/FlowDiagram/mapMetrics.ts`), so a
+map that passes draws without collisions.
+
+`scene` takes four keys, and an unknown key fails. `diagrams/flows/pga-round.md` has one.
+
+- `legend` is one line of visible text that says what the text on a chip means.
+- `boost` is the badge text under a boosted chip. Keep it to one short word.
+- `chips` maps a chip id to the text on the chip.
+- `stages` maps a step id to `alt`, `places` and an optional `boosted`. `alt` is one sentence that
+  describes the picture at that step, for a screen reader. `places` maps a part id to the chip ids
+  it holds, in slot order. `boosted` lists the chip ids that show the badge.
+
+The loader fails when a stage key is not a step id, a step has no stage, a `places` key is not in
+the flow's `parts`, a chip id is not in `chips`, a stage leaves out a chip or places it twice, or a
+`boosted` id is not in `chips`. The dialog draws one container per part, stacked in `parts` order,
+with the part's `label` and `tech`. It highlights the parts of the current step. A chip moves when
+its place changes between two steps, or changes at once when the reader asks for reduced motion.
+A detail flow without `scene` draws its `map` in the dialog, where a part is not a button and
+opens no card. A flow with a `map` cannot use `dotted` edges: the generator fails on one, and only
+the static SVG draws them.
+
+A step is a `## Title {#id}` section. A step id must be unique in the file and use lowercase letters
+and digits joined by single dashes. The first paragraph can
+be metadata, one `key: value` pair per line or several joined with `·`. The other paragraphs are
+the step text, which is required. Lists, code blocks and other headings do not parse.
+
+| Key        | Meaning                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lane`     | Required. A lane id from `project.yaml`.                                                                                                                                                                                                                                                           |
+| `parts`    | Part ids the step uses, comma separated, from the flow's `parts`.                                                                                                                                                                                                                                  |
+| `edges`    | Edge ids the step uses, comma separated, from the flow's `edges`.                                                                                                                                                                                                                                  |
+| `flag`     | A flag name the step shows.                                                                                                                                                                                                                                                                        |
+| `code`     | The main code path, `<repo>/<path>[:<line>]`. The repo is a key under `repos` in `project.yaml`.                                                                                                                                                                                                   |
+| `cites`    | More code references, separated by `,` or `;`. See below.                                                                                                                                                                                                                                          |
+| `finality` | A finality id from `finality` in `project.yaml`.                                                                                                                                                                                                                                                   |
+| `docs`     | A link to a docs page, `[label](href)`.                                                                                                                                                                                                                                                            |
+| `summary`  | One sentence for the step list. Required in a widget flow. Plain text: no quotes around it.                                                                                                                                                                                                        |
+| `time`     | A short duration chip, such as `About 12 to 15 minutes` or `{var:arbOneDisputeWindowDays} days`. Plain text: no quotes around it.                                                                                                                                                                  |
+| `detail`   | `<part> -> <flow-id>` links the step to another flow from that part. A detail cycle fails. An optional `-> <step-id>` names the step that Next on the detail flow's last step goes to; without it, Next goes to the next step. That step must come after this one on every path that has this one. |
+
+A `cites` entry takes one of three forms. A full `<repo>/<path>[:<line>]` stands alone. A bare
+`<file>[:<line>]` resolves against the directory of the step's `code:` path, so the step needs a
+`code:` entry. A bare number reuses the file of the previous entry.
+
+A `### Failure` heading ends the step text. It holds exactly three paragraphs that start with
+`**Symptoms.**`, `**Impact.**` and `**Recovery.**`.
+
+`diagrams/flows/transaction-lifecycle.md` is a complete widget example, and
+`diagrams/flows/tx-lifecycle-overview.md` is a complete static SVG example.
+
+### Project config
+
+`diagrams/project.yaml` holds what every flow shares.
+
+- `lanes` maps a lane id to a `label`. A lane with `svg: { fill, stroke, label }` also draws a
+  band behind its parts in the SVG. A lane with `widget: { accent, fill, border }` can be a band
+  on a map, named by `label`; `fill` and `border` are `[inactive, active]` pairs. `short` is
+  optional and no output reads it.
+- `kinds` maps a part kind to a `label` and to `svg` colours: `fill`, `title`, `sub`, and optional
+  `stroke`. The optional `svg.key` replaces `label` in the SVG key. `widget: { fill, title, sub,
+shape }` holds the widget colours, and puts the kind in the widget key. `shape` is `rounded`
+  (the default), `pill` or `double`, an inner border for contracts. A precompile has its own
+  `precompile` kind, a white `rounded` box: it answers at a fixed address like a contract, but it
+  is built into ArbOS, not deployed, so it is not drawn as one. With
+  `widget.offLane: { lane, label }`, the widget key reads `offLane.label` when a part of that kind
+  in the flow is not on `offLane.lane`.
+- `repos` maps a repo name to its GitHub `url`. `code` is the base of a widget code link, such as
+  `https://github.com/OffchainLabs/{var:nitroRepositorySlug}/blob/{var:nitroVersionTag}`. The
+  widget fills each `{var:name}` from `content/vars.json`, then appends `/<path>` and `#L<line>`.
+- `finality` maps a finality id to a `label` and an optional glossary `term` id. The step card
+  badge links to `/glossary#<term>`.
+- `card` holds the default step card labels, with the six keys of a flow's `card`.
+- `groups` maps a group id to `label`, the legend text, and `short`, the label on the map, for a
+  set of parts one operator runs. The optional `logo` is a one-colour SVG under `diagrams/`, such as
+  `assets/offchain-logo.svg`. The loader keeps its `viewBox` size and each path's `d`, and fails on
+  any element other than `<svg>` and `<path>`. The map draws the logo 14 units tall in the theme
+  ink.
+- `map` holds `box`, the default box size, `boundary`, the label on the line between the two chain
+  bands, and `optional`, the legend text for optional parts. Required.
+- `svg` sets the static layout. Loading the project needs `canvas`, the `cols` and `rows`
+  coordinates of the grid, the `box` size, `scale` and `offset`. The optional `reserve` is an area no
+  box may overlap. Rendering an SVG also needs `background`, a fragment file under `diagrams/`.
+
+`diagrams/theme.yaml` holds the colours and font that the widget and the static SVG share, one
+key per role. A comment above each key names what it colours. Every key is required, and a
+missing or unknown key fails `pnpm diagrams:generate` with the file, line and key. The SVG reads
+`ink`, `chip` and `font`; the widget reads every key. A Tailwind class cannot read a runtime
+value, so each widget canvas sets `focus` as the `--flow-focus` CSS variable, and the focus ring
+classes read `focus-visible:outline-(--flow-focus)`.
+
+The widget accepts a smaller set than the loader. `scripts/generate-diagrams.ts` checks every widget
+flow against `project.yaml`. It rejects a part whose kind has no `widget:` colours, a step lane
+without `widget:` band colours, a finality id that `finality` does not declare, a repo without
+`code`, a widget flow without `map`, a detail flow without `map` or `scene`, and a widget flow step
+without `summary`. It also fails when `project.yaml` has no `card` or no `map`. Dashed, dotted and
+double-headed edges draw as written.
+
+### Limits of the static renderer
+
+`renderSvg` in `scripts/diagrams/render-svg.ts` throws an error that names the flow file when:
+
+- a part has no `static` pin, or the pin is outside `svg.cols` or `svg.rows`.
+- two parts share one grid cell.
+- a part sits in the top-right cell (last column, row 0), which holds the key, or overlaps
+  `svg.reserve`.
+- a lane band would start above the canvas, so a banded lane cannot sit in row 0.
+- an edge starts and ends on one part, or a straight edge passes through another box.
+- text is too wide. The renderer estimates 0.52 em per character. A title line must fit the box
+  width minus 32. A sublabel must fit the box width. An edge label must fit the edge.
+
+Parts sit on grid cells only. The renderer has no free placement.
 
 ## Page weight and what loads late
 
@@ -1075,6 +1366,7 @@ CSS depends on Fumadocs' header DOM (see [Theme](#theme)).
 | `references:check` | Every glossary entry has an `id`, ids are unique, and no partial holding a `<Term>` is ESM-imported                                                                                                                                                                                                                                                    |
 | `contracts:check`  | The contract-address partial matches `@arbitrum/sdk` and its data file                                                                                                                                                                                                                                                                                 |
 | `gas-target:check` | The gas-target partial matches its `scripts/data/gas-target.json` snapshot; offline, CI never calls an RPC                                                                                                                                                                                                                                             |
+| `diagrams:check`   | `flows.generated.ts` and the generated SVGs match the sources in `diagrams/`; offline                                                                                                                                                                                                                                                                  |
 | `faq:check`        | The six FAQ partials match their `content/faq/*.json` snapshots                                                                                                                                                                                                                                                                                        |
 | `check-links`      | Internal links and their `#fragments` resolve in pages, partials and glossary entries, using the real MDX transforms; a missing include is a finding with a line                                                                                                                                                                                       |
 | `lint`             | ESLint over `content/`: MDX that compiles but renders wrong, every `<Var>` and `<Term>` resolving, every page under `content/docs` satisfying the page schema in `lib/page-schema.ts` (below)                                                                                                                                                          |
@@ -1154,21 +1446,22 @@ time, and the anchor check compiles every page.
 
 ### Hand-run tools
 
-Only `faq:check` and `gas-target:check` are also CI gates. Four workflows run some of them (below):
+Only `faq:check`, `gas-target:check` and `diagrams:check` are also CI gates. Four workflows run some of them (below):
 
-| Command                                 | Does                                                                                                                                                                                                                                                                                                                               |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm move-doc <from> <to>`             | Moves a page, see [Redirects](#redirects)                                                                                                                                                                                                                                                                                          |
-| `pnpm nitro:check-release [--to <tag>]` | Reports a newer Nitro release and a stale go-ethereum submodule pin, verifies every `nitroPathTo*` pin and Nitro source link at the pinned tag, writes nothing; `--to <tag>` is the only writer: it bumps the pinned release, the node image and the marked image tags to that tag, or repairs the submodule pin at the pinned tag |
-| `pnpm precompiles:generate` / `:check`  | Precompile tables from the pinned Nitro refs (fetches from GitHub); upstream doc comments, signatures and event names are escaped, never interpolated as MDX                                                                                                                                                                       |
-| `pnpm contracts:generate`               | The contract-address partial                                                                                                                                                                                                                                                                                                       |
-| `pnpm cli:generate` / `:check`          | The Nitro CLI flags page from the pinned tag's Go source                                                                                                                                                                                                                                                                           |
-| `pnpm stylus:generate` / `:check`       | The Stylus by Example pages from `offchainlabs/stylus-by-example` at the commit pinned as `repoRef` in `scripts/data/stylus-examples.data.ts` (fetches from GitHub, or reads `--source-path`)                                                                                                                                      |
-| `pnpm edge-challenge:fetch`             | The BoLD challenge snapshot from Arbitrum Sepolia                                                                                                                                                                                                                                                                                  |
-| `pnpm faq:fetch`                        | The FAQ snapshots in `content/faq/` from the Notion "FAQ CMS" database (needs `NOTION_TOKEN`)                                                                                                                                                                                                                                      |
-| `pnpm faq:generate` / `:check`          | The six `_troubleshooting-*-partial.mdx` partials from the snapshots; offline                                                                                                                                                                                                                                                      |
-| `pnpm gas-target:fetch`                 | The gas-target snapshot `scripts/data/gas-target.json` from the `ArbGasInfo` precompile on Arbitrum One, Nova and Sepolia (three public RPCs, no credentials)                                                                                                                                                                      |
-| `pnpm gas-target:generate` / `:check`   | The `_reference-gas-target-partial.mdx` partial from the snapshot; offline                                                                                                                                                                                                                                                         |
+| Command                                 | Does                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm move-doc <from> <to>`             | Moves a page, see [Redirects](#redirects)                                                                                                                                                                                                                                                                                                                                                                                            |
+| `pnpm nitro:check-release [--to <tag>]` | Reports a newer Nitro release and a stale go-ethereum or nitro-contracts submodule pin, verifies every `nitroPathTo*` pin, Nitro source link and code path of the Nitro flow widget at the pinned tag (contracts paths at the contracts commit), writes nothing; `--to <tag>` is the only writer: it bumps the pinned release, the node image and the marked image tags to that tag, or repairs the submodule pins at the pinned tag |
+| `pnpm precompiles:generate` / `:check`  | Precompile tables from the pinned Nitro refs (fetches from GitHub); upstream doc comments, signatures and event names are escaped, never interpolated as MDX                                                                                                                                                                                                                                                                         |
+| `pnpm contracts:generate`               | The contract-address partial                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pnpm cli:generate` / `:check`          | The Nitro CLI flags page from the pinned tag's Go source                                                                                                                                                                                                                                                                                                                                                                             |
+| `pnpm stylus:generate` / `:check`       | The Stylus by Example pages from `offchainlabs/stylus-by-example` at the commit pinned as `repoRef` in `scripts/data/stylus-examples.data.ts` (fetches from GitHub, or reads `--source-path`)                                                                                                                                                                                                                                        |
+| `pnpm edge-challenge:fetch`             | The BoLD challenge snapshot from Arbitrum Sepolia                                                                                                                                                                                                                                                                                                                                                                                    |
+| `pnpm faq:fetch`                        | The FAQ snapshots in `content/faq/` from the Notion "FAQ CMS" database (needs `NOTION_TOKEN`)                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm faq:generate` / `:check`          | The six `_troubleshooting-*-partial.mdx` partials from the snapshots; offline                                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm gas-target:fetch`                 | The gas-target snapshot `scripts/data/gas-target.json` from the `ArbGasInfo` precompile on Arbitrum One, Nova and Sepolia (three public RPCs, no credentials)                                                                                                                                                                                                                                                                        |
+| `pnpm diagrams:generate` / `:check`     | `flows.generated.ts` and the static SVGs from `diagrams/`, see [Diagram sources](#diagram-sources); offline                                                                                                                                                                                                                                                                                                                          |
+| `pnpm gas-target:generate` / `:check`   | The `_reference-gas-target-partial.mdx` partial from the snapshot; offline                                                                                                                                                                                                                                                                                                                                                           |
 
 `upstream-refresh.yml` runs `nitro:check-release` and `precompiles:generate` every Monday at 08:00
 UTC. It never writes `content/vars.json`. It opens `automated/upstream-refresh` as a maintenance
@@ -1236,6 +1529,9 @@ publishing`, routed by `Target document slugs` and ordered by `FAQ order index`.
   `<Callout type="info">` elements with that single literal attribute. Rejected content leaves
   the destination partial untouched; fix the answer in Notion or put the example in code. The same
   snapshots feed the `FAQPage` JSON-LD that `lib/faq.ts` emits on those six pages.
+- **`components/widgets/FlowDiagram/flows.generated.ts`** and the SVGs under `public/img/` named by
+  a flow's `svg:` key are written by `pnpm diagrams:generate` from `diagrams/`. Edit the sources,
+  see [Diagram sources](#diagram-sources). `diagrams:check` fails on a hand edit.
 
 Generated `meta.json` files are not formatted: `.prettierignore` excludes `content/**/meta.json`,
 and the generators write them with `format: false`.
