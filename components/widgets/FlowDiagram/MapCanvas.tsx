@@ -1,7 +1,15 @@
 import { type CSSProperties, type KeyboardEvent, useId } from 'react';
 
 import { PROJECT, THEME } from './flows.ts';
-import { BAND_LABEL, LOGO_GAP, MAP_TEXT, badgeBox, chipBox, chipLabel } from './mapMetrics.ts';
+import {
+  BAND_LABEL,
+  LOGO_GAP,
+  MAP_TEXT,
+  badgeBox,
+  chipBox,
+  chipLabel,
+  edgePath,
+} from './mapMetrics.ts';
 import type { StepMark } from './marks.ts';
 import type { Actor, Flow, FlowEdge, FlowMap, MapBox, MapLabel, Point } from './model.ts';
 import { type MapView, WHOLE_MAP, viewTransform } from './zoom.ts';
@@ -34,9 +42,6 @@ interface MapCanvasProps {
 }
 
 const SVG_FONT = { fontFamily: THEME.font };
-
-const pathOf = (points: Point[]) =>
-  points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
 
 function Chip({
   label,
@@ -118,7 +123,7 @@ function Edge({
       className="motion-safe:transition-opacity motion-safe:duration-200"
     >
       <path
-        d={pathOf(resolved.points)}
+        d={edgePath(resolved.points)}
         fill="none"
         stroke={lit ? THEME.active : THEME.connector}
         strokeWidth={current ? 3 : lit ? 2 : 1.5}

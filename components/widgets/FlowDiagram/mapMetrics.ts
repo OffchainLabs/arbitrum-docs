@@ -115,3 +115,34 @@ export function nodeMark(center: Point, box: { width: number; height: number }):
 export function badgeText(numbers: readonly number[]): string {
   return numbers.join(', ');
 }
+
+// The radius of the curve at each bend of an edge, in map units.
+export const EDGE_CORNER = 8;
+
+/** The SVG path of an edge: straight segments, with a curve at each bend. */
+export function edgePath(points: Point[]): string {
+  const at = (x: number, y: number) => `${x},${y}`;
+  const parts = [`M${at(points[0]!.x, points[0]!.y)}`];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [before, bend, after] = [points[i - 1]!, points[i]!, points[i + 1]!];
+    const lengthIn = Math.hypot(bend.x - before.x, bend.y - before.y);
+    const lengthOut = Math.hypot(after.x - bend.x, after.y - bend.y);
+    const radius = Math.min(EDGE_CORNER, lengthIn / 2, lengthOut / 2);
+    if (radius === 0) {
+      parts.push(`L${at(bend.x, bend.y)}`);
+      continue;
+    }
+    const start = at(
+      bend.x + ((before.x - bend.x) / lengthIn) * radius,
+      bend.y + ((before.y - bend.y) / lengthIn) * radius,
+    );
+    const end = at(
+      bend.x + ((after.x - bend.x) / lengthOut) * radius,
+      bend.y + ((after.y - bend.y) / lengthOut) * radius,
+    );
+    parts.push(`L${start}`, `Q${at(bend.x, bend.y)} ${end}`);
+  }
+  const last = points.at(-1)!;
+  parts.push(`L${at(last.x, last.y)}`);
+  return parts.join(' ');
+}
