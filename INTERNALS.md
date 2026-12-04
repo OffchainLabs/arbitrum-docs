@@ -619,9 +619,18 @@ parts into view: sideways in the frame, and up or down into the space between th
 the sticky strip. A landscape phone has too little height for both, and the strip can cover a lit
 part there.
 
-The button over the map's top right corner turns full screen on and off. The top corner stays in
+A step also zooms the map to what it uses: its parts, the routes and labels of its edges, and its
+badge, plus a 40-unit margin (`components/widgets/FlowDiagram/zoom.ts`). The zoom is a CSS
+`transform` on one `<g data-map-zoom>` inside the SVG, so the SVG keeps its size and `viewBox`, and
+the sizing above still holds. It goes to at most 1.8x, never past the map's edges, and moves over
+500ms, or at once under `prefers-reduced-motion`. When the frame scrolls sideways, the step must fit
+the part of the map the frame shows, so a phone page barely zooms and keeps its sideways scroll.
+The whole flow, the server render and the detail dialog show the whole map. A button left of full
+screen turns the zoom off, for a reader who wants every part in view at every step; it starts on.
+
+The rightmost button over the map's top right corner turns full screen on and off. The top corner stays in
 view where the sticky strip or a short screen hides the bottom of the map. A part card that opens on
-the right starts below it. Escape also leaves it,
+the right starts below the buttons, and picks its side from where the part is drawn, zoom included. Escape also leaves it,
 after closing an open card, and the page returns to where it was. Full screen fixes the widget over
 the page and fits the screen, so nothing scrolls but the map frame (sideways, on a phone) and the
 panel's one scroll area. It keeps every part of the widget: the path tabs, a caption over the map

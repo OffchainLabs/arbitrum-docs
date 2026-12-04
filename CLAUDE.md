@@ -186,7 +186,8 @@ entries do not carry this contract.
   from `diagrams/project.yaml`, and the shared colours and font from `THEME`, built from
   `diagrams/theme.yaml`. A page renders a flow with
   `<FlowDiagram flow="<key>" />`. The widget is a plain SVG at the fixed positions in the flow's
-  `map:` header, rendered on the server; there is no React Flow or ELK. `pnpm diagrams:generate`
+  `map:` header, rendered on the server; there is no React Flow or ELK. A step zooms the map with a CSS transform on
+  `[data-map-zoom]` (`FlowDiagram/zoom.ts`), never by changing the SVG's size or `viewBox`. `pnpm diagrams:generate`
   fails when two things on a map collide, using the text sizes in `FlowDiagram/mapMetrics.ts`.
   Every widget step needs a `summary:`. From 1280px such a page shows no table of contents, and the
   diagram takes its column (`[data-flow-diagram]` in `app/global.css`). The map and step layout,

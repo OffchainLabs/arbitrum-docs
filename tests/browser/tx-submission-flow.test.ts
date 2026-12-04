@@ -571,3 +571,49 @@ test('a click on the backdrop closes the detail dialog', async () => {
     await dialog.waitFor({ state: 'detached' });
   });
 });
+
+/** The zoom group's scale, read from its computed CSS transform. */
+const zoomScale = (page: Page) =>
+  widget(page)
+    .locator('[data-map-zoom]')
+    .evaluate((g) => new DOMMatrixReadOnly(getComputedStyle(g).transform).a);
+const zoomToggle = (page: Page) => widget(page).locator('[data-zoom-toggle]');
+
+test('a step zooms the map to its parts; the whole flow and zoom off show the whole map', async () => {
+  await withFlow(WIDE, '#retryable-step-4', async (page) => {
+    await page.waitForFunction(
+      () =>
+        new DOMMatrixReadOnly(
+          getComputedStyle(document.querySelector('[data-map-zoom]')!).transform,
+        ).a > 1,
+    );
+    assert.ok((await zoomScale(page)) > 1, 'the step zooms in');
+    assert.equal(await zoomToggle(page).getAttribute('aria-pressed'), 'true');
+    // Every lit part sits inside the map as drawn.
+    const inside = await widget(page).evaluate((root) => {
+      const map = root.querySelector('[data-map-svg]')!.getBoundingClientRect();
+      return [...root.querySelectorAll('[data-part][data-lit] rect')].every((rect) => {
+        const box = rect.getBoundingClientRect();
+        return (
+          box.left >= map.left - 1 &&
+          box.right <= map.right + 1 &&
+          box.top >= map.top - 1 &&
+          box.bottom <= map.bottom + 1
+        );
+      });
+    });
+    assert.ok(inside, 'lit parts are inside the map');
+    await zoomToggle(page).click();
+    assert.equal(await zoomToggle(page).getAttribute('aria-pressed'), 'false');
+    assert.equal(await zoomScale(page), 1);
+    await zoomToggle(page).click();
+    await widget(page).getByRole('button', { name: 'Whole flow' }).first().click();
+    assert.equal(await zoomScale(page), 1);
+  });
+});
+
+test('on a phone the map keeps its scale and scrolls sideways to the step', async () => {
+  await withFlow(PHONE, '#retryable-step-4', async (page) => {
+    assert.equal(await zoomScale(page), 1);
+  });
+});

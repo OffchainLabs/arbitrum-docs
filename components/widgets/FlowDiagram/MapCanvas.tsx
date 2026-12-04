@@ -4,6 +4,7 @@ import { PROJECT, THEME } from './flows.ts';
 import { BAND_LABEL, LOGO_GAP, MAP_TEXT, badgeBox, chipBox, chipLabel } from './mapMetrics.ts';
 import type { StepMark } from './marks.ts';
 import type { Actor, Flow, FlowEdge, FlowMap, MapBox, MapLabel, Point } from './model.ts';
+import { type MapView, WHOLE_MAP, viewTransform } from './zoom.ts';
 
 /** What the map lights: the parts and edges in use, and the edges of the current step. */
 export interface MapState {
@@ -27,6 +28,8 @@ interface MapCanvasProps {
   // On a page, app/global.css sizes the map to the viewport (`data-map-svg`); in the dialog it
   // takes the dialog's width.
   fit?: 'page' | 'width';
+  // The part of the map in view. The server and the whole flow show the whole map.
+  view?: MapView;
 }
 
 const ARROW_IDLE = 'flow-arrow-idle';
@@ -273,7 +276,7 @@ function Badge({ mark, step, onGo }: { mark: StepMark; step: number; onGo: () =>
 
 /**
  * The whole flow on one fixed map: bands, the line between them, operator outlines, every edge
- * and part, and the step badges of the selected path. Nothing moves; the state only lights parts.
+ * and part, and the step badges of the selected path. Nothing moves on the map; the state lights parts, and `view` zooms the whole drawing.
  */
 export function MapCanvas({
   flow,
@@ -283,6 +286,7 @@ export function MapCanvas({
   onSelectPart,
   onGoToStep,
   fit = 'page',
+  view = WHOLE_MAP,
 }: MapCanvasProps) {
   const describedParts = flow.actors.map((actor) => actor.label).join(', ');
   return (
@@ -313,99 +317,107 @@ export function MapCanvas({
           </marker>
         ))}
       </defs>
-      {map.bands.map((band) => {
-        const lane = PROJECT.lanes[band.lane]!;
-        const on = state.lane === band.lane;
-        return (
-          <g key={band.lane} data-band={band.lane} data-lit={on ? '' : undefined}>
-            <rect
-              x={band.x}
-              y={band.y}
-              width={band.width}
-              height={band.height}
-              rx={12}
-              fill={lane.widget!.fill[on ? 1 : 0]}
-              stroke={lane.widget!.border[on ? 1 : 0]}
-              strokeWidth={on ? 2 : 1}
+      {/* The zoom: a CSS transform on everything drawn, so the SVG keeps its size and viewBox
+          (app/global.css sizes it from --map-ratio). Origin 0 0, the map's top left. */}
+      <g
+        data-map-zoom=""
+        style={{ transform: viewTransform(view), transformOrigin: '0 0' }}
+        className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-in-out"
+      >
+        {map.bands.map((band) => {
+          const lane = PROJECT.lanes[band.lane]!;
+          const on = state.lane === band.lane;
+          return (
+            <g key={band.lane} data-band={band.lane} data-lit={on ? '' : undefined}>
+              <rect
+                x={band.x}
+                y={band.y}
+                width={band.width}
+                height={band.height}
+                rx={12}
+                fill={lane.widget!.fill[on ? 1 : 0]}
+                stroke={lane.widget!.border[on ? 1 : 0]}
+                strokeWidth={on ? 2 : 1}
+              />
+              <Chip
+                label={chipLabel(
+                  lane.label.toUpperCase(),
+                  { x: band.x + BAND_LABEL.x, y: band.y + BAND_LABEL.y },
+                  'start',
+                  MAP_TEXT.band,
+                )}
+                text={lane.label.toUpperCase()}
+                size={MAP_TEXT.band}
+              />
+            </g>
+          );
+        })}
+        {map.boundary && (
+          <g aria-hidden="true">
+            <line
+              x1={map.boundary.x1}
+              x2={map.boundary.x2}
+              y1={map.boundary.y}
+              y2={map.boundary.y}
+              stroke={THEME.ink}
+              strokeOpacity={0.6}
+              strokeDasharray="2 5"
             />
-            <Chip
-              label={chipLabel(
-                lane.label.toUpperCase(),
-                { x: band.x + BAND_LABEL.x, y: band.y + BAND_LABEL.y },
-                'start',
-                MAP_TEXT.band,
-              )}
-              text={lane.label.toUpperCase()}
-              size={MAP_TEXT.band}
-            />
+            <Chip label={map.boundary.label} text={PROJECT.map.boundary} />
           </g>
-        );
-      })}
-      {map.boundary && (
+        )}
+        {map.groups.map((group, i) => (
+          <g key={i} aria-hidden="true">
+            <rect
+              x={group.x}
+              y={group.y}
+              width={group.width}
+              height={group.height}
+              rx={10}
+              fill="none"
+              stroke={THEME.ink}
+              strokeOpacity={0.8}
+              strokeWidth={1.5}
+              strokeDasharray="10 5"
+            />
+            {group.logo ? (
+              <GroupLogo group={group} logo={group.logo} />
+            ) : (
+              <Chip label={group.label} text={group.text} />
+            )}
+          </g>
+        ))}
         <g aria-hidden="true">
-          <line
-            x1={map.boundary.x1}
-            x2={map.boundary.x2}
-            y1={map.boundary.y}
-            y2={map.boundary.y}
-            stroke={THEME.ink}
-            strokeOpacity={0.6}
-            strokeDasharray="2 5"
-          />
-          <Chip label={map.boundary.label} text={PROJECT.map.boundary} />
+          {flow.edges.map((edge) => (
+            <Edge
+              key={edge.id}
+              edge={edge}
+              map={map}
+              lit={state.litEdges.has(edge.id)}
+              current={state.currentEdges.has(edge.id)}
+            />
+          ))}
         </g>
-      )}
-      {map.groups.map((group, i) => (
-        <g key={i} aria-hidden="true">
-          <rect
-            x={group.x}
-            y={group.y}
-            width={group.width}
-            height={group.height}
-            rx={10}
-            fill="none"
-            stroke={THEME.ink}
-            strokeOpacity={0.8}
-            strokeWidth={1.5}
-            strokeDasharray="10 5"
+        {flow.actors.map((actor) => (
+          <Node
+            key={actor.id}
+            actor={actor}
+            center={map.nodes[actor.id]!}
+            size={map.box}
+            lit={state.litParts.has(actor.id)}
+            selected={state.selected === actor.id}
+            onSelect={() => onSelectPart(actor.id)}
           />
-          {group.logo ? (
-            <GroupLogo group={group} logo={group.logo} />
-          ) : (
-            <Chip label={group.label} text={group.text} />
-          )}
-        </g>
-      ))}
-      <g aria-hidden="true">
-        {flow.edges.map((edge) => (
-          <Edge
-            key={edge.id}
-            edge={edge}
-            map={map}
-            lit={state.litEdges.has(edge.id)}
-            current={state.currentEdges.has(edge.id)}
+        ))}
+        {marks.map((mark) => (
+          <Badge
+            key={mark.key}
+            mark={mark}
+            step={state.step}
+            onGo={() => onGoToStep(mark.steps[0]!)}
           />
         ))}
       </g>
-      {flow.actors.map((actor) => (
-        <Node
-          key={actor.id}
-          actor={actor}
-          center={map.nodes[actor.id]!}
-          size={map.box}
-          lit={state.litParts.has(actor.id)}
-          selected={state.selected === actor.id}
-          onSelect={() => onSelectPart(actor.id)}
-        />
-      ))}
-      {marks.map((mark) => (
-        <Badge
-          key={mark.key}
-          mark={mark}
-          step={state.step}
-          onGo={() => onGoToStep(mark.steps[0]!)}
-        />
-      ))}
     </svg>
   );
 }
