@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Scene, Theme } from '../../components/widgets/FlowDiagram/model.ts';
+import type { MapLogo, Scene, Theme } from '../../components/widgets/FlowDiagram/model.ts';
 import { type FlowHeader, parseFlowHeader, parseSteps } from './parse-flow.ts';
 import { YamlSource, parseParts, parseProjectConfig, parseTheme } from './schema.ts';
 import type { DiagramFlow, DiagramStep, LoadedProject, Part, ProjectConfig } from './types.ts';
@@ -49,6 +49,7 @@ function resolveFlow(header: FlowHeader, parts: Map<string, Part>): DiagramFlow 
   if (header.static) flow.static = header.static;
   if (header.svg !== undefined) flow.svg = header.svg;
   if (header.alt !== undefined) flow.alt = header.alt;
+  if (header.map) flow.map = header.map;
   return flow;
 }
 
@@ -172,9 +173,29 @@ export async function loadTheme(dir: string): Promise<Theme> {
   return parseTheme(await readYaml(dir, 'theme.yaml'));
 }
 
+/**
+ * Read a one-colour SVG logo under `dir`: its viewBox size and the `d` of each path. The widget
+ * draws the paths itself, in the theme ink, so any fill or class in the file is dropped.
+ */
+export async function loadLogo(dir: string, file: string): Promise<MapLogo> {
+  const where = `diagrams/${file}`;
+  const source = await readFile(path.join(dir, file), 'utf8');
+  const box = /viewBox="\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*"/.exec(source);
+  if (!box) throw new Error(`${where}: the logo needs a viewBox="0 0 <width> <height>"`);
+  const paths = [...source.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map((match) => match[1]!);
+  if (paths.length === 0) throw new Error(`${where}: the logo has no <path d="...">`);
+  if (/<(?!\/?(?:svg|path)\b|\?xml|!--)/.test(source)) {
+    throw new Error(`${where}: a logo holds only <svg> and <path> elements`);
+  }
+  return { width: Number(box[1]), height: Number(box[2]), paths };
+}
+
 /** Load `project.yaml`, `parts.yaml` and every `flows/*.md` file under `dir`. */
 export async function loadProject(dir: string): Promise<LoadedProject> {
   const config = parseProjectConfig(await readYaml(dir, 'project.yaml'));
+  for (const group of Object.values(config.groups ?? {})) {
+    if (typeof group.logo === 'string') group.logo = await loadLogo(dir, group.logo);
+  }
   const parts = parseParts(await readYaml(dir, 'parts.yaml'), config);
   const flowsDir = path.join(dir, 'flows');
   const names = (await readdir(flowsDir)).filter((n) => n.endsWith('.md')).sort();

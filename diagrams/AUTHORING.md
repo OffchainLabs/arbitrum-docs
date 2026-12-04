@@ -84,10 +84,11 @@ This section applies to flow diagrams only. Skip it for concept art. Make the of
 contributor already chose between a subset and the interactive version in step 5, do not repeat
 it.
 
-An interactive diagram is one the reader must interact with to see all of its content. The reader
-steps through it: each step lights up the parts it uses and shows its own text, and can show code
-links, a finality badge and what happens when the step fails.
+An interactive diagram shows every part at once on a fixed map, and the reader steps through it:
+each step lights up the parts and edges it uses and shows its own text, and can show code links, a
+finality badge and what happens when the step fails. A click on a part shows what it does.
 [transaction-lifecycle.md](flows/transaction-lifecycle.md) is a complete example.
+[transaction-submission-flow.md](flows/transaction-submission-flow.md) puts six paths on one map.
 
 After the static image, check the source and the page. Offer the interactive version when the
 content has at least one of these:
@@ -101,15 +102,19 @@ If it has none, say that the static image shows all of the content and no intera
 needed.
 
 When you offer it, explain in two or three sentences what the reader would get, then ask. Never
-build it unless the contributor says yes. If they do, add steps and `widget: <key>`, run
-`pnpm diagrams:generate`, and put `<FlowDiagram flow="<key>" />` on the page.
+build it unless the contributor says yes. If they do, add steps with a one-sentence `summary:`
+each, `widget: <key>`, and a `map:` header that places every part, run `pnpm diagrams:generate`,
+and put `<FlowDiagram flow="<key>" />` on the page. The `map:` format is in
+[A flow file](../INTERNALS.md#a-flow-file). Lay the parts out on a grid first, then add routes and
+label positions only where the generator reports a collision; it names the two things that
+collide.
 
 The widget accepts less than the static SVG (see the last paragraph of
-[Project config](../INTERNALS.md#project-config)). Every edge must be a solid, one-way arrow, every
-part's kind needs `widget:` colours, and every step's lane needs `widget:` band colours. If the
-static flow uses anything else, write the interactive version as a separate flow file and keep the
-static one, as `transaction-lifecycle.md` and `tx-lifecycle-overview.md` do. Keep the static image
-too if the page needs a picture that works without JavaScript or in print.
+[Project config](../INTERNALS.md#project-config)). Every part's kind needs `widget:` colours, and
+every step's lane needs `widget:` band colours. If the static flow uses anything else, write the
+interactive version as a separate flow file and keep the static one, as `transaction-lifecycle.md`
+and `tx-lifecycle-overview.md` do. The widget renders on the server, so the whole map shows without
+JavaScript. Keep the static image if the page needs a picture for print.
 
 ## Concept art
 

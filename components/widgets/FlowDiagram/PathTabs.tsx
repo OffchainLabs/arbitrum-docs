@@ -38,9 +38,9 @@ export function PathTabs({ flowId, paths, selected, onSelect }: PathTabsProps) {
   return (
     <div
       role="tablist"
-      aria-label="Submission path"
+      aria-label="Paths through the flow"
       onKeyDown={onKeyDown}
-      className="flex flex-wrap gap-1 border-b border-fd-border p-2"
+      className="flex gap-1 overflow-x-auto border-b border-fd-border p-2"
     >
       {paths.map((path, i) => (
         <button
@@ -56,7 +56,7 @@ export function PathTabs({ flowId, paths, selected, onSelect }: PathTabsProps) {
           tabIndex={i === selected ? 0 : -1}
           onClick={() => onSelect(i)}
           className={[
-            'rounded-md px-3 py-1.5 text-sm font-medium',
+            'shrink-0 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap',
             i === selected
               ? 'bg-fd-primary/15 text-fd-primary'
               : 'text-fd-muted-foreground hover:text-fd-foreground',

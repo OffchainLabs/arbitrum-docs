@@ -12,6 +12,7 @@ import type {
   DiagramStep,
   EdgeStyle,
   FlowPath,
+  MapSpec,
   ProjectConfig,
   StepFailure,
 } from './types.ts';
@@ -39,6 +40,7 @@ export interface FlowHeader {
   svg?: string;
   alt?: string;
   scene?: z.infer<typeof sceneSchema>;
+  map?: MapSpec;
   source: YamlSource;
 }
 
@@ -54,22 +56,27 @@ function parseMarkdown(source: string) {
   });
 }
 
-const EDGE = /^(\S+)\s+(<->|->)\s+(\S+)(?:\s+"([^"]*)")?(?:\s+(dashed|dotted))?$/;
+const EDGE = /^(\S+)\s+(<->|->)\s+(\S+)(?:\s+"([^"]*)")?(?:\s+"([^"]*)")?(?:\s+(dashed|dotted))?$/;
 
 export function parseEdge(source: YamlSource, id: string, text: string, line: number) {
   const match = EDGE.exec(text.trim());
   if (!match) {
     throw new Error(
       `${source.file}:${line}: edge "${id}" must read ` +
-        `<source> -> <target> "label" [dashed|dotted], got "${text}"`,
+        `<source> -> <target> "label" [dashed|dotted], or <source> <-> <target> "label" ` +
+        `"back label", got "${text}"`,
     );
   }
-  const [, from, arrow, to, label, style] = match;
+  const [, from, arrow, to, label, back, style] = match;
+  if (back !== undefined && arrow !== '<->') {
+    throw new Error(`${source.file}:${line}: edge "${id}" has a second label but is not <->`);
+  }
   const edge: DiagramEdge & { line: number } = {
     id,
     source: from!,
     target: to!,
     label: label ?? '',
+    ...(back === undefined ? {} : { backLabel: back }),
     both: arrow === '<->',
     style: (style ?? 'solid') as EdgeStyle,
     line,
@@ -103,6 +110,42 @@ const sceneSchema = z.strictObject({
   ),
 });
 
+const side = z.enum(['n', 'e', 's', 'w']);
+const port = z.union([side, z.tuple([side, z.number()])]);
+const anchor = z.enum(['start', 'middle', 'end']);
+
+const mapSchema = z.strictObject({
+  size: numberPair,
+  box: numberPair.optional(),
+  bands: z.record(z.string(), z.tuple([z.number(), z.number(), z.number(), z.number()])),
+  parts: z.record(z.string(), numberPair),
+  edges: z
+    .record(
+      z.string(),
+      z.strictObject({
+        from: port.optional(),
+        to: port.optional(),
+        points: z.array(numberPair).min(2).optional(),
+        label: numberPair.optional(),
+        anchor: anchor.optional(),
+        back: numberPair.optional(),
+        backAnchor: anchor.optional(),
+        mark: numberPair.optional(),
+      }),
+    )
+    .default({}),
+  groups: z
+    .array(
+      z.strictObject({
+        group: text,
+        parts: z.array(text).min(1),
+        label: text.optional(),
+        at: numberPair.optional(),
+      }),
+    )
+    .default([]),
+});
+
 const headerSchema = z.strictObject({
   title: text,
   widget: text.optional(),
@@ -123,6 +166,7 @@ const headerSchema = z.strictObject({
     .optional(),
   alt: text.optional(),
   scene: sceneSchema.optional(),
+  map: mapSchema.optional(),
 });
 
 function toPartRef(entry: z.infer<typeof partEntry>, line: number): PartRef {
@@ -160,6 +204,7 @@ export function parseFlowHeader(file: string, text: string): FlowHeader {
   if (data.svg !== undefined) header.svg = data.svg;
   if (data.alt !== undefined) header.alt = data.alt;
   if (data.scene) header.scene = data.scene;
+  if (data.map) header.map = data.map as MapSpec;
   return header;
 }
 
@@ -176,7 +221,19 @@ export interface ParsedSteps {
   detailLines: Map<string, number>;
 }
 
-const KEYS = ['parts', 'edges', 'flag', 'code', 'cites', 'finality', 'lane', 'docs', 'detail'];
+const KEYS = [
+  'parts',
+  'edges',
+  'flag',
+  'code',
+  'cites',
+  'finality',
+  'lane',
+  'docs',
+  'detail',
+  'summary',
+  'time',
+];
 const KEY_PAIR = /^([a-z]+): (.*)$/;
 const HEADING = /^(.*?)\s*\{#([^}\s]+)\}$/;
 const STEP_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -253,6 +310,8 @@ const fields = {
   lane: text,
   docs: docsLink,
   detail: detailRef,
+  summary: text,
+  time: text,
 };
 
 interface Ref {
@@ -455,7 +514,7 @@ function buildStep(
     lane,
   };
   addReferences(fail, step, entries, ctx);
-  for (const key of ['flag', 'finality', 'docs'] as const) {
+  for (const key of ['flag', 'finality', 'docs', 'summary', 'time'] as const) {
     if (key in values) Object.assign(step, { [key]: values[key] });
   }
   if (draft.failure) step.failure = readFailure(fail, draft.failure, draft.line);

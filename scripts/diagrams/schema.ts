@@ -101,6 +101,7 @@ const kind = z.strictObject({
       fill: text,
       title: text,
       sub: text,
+      shape: z.enum(['rounded', 'pill', 'double']).default('rounded'),
       offLane: z.strictObject({ lane: text, label: text }).optional(),
     })
     .optional(),
@@ -124,6 +125,10 @@ const projectConfig = z
         showFlag: z.boolean(),
       })
       .optional(),
+    groups: z
+      .record(z.string(), z.strictObject({ label: text, short: text, logo: text.optional() }))
+      .optional(),
+    map: z.strictObject({ box: numberPair, boundary: text, optional: text }).optional(),
     svg: z.strictObject({
       canvas: numberPair,
       cols: z.array(z.number()),
@@ -156,14 +161,11 @@ const theme = z.strictObject({
   gradient: text,
   connector: text,
   active: text,
-  activeGlow: text,
-  startGlow: text,
   focus: text,
   chip: text,
   ink: text,
   badge: text,
   badgeText: text,
-  attribution: text,
   font: text,
   dimmed: z.number().min(0).max(1),
 });
@@ -181,6 +183,9 @@ const partFields = z.strictObject({
     .string()
     .regex(/^\/[^\s#?]*$/, 'must be a root-absolute page path, such as /get-started')
     .optional(),
+  runs: text.optional(),
+  card: z.strictObject({ body: text, facts: z.array(text).default([]) }).optional(),
+  optional: z.boolean().optional(),
 });
 
 export function parseParts(src: YamlSource, config: ProjectConfig): Map<string, Part> {
@@ -205,12 +210,15 @@ export function parseParts(src: YamlSource, config: ProjectConfig): Map<string, 
   const raw = src.parse(schema, src.value);
   const parts = new Map<string, Part>();
   for (const [id, part] of Object.entries(raw)) {
-    const { tech, docs, ...rest } = part;
+    const { tech, docs, runs, card, optional, ...rest } = part;
     parts.set(id, {
       id,
       ...rest,
       ...(tech === undefined ? {} : { tech }),
       ...(docs === undefined ? {} : { docs }),
+      ...(runs === undefined ? {} : { runs }),
+      ...(card === undefined ? {} : { card }),
+      ...(optional ? { optional } : {}),
     });
   }
   return parts;

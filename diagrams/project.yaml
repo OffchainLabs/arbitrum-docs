@@ -1,7 +1,9 @@
 # The widget draws its lane columns left to right in this lane order. A lane with `widget:` is
 # drawn as a band, and a step's lane must be one. Each `widget:` pair is [inactive, active].
-# Ink tint on the child chain: no fill tint reaches 3:1 against the widget gradient, so the solid
-# border marks the band edge.
+# The two chains differ by hue: the site cyan for the child chain and amber for the parent chain,
+# a warm colour the site uses nowhere else, on the other side of the blue-yellow axis that
+# red-green colour-blind readers still see. No fill tint reaches 3:1 against the widget gradient, so the
+# solid border marks the band edge.
 lanes:
   off-chain:
     label: Offchain
@@ -11,39 +13,65 @@ lanes:
     label: Child chain · Arbitrum One
     short: child chain
     widget:
-      accent: '#9dcced'
-      fill: ['rgba(11, 27, 46, 0.3)', 'rgba(11, 27, 46, 0.45)']
-      border: ['#9dcced', '#eaf5ff']
+      accent: '#10e1ff'
+      fill: ['rgba(16, 225, 255, 0.03)', 'rgba(16, 225, 255, 0.08)']
+      border: ['rgba(16, 225, 255, 0.45)', '#10e1ff']
   parent:
     label: Parent chain · Ethereum
     short: parent chain
     svg: { fill: '#6b1d2a', stroke: '#f3a5b0', label: Parent chain }
     widget:
-      accent: '#e6007a'
-      fill: ['rgba(230, 0, 122, 0.10)', 'rgba(230, 0, 122, 0.22)']
-      border: ['rgba(230, 0, 122, 0.5)', 'rgba(255, 120, 190, 0.95)']
+      accent: '#ffc857'
+      fill: ['rgba(255, 200, 87, 0.04)', 'rgba(255, 200, 87, 0.09)']
+      border: ['rgba(255, 200, 87, 0.45)', '#ffc857']
 # A kind with `widget:` colors is in the widget key. `offLane`: the key reads `offLane.label`
-# instead of `label` when a part of the kind in the flow is not on `offLane.lane`.
+# instead of `label` when a part of the kind in the flow is not on `offLane.lane`. `shape`: how the
+# map draws the box: rounded (the default), pill, or double (a box with an inner border).
 kinds:
   process:
     label: Nitro process
     svg: { fill: '#12aaff', title: '#0b1b2e', sub: '#0b2438', key: Process }
-    widget: { fill: '#213147', title: '#ffffff', sub: '#c9dcef' }
+    # The site blue (--color-arbitrum-blue); white text at 5:1.
+    widget: { fill: '#016be5', title: '#ffffff', sub: '#ffffff', shape: rounded }
   data:
     label: Data
     svg: { fill: '#213147', title: '#ffffff', sub: '#c9dcef', stroke: '#9dcced' }
   contract:
     label: Parent chain contract
     svg: { fill: '#e6007a', title: '#ffffff', sub: '#ffffff' }
+    # Amber, the hue of the parent chain band, with navy text at 11.5:1. A solid fill, so a dimmed
+    # contract never reads like the dashed outline of an optional part.
     widget:
-      fill: '#e6007a'
-      title: '#ffffff'
-      sub: '#ffffff'
+      fill: '#ffc857'
+      title: '#05163d'
+      sub: '#5c3b00'
+      shape: double
       offLane: { lane: parent, label: Contract }
+  precompile:
+    label: ArbOS precompile
+    svg: { fill: '#ffffff', title: '#0b1b2e', sub: '#0b2438' }
+    # Built into ArbOS at a fixed address, not deployed, so it is not drawn like a contract: a
+    # single rounded border, white with navy text (17:1) and a site blue sub-line (5:1).
+    widget: { fill: '#ffffff', title: '#05163d', sub: '#016be5', shape: rounded }
   user:
     label: User
     svg: { fill: '#12aaff', title: '#0b1b2e', sub: '#0b2438' }
-    widget: { fill: '#12aaff', title: '#0b1b2e', sub: '#0b2438' }
+    # The site cyan (--color-arbitrum-cyan), with navy text at 11:1.
+    widget: { fill: '#10e1ff', title: '#05163d', sub: '#0a2a66', shape: pill }
+# Who runs a set of parts. A flow's `map.groups` draws a dashed outline around them, labelled
+# `short`, or with `logo` (a one-colour SVG under diagrams/) drawn in the theme ink; the key reads
+# `label`.
+groups:
+  offchain:
+    label: 'Run by Offchain'
+    short: 'Offchain'
+    logo: assets/offchain-logo.svg
+# The map: the part box size in map units, the label on the line between the two chain bands, and
+# the key text for an optional part, drawn dashed.
+map:
+  box: [170, 56]
+  boundary: 'Parent chain transactions and reads cross here'
+  optional: 'Optional: the chain works without it'
 # `code`: the base of a code link. The widget fills each {var:name} from content/vars.json and
 # appends /<path>, then #L<line> when the ref has a line.
 repos:

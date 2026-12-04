@@ -185,8 +185,16 @@ entries do not carry this contract.
   checks): labels, colours, repos, finality and card text come from `PROJECT` in that file, built
   from `diagrams/project.yaml`, and the shared colours and font from `THEME`, built from
   `diagrams/theme.yaml`. A page renders a flow with
-  `<FlowDiagram flow="<key>" />`. From 1280px such a page shows no table of contents, and the
-  diagram takes its column (`[data-flow-diagram]` in `app/global.css`). For any new diagram, from
+  `<FlowDiagram flow="<key>" />`. The widget is a plain SVG at the fixed positions in the flow's
+  `map:` header, rendered on the server; there is no React Flow or ELK. A step zooms the map with a CSS transform on
+  `[data-map-zoom]` (`FlowDiagram/zoom.ts`), never by changing the SVG's size or `viewBox`. `pnpm diagrams:generate`
+  fails when two things on a map collide, using the text sizes in `FlowDiagram/mapMetrics.ts`.
+  Every widget step needs a `summary:`. From 1280px such a page shows no table of contents, and the
+  diagram takes its column (`[data-flow-diagram]` in `app/global.css`). The map and step layout,
+  and full screen (which fits the screen and keeps every part of the widget), are the
+  `[data-flow-map]` and `[data-full-screen]` rules there; check a change at phone, tablet and
+  1440×900 sizes. A `groups` entry in `project.yaml` can carry a `logo` (a `<path>`-only SVG under
+  `diagrams/`) drawn in place of `short`. For any new diagram, from
   a raster or a description, follow [diagrams/AUTHORING.md](diagrams/AUTHORING.md).
 
 Details for each are in [INTERNALS.md](INTERNALS.md).

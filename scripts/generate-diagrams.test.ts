@@ -41,7 +41,7 @@ const config: ProjectConfig = {
     box: {
       label: 'Box',
       svg: { fill: '#000000', title: '#111111', sub: '#222222' },
-      widget: { fill: '#777777', title: '#888888', sub: '#999999' },
+      widget: { fill: '#777777', title: '#888888', sub: '#999999', shape: 'rounded' },
     },
     plain: { label: 'Plain', svg: { fill: '#000000', title: '#111111', sub: '#222222' } },
   },
@@ -58,20 +58,18 @@ const config: ProjectConfig = {
     showFlag: false,
   },
   svg: { canvas: [1, 1], cols: [0], rows: [0], box: [1, 1], scale: 1, offset: [0, 0] },
+  map: { box: [100, 40], boundary: 'Boundary', optional: 'Optional' },
 };
 
 const theme: Theme = {
   gradient: 'linear-gradient(#000000, #ffffff)',
   connector: '#111111',
   active: '#222222',
-  activeGlow: '0 0 0 5px #333333',
-  startGlow: '0 0 0 3px #444444',
   focus: '#555555',
   chip: '#666666',
   ink: '#777777',
   badge: '#888888',
   badgeText: '#999999',
-  attribution: '#aaaaaa',
   font: 'sans-serif',
   dimmed: 0.5,
 };
@@ -96,6 +94,14 @@ function widgetFlow(step: Partial<DiagramStep> = {}, kind = 'box'): DiagramFlow 
       },
     ],
     file: 'flows/demo.md',
+    // A detail flow needs a scene or a map; the map is the smallest that passes its checks.
+    map: {
+      size: [300, 200],
+      bands: { main: [10, 10, 280, 180] },
+      parts: { a: [150, 100] },
+      edges: {},
+      groups: [],
+    },
   };
 }
 
@@ -139,15 +145,35 @@ test('rejects a repo that project.yaml does not declare', () =>
     /step "one" uses repo "other", which has no code link/,
   ));
 
-test('rejects a part lane without a short name when the flow shows lanes', () => {
+test('rejects a widget flow without a map: header', () => {
+  const flow = { ...widgetFlow({ summary: 'One.' }), widget: 'demo' };
+  delete flow.map;
+  assert.throws(() => toWidget(flow), /flows\/demo\.md: a widget flow needs a map: header/);
+});
+
+test('rejects a detail flow with neither a scene: nor a map: header', () => {
   const flow = widgetFlow();
-  flow.parts[0]!.lane = 'bare';
-  const bare = { ...config, lanes: { ...config.lanes, bare: { label: 'Bare' } } };
+  delete flow.map;
+  assert.throws(() => toWidget(flow), /a detail flow needs a scene: or a map: header/);
+});
+
+test('rejects a dotted edge in a flow with a map:', () => {
+  const flow = widgetFlow();
+  flow.parts.push({ id: 'b', label: 'B', kind: 'box', lane: 'main' });
+  flow.edges = [{ id: 'ab', source: 'a', target: 'b', label: '', both: false, style: 'dotted' }];
   assert.throws(
-    () => toFlow(flow, { config: bare, all: new Map([[flow.id, flow]]) }),
-    /part "a" has lane "bare", which has no short name/,
+    () => toWidget(flow),
+    /flows\/demo\.md: edge "ab" is dotted, which the map does not draw/,
   );
-  toFlow({ ...flow, showLanes: false }, { config: bare, all: new Map([[flow.id, flow]]) });
+});
+
+test('rejects a widget step without a summary:, and accepts one with it', () => {
+  assert.throws(
+    () => toWidget({ ...widgetFlow(), widget: 'demo' }),
+    /step "one" needs a summary: for the step list/,
+  );
+  const flow = toWidget({ ...widgetFlow({ summary: 'One.' }), widget: 'demo' });
+  assert.equal(flow.steps[0]!.summary, 'One.');
 });
 
 test('emits PROJECT: lanes without svg, kinds with widget colors, repos with code links', () => {
@@ -168,7 +194,12 @@ test('emits PROJECT: lanes without svg, kinds with widget colors, repos with cod
         },
       },
     },
-    kinds: { box: { label: 'Box', widget: { fill: '#777777', title: '#888888', sub: '#999999' } } },
+    kinds: {
+      box: {
+        label: 'Box',
+        widget: { fill: '#777777', title: '#888888', sub: '#999999', shape: 'rounded' },
+      },
+    },
     finality: { done: { label: 'Done', term: 'done' } },
     repos: { app: { code: 'https://example.com/app/blob/{var:tag}' } },
     card: {
@@ -179,6 +210,8 @@ test('emits PROJECT: lanes without svg, kinds with widget colors, repos with cod
       recovery: 'R',
       showFlag: false,
     },
+    groups: {},
+    map: { boundary: 'Boundary', optional: 'Optional' },
   });
 });
 
@@ -193,6 +226,7 @@ test('emits THEME unchanged', () => {
 test('emits the chips of a scene place whose part id is "flow"', () => {
   const flow = widgetFlow({ parts: ['flow'] });
   flow.parts = [{ id: 'flow', label: 'Flow', tech: 'Go', kind: 'box', lane: 'main' }];
+  delete flow.map;
   flow.scene = {
     legend: 'Legend.',
     boost: 'Boosted',

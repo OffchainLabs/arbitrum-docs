@@ -1,17 +1,15 @@
-import type { Browser, BrowserContextOptions, Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Locator, Page } from 'playwright';
 
 export const baseUrl = process.env.STATIC_DOCS_TEST_URL ?? 'http://localhost:3000';
-export const CANVAS = '[aria-roledescription="diagram"]';
+export const WIDGET = '[data-flow-map]';
 
-interface FlowPage {
-  path: string;
-  actorCount: number;
-}
-
-/** Opens a flow page with reduced motion, so the camera and the scroll move without animation. */
+/**
+ * Opens a flow page with reduced motion and waits until React has hydrated the widget. The server
+ * renders the same map, so without the wait a click can land before React handles it.
+ */
 export async function openFlow(
   browser: Browser,
-  flowPage: FlowPage,
+  path: string,
   options: BrowserContextOptions,
   hash: string,
   run: (page: Page) => Promise<void>,
@@ -19,48 +17,46 @@ export async function openFlow(
   const context = await browser.newContext({ reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
   try {
-    await page.goto(new URL(flowPage.path + hash, baseUrl).href);
-    await page
-      .locator('.react-flow__node-actor')
-      .nth(flowPage.actorCount - 1)
-      .waitFor();
-    await settle(page);
+    await page.goto(new URL(path + hash, baseUrl).href);
+    await page.waitForFunction((selector) => {
+      const root = document.querySelector(selector);
+      return !!root && Object.keys(root).some((key) => key.startsWith('__reactFiber'));
+    }, WIDGET);
+    // The widget reads the hash in an effect after hydration.
+    if (hash) await page.waitForFunction((want) => window.location.hash === want, hash);
     await run(page);
   } finally {
     await context.close();
   }
 }
 
-/**
- * Waits until the hash, scroll position, camera transform, card title and step dock stay the same
- * for five animation frames in a row.
- */
-export async function settle(page: Page) {
-  await page.evaluate(() => {
-    delete (window as unknown as { settleProbe?: unknown }).settleProbe;
-  });
-  await page.waitForFunction(
-    (canvasSelector) => {
-      const probe = window as unknown as { settleProbe?: { state: string; frames: number } };
-      const canvas = document.querySelector(canvasSelector);
-      const viewport = document.querySelector<HTMLElement>('.react-flow__viewport');
-      const dock = canvas?.querySelector('[data-step-dock]');
-      const state = [
-        window.location.hash,
-        window.scrollY,
-        viewport?.style.transform,
-        canvas?.parentElement?.querySelector('h3')?.textContent,
-        dock?.getAttribute('style'),
-      ].join('|');
-      const frames = probe.settleProbe?.state === state ? probe.settleProbe.frames + 1 : 0;
-      probe.settleProbe = { state, frames };
-      return viewport !== null && frames >= 5;
-    },
-    CANVAS,
-    { polling: 'raf' },
-  );
+export const widget = (page: Page) => page.locator(WIDGET);
+
+/** "Whole flow · 8 steps" or "Step 3 of 8". */
+export const counter = (page: Page) => widget(page).locator('[data-step-panel] nav [aria-live]');
+
+/** The current step's title, without its number, or null for the whole flow. */
+export async function currentTitle(page: Page): Promise<string | null> {
+  const title = widget(page).locator('[data-step-detail] [data-step-title]');
+  if ((await title.count()) === 0) return null;
+  return title.textContent();
 }
 
-export async function cardTitle(page: Page): Promise<string | null> {
-  return page.locator(CANVAS).locator('xpath=..').locator('h3').textContent();
+export const part = (page: Page, id: string): Locator =>
+  widget(page).locator(`svg [data-part="${id}"]`);
+
+/** The ids of the parts the map lights. */
+export async function litParts(page: Page): Promise<string[]> {
+  return widget(page)
+    .locator('svg [data-part][data-lit]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-part')!).sort());
 }
+
+export async function litEdges(page: Page): Promise<string[]> {
+  return widget(page)
+    .locator('svg [data-edge][data-lit]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-edge')!).sort());
+}
+
+/** Next: an arrow on the right of the map on the page, a button in the panel in full screen. */
+export const next = (page: Page) => widget(page).locator('[data-step-next]');
