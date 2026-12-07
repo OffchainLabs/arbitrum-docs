@@ -57,7 +57,29 @@ export const redirects: Redirect[] = [
     destination: '/run-a-node/nitro/node-tuning',
     permanent: true,
   },
+  {
+    source: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
+    permanent: true,
+  },
+  {
+    source: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
+    permanent: true,
+  },
   // AUTO-GENERATED REDIRECTS END
+  // The NodeInterface overview was merged into the NodeInterface page.
+  {
+    source: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
+    permanent: true,
+  },
+  // The precompiles overview was merged into the precompiles page.
+  {
+    source: '/arbitrum-essentials/precompiles/overview',
+    destination: '/arbitrum-essentials/precompiles',
+    permanent: true,
+  },
 
   // Docusaurus served the audit-report PDFs at content-hashed paths
   // (`/assets/files/<name>-<32 hex>.pdf`). The same files are in public/audit-reports/.
@@ -175,7 +197,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/arbos/common-precompiles',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
@@ -225,12 +247,12 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/arbos/precompiles',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
     source: '/arbsys',
-    destination: '/arbitrum-essentials/precompiles/reference#arbsys',
+    destination: '/arbitrum-essentials/precompiles#arbsys',
     permanent: false,
   },
   {
@@ -410,12 +432,12 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/build-decentralized-apps/nodeinterface/overview',
-    destination: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
     source: '/build-decentralized-apps/nodeinterface/reference',
-    destination: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
@@ -440,22 +462,22 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/build-decentralized-apps/precompiles/01-overview',
-    destination: '/arbitrum-essentials/precompiles/overview',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
     source: '/build-decentralized-apps/precompiles/02-reference',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
     source: '/build-decentralized-apps/precompiles/overview',
-    destination: '/arbitrum-essentials/precompiles/overview',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
     source: '/build-decentralized-apps/precompiles/reference',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
@@ -845,7 +867,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/concepts/nodeinterface',
-    destination: '/arbitrum-essentials/nodeinterface/overview',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
@@ -855,7 +877,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/concepts/precompiles',
-    destination: '/arbitrum-essentials/precompiles/overview',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
@@ -915,7 +937,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/dev-tools-and-resources/nodeinterface',
-    destination: '/arbitrum-essentials/nodeinterface/reference',
+    destination: '/arbitrum-essentials/nodeinterface',
     permanent: false,
   },
   {
@@ -930,7 +952,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/dev-tools-and-resources/precompiles',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
@@ -2974,7 +2996,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/precompiles',
-    destination: '/arbitrum-essentials/precompiles/reference',
+    destination: '/arbitrum-essentials/precompiles',
     permanent: false,
   },
   {
