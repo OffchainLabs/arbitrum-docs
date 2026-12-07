@@ -67,6 +67,11 @@ export const redirects: Redirect[] = [
     destination: '/arbitrum-essentials/nodeinterface',
     permanent: true,
   },
+  {
+    source: '/third-party-docs/Covalent/covalent',
+    destination: '/third-party-docs/GoldRush/goldrush',
+    permanent: true,
+  },
   // AUTO-GENERATED REDIRECTS END
   // The NodeInterface overview was merged into the NodeInterface page.
   {
@@ -1048,7 +1053,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/third-party-docs/Covalent',
-    destination: '/third-party-docs/Covalent/covalent',
+    destination: '/third-party-docs/GoldRush/goldrush',
     permanent: true,
   },
   {

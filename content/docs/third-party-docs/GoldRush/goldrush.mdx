@@ -1,0 +1,105 @@
+---
+title: 'GoldRush Quickstart - Blockchain Data API for Arbitrum'
+description: 'Use the GoldRush REST API to read token balances, transactions, transfers, token holders and event logs on Arbitrum One, Arbitrum Nova and Arbitrum Sepolia.'
+sidebar_label: 'GoldRush'
+content_type: 'quickstart'
+author: zeel991
+sme: zeel991
+third_party_content_owner: zeel991
+---
+
+[GoldRush](https://goldrush.dev/?utm_source=arbitrum-docs&utm_medium=partner-docs) is a blockchain data API.
+It indexes Arbitrum One, Arbitrum Nova, Arbitrum Sepolia and 100+ other chains, and returns the data in one response format for every chain.
+You read balances, transactions and event logs over REST, without running a node or writing an indexer.
+
+## Supported chains
+
+| Chain            | `chainName` in API paths | Chain ID |
+| ---------------- | ------------------------ | -------- |
+| Arbitrum One     | `arbitrum-mainnet`       | 42161    |
+| Arbitrum Nova    | `arbitrum-nova-mainnet`  | 42170    |
+| Arbitrum Sepolia | `arbitrum-sepolia`       | 421614   |
+
+## What you can read
+
+- **Token balances**: ERC-20 and ETH balances for an address, with spot prices.
+- **Transactions**: the transaction history of an address, with decoded event logs.
+  On Arbitrum One, transactions also include internal transactions and a transaction type.
+- **Transfers**: ERC-20 transfers in and out of an address.
+- **Token holders**: the current holders of an ERC-20 or ERC-721 token.
+- **Event logs**: decoded logs by contract address or by topic hash.
+- **Blocks and gas**: block details, block heights by date, and gas prices.
+
+The [API reference](https://goldrush.dev/docs/goldrush-foundational-api/overview/?utm_source=arbitrum-docs&utm_medium=partner-docs) lists every endpoint and its credit cost.
+
+## Quickstart
+
+<Steps>
+
+<Step>
+
+### Get an API key
+
+[Sign up for a free API key](https://goldrush.dev/platform/auth/register/?utm_source=arbitrum-docs&utm_medium=partner-docs).
+The free tier includes 25,000 credits.
+
+</Step>
+
+<Step>
+
+### Call the API
+
+Send the key as a bearer token.
+This request returns the token balances of an address on Arbitrum One:
+
+```bash
+curl -X GET "https://api.covalenthq.com/v1/arbitrum-mainnet/address/0xf977814e90da44bfa03b6295a0616a897441acec/balances_v2/" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+To query Arbitrum Nova or Arbitrum Sepolia, change `arbitrum-mainnet` in the path to the chain's `chainName`.
+
+</Step>
+
+<Step>
+
+### Use the TypeScript SDK
+
+Install the SDK:
+
+```bash
+npm install @covalenthq/client-sdk
+```
+
+Fetch the same balances from TypeScript:
+
+```ts
+import { GoldRushClient } from '@covalenthq/client-sdk';
+
+const client = new GoldRushClient('YOUR_API_KEY');
+
+const resp = await client.BalanceService.getTokenBalancesForWalletAddress('arbitrum-mainnet', '0xf977814e90da44bfa03b6295a0616a897441acec');
+
+if (resp.error) {
+  console.error(resp.error_message);
+} else {
+  for (const item of resp.data.items) {
+    console.log(item.contract_ticker_symbol, item.pretty_quote);
+  }
+}
+```
+
+</Step>
+
+</Steps>
+
+## Use GoldRush from an AI agent
+
+The [GoldRush MCP server](https://goldrush.dev/docs/goldrush-mcp-server/?utm_source=arbitrum-docs&utm_medium=partner-docs) gives AI agents and IDEs the same data through the Model Context Protocol (MCP).
+It uses the same API key.
+
+## Resources
+
+- [GoldRush on Arbitrum](https://goldrush.dev/docs/chains/arbitrum/?utm_source=arbitrum-docs&utm_medium=partner-docs)
+- [API reference](https://goldrush.dev/docs/goldrush-foundational-api/overview/?utm_source=arbitrum-docs&utm_medium=partner-docs)
+- [TypeScript SDK on npm](https://www.npmjs.com/package/@covalenthq/client-sdk)
