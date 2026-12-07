@@ -37,7 +37,7 @@ We generally categorize these parent-to-child chain messaging methods as follows
 
 This section will explore these categories in detail and explain how they work. The diagram below illustrates the various paths available for parent-to-child chain communication and asset transfers.
 
-<ImageZoom src="/img/haw-l1-to-l2.svg" alt="Parent to child messaging" className="img-600px" />
+<ImageZoom src="/img/haw-l1-to-l2.svg" width={1600} height={900} alt="Parent to child messaging" className="img-600px" />
 
 ## Native token bridging
 
@@ -68,7 +68,7 @@ Note on caller type and aliasing:
 - **If the caller is a `7702-enabled account` (EOA with temporary contract code)**:
   - The **ETH** goes to the aliased address, similar to contracts. This is due to the presence of runtime code during execution, and ensures consistent aliasing behavior post-EIP-7702.
 
-<ImageZoom src="/img/haw-aliasing.svg" alt="Address aliasing" className="img-600px" />
+<ImageZoom src="/img/haw-aliasing.svg" width={1600} height={900} alt="Address aliasing" className="img-600px" />
 
 ### Address aliasing
 
@@ -157,7 +157,7 @@ The lifecycle of a <Term id="retryable-ticket">retryable ticket</Term> involves 
 
 #### Submission
 
-Creating a retryable ticket is initiated with a call to the `createRetryableTicket` function of the inbox contract. Key parameters include the destination address, call value, gas limits, refund addresses, and calldata. The ticket requires sufficient funds to cover both submission costs and gas for child chain execution. Upon successful submission, a unique `TicketID` is created and the [`ArbRetryableTx`](/arbitrum-essentials/precompiles/reference#arbretryabletx) precompile emits a `TicketCreated` event.
+Creating a retryable ticket is initiated with a call to the `createRetryableTicket` function of the inbox contract. Key parameters include the destination address, call value, gas limits, refund addresses, and calldata. The ticket requires sufficient funds to cover both submission costs and gas for child chain execution. Upon successful submission, a unique `TicketID` is created and the [`ArbRetryableTx`](/arbitrum-essentials/precompiles#arbretryabletx) precompile emits a `TicketCreated` event.
 
 #### Automatic redemption
 
@@ -167,7 +167,7 @@ If auto-redemption succeeds, the ticket executes immediately with the original p
 
 #### Manual redemption
 
-If automatic redemption fails, anyone can manually redeem the ticket by calling the [`ArbRetryableTx`](/arbitrum-essentials/precompiles/reference#arbretryabletx) precompile's `redeem` method. The manual redemption attempt donates its call gas to the execution, and the gas limit is not constrained by the original ticket parameters. This allows tickets to be retried with different gas conditions.
+If automatic redemption fails, anyone can manually redeem the ticket by calling the [`ArbRetryableTx`](/arbitrum-essentials/precompiles#arbretryabletx) precompile's `redeem` method. The manual redemption attempt donates its call gas to the execution, and the gas limit is not constrained by the original ticket parameters. This allows tickets to be retried with different gas conditions.
 
 Tickets remain in the retryable buffer for one week. If not successfully redeemed within this period, the ticket expires and is automatically discarded. However, tickets can be kept alive indefinitely by paying a fee to extend the lifetime for another full period before expiration.
 

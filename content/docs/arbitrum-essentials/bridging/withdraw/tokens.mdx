@@ -25,7 +25,7 @@ The simplest way to withdraw tokens is using the [Arbitrum SDK](https://github.c
 
 ```javascript
 import { getArbitrumNetwork, Erc20Bridger } from '@arbitrum/sdk';
-import { providers, Wallet } from 'ethers';
+import { providers, utils, Wallet } from 'ethers';
 
 // Set up providers and wallet
 const parentProvider = new providers.JsonRpcProvider(process.env.PARENT_RPC);
@@ -38,8 +38,9 @@ const erc20Bridge = new Erc20Bridger(childNetwork);
 
 // Initiate withdrawal
 const withdrawTx = await erc20Bridge.withdraw({
-  amount: ethers.utils.parseUnits('100', 18),
+  amount: utils.parseUnits('100', 18),
   erc20ParentAddress: parentTokenAddress,
+  destinationAddress: childWallet.address,
   childSigner: childWallet,
 });
 
@@ -54,7 +55,7 @@ import { ChildToParentMessageStatus, ChildTransactionReceipt } from '@arbitrum/s
 
 // Get the withdrawal message
 const childReceipt = new ChildTransactionReceipt(withdrawReceipt);
-const messages = await childReceipt.getChildToParentMessages(childWallet);
+const messages = await childReceipt.getChildToParentMessages(parentProvider);
 const message = messages[0];
 
 // Wait for the message to be confirmed (takes ~6.4 days)
@@ -115,6 +116,7 @@ const ethBridger = new EthBridger(childChainNetwork);
 const withdrawTx = await ethBridger.withdraw({
   amount: utils.parseEther('0.000001'),
   childSigner: childChainWallet,
+  from: childChainWallet.address,
   destinationAddress: childChainWallet.address,
 });
 

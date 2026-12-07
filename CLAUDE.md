@@ -88,7 +88,7 @@ entries do not carry this contract.
   No top-level `import`/`export` in MDX (`pnpm lint` rule `docs/esm-in-page`; the build does not
   reject one) and no relative image path. In `next dev`, a partial or `{var:…}` edit does not
   reach an already compiled page: edit any page, or restart.
-- **Node 22 only** (`>=22.18 <23`), pnpm 10. Run `nvm use 22`; never bypass `engines`. Every script
+- **Node 26 only** (`>=26.13 <27`), pnpm 10. Run `nvm use 26`; never bypass `engines`. Every script
   is TypeScript run directly by Node, and a relative import carries its `.ts` extension.
 - **Never use `next/font/google`.** Fonts are self-hosted in `public/fonts/` and loaded with
   `next/font/local`, so the build never fetches. `pnpm test` greps for the import.
@@ -159,7 +159,8 @@ entries do not carry this contract.
   and sets the response headers from `lib/http-headers.ts` (security headers, report-only CSP,
   `Link` on `/`, CORS on the markdown surface). The `og/` and `llms.mdx/` routes have
   `dynamicParams = false`. `app/preview/` serves the static link-preview JSON, untracked and without
-  CORS. `proxy.ts` only records PostHog `llms_file_fetched` events, in production.
+  CORS. `proxy.ts` rewrites a page URL to its mirror when `Accept` prefers `text/markdown`
+  (`lib/markdown-negotiation.ts`), and records PostHog `llms_file_fetched` events, in production.
 - **Analytics consent.** CookieYes (`components/analytics/cookie-consent.tsx`, keyed by
   `NEXT_PUBLIC_COOKIEYES_ID`) owns the banner. `lib/analytics-consent.ts` reads consent by banner
   law; `lib/posthog-consent.ts` and `lib/hubspot.ts` gate PostHog and HubSpot on it, in production

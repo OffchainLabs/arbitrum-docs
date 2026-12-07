@@ -1,15 +1,14 @@
 ---
-title: 'Precompiles reference'
-sidebar_label: 'Reference'
-description: 'Reference for all Arbitrum precompiles, including ArbSys, ArbRetryableTx, ArbGasInfo, and ArbAggregator: methods, addresses, Solidity interfaces, Go code.'
+title: 'Precompiles'
+description: 'What Arbitrum precompiles are, and a reference for all of them, including ArbSys, ArbRetryableTx, ArbGasInfo, and ArbAggregator: methods, addresses, Solidity interfaces, Go code.'
 content_type: 'reference'
 author: gblanchemain
 sme: gblanchemain
 ---
 
-ArbOS provides child chain-specific precompiles with methods smart contracts can call the same way they can solidity functions. This reference page exhaustively documents the specific calls ArbOS makes available through precompiles. For a more conceptual description of what precompiles are and how they work, please refer to the [precompiles conceptual page](/arbitrum-essentials/precompiles/overview).
+Precompiles are contracts at fixed addresses that the Arbitrum client runs natively, instead of as EVM bytecode. They provide functions that would be too expensive to run as EVM bytecode, and functions that connect the child chain to its parent chain. Arbitrum supports every precompile Ethereum has, and ArbOS adds its own, which smart contracts call like any other contract.
 
-This reference page is divided into two sections. The first one lists all precompiles in a summary table with links to the reference of the specific precompile, along with the address where they live, their purpose and links to the go implementation and solidity interface. The second one details the methods available in each precompile with links to the specific implementation.
+This page has two parts. The first lists every ArbOS precompile in a summary table, with its address, its purpose, and links to its Go implementation and Solidity interface. The second documents the methods of each precompile, with links to their implementation.
 
 ## General information of precompiles
 
