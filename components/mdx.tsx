@@ -4,7 +4,7 @@ import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Tabs } from 'fumadocs-ui/components/tabs';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
-import type { ComponentProps, ElementType } from 'react';
+import type { ComponentProps, ElementType, ReactNode } from 'react';
 
 import { InLink } from '@/components/HoverPopover/in-link';
 import { LinkPreview } from '@/components/LinkPreview';
@@ -13,6 +13,7 @@ import { AddressExplorerLink } from '@/components/mdx/AddressExplorerLink';
 import { Callout } from '@/components/mdx/Callout';
 import { Tab } from '@/components/mdx/FindableTab';
 import { ReferenceList } from '@/components/mdx/ReferenceList';
+import { SectionCards } from '@/components/mdx/SectionCards';
 import { Term } from '@/components/mdx/Term';
 import { Var } from '@/components/mdx/Var';
 import { EdgeChallengeFlow } from '@/components/widgets/EdgeChallengeFlow';
@@ -27,7 +28,8 @@ import { VendingMachine } from '@/components/widgets/VendingMachine';
 import { cn } from '@/lib/cn';
 import { getPagePreviewUrl, source } from '@/lib/source';
 
-export function getMDXComponents(components?: MDXComponents) {
+/** `pageUrl` is the URL of the docs page being rendered, which `<SectionCards>` needs. */
+export function getMDXComponents(components?: MDXComponents, pageUrl?: string) {
   const merged = {
     ...defaultMdxComponents,
     Accordion,
@@ -42,6 +44,9 @@ export function getMDXComponents(components?: MDXComponents) {
       <ImageZoom {...(props as ImageZoomProps)} className={cn('rounded-lg', props.className)} />
     ),
     ReferenceList,
+    SectionCards: (props: { children?: ReactNode }) => (
+      <SectionCards {...props} pageUrl={pageUrl} />
+    ),
     Step,
     Steps,
     Tab,
