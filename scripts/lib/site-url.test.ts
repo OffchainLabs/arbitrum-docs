@@ -86,7 +86,7 @@ test('resolveSiteUrl rejects a malformed value outside production too', () => {
 
 /**
  * Runs `script` in a fresh Node. Both cases import a `.ts` file, which Node type-strips on its own
- * from 22.18, the floor `engines` sets; this test file is itself `.ts`, so an older Node never gets
+ * from 22.18, below the floor `engines` sets; this test file is itself `.ts`, so an older Node never gets
  * this far.
  */
 function runInSubprocess(script: string, env: Record<string, string | undefined>): string {

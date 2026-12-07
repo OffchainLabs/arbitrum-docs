@@ -917,7 +917,7 @@ flight payload. `scripts/static-docs-http.test.ts` asserts this against a runnin
 ## Analytics
 
 Five paths send events to one PostHog project. They share only the project token and the ingest
-host. A sixth integration, HubSpot tracking, reports to the Offchain Labs HubSpot portal.
+host. A sixth integration, HubSpot tracking, reports to the Offchain HubSpot portal.
 
 | Path                                   | Where                                                   | Runs                                 |
 | -------------------------------------- | ------------------------------------------------------- | ------------------------------------ |
@@ -958,7 +958,7 @@ repaints it in dark mode from the `--color-fd-*` tokens.
 ### PostHog
 
 `lib/posthog-consent.ts`, connected by `components/analytics/posthog-analytics.tsx`, is the same
-consent integration Offchain Labs runs on its other sites. Keep a change to the consent rules in
+consent integration Offchain runs on its other sites. Keep a change to the consent rules in
 step with them. It starts only when
 `NEXT_PUBLIC_VERCEL_ENV` is `production` and `NEXT_PUBLIC_POSTHOG_KEY` is set.
 
@@ -1015,7 +1015,7 @@ dropped.
 ### HubSpot
 
 `lib/hubspot.ts`, connected by `components/analytics/hubspot-tracking.tsx`, inserts the HubSpot
-loader (`js.hs-scripts.com/50627473.js?businessUnitId=4314583`, the Offchain Labs portal and the
+loader (`js.hs-scripts.com/50627473.js?businessUnitId=4314583`, the Offchain portal and the
 Arbitrum business unit, as arbitrum.io loads it) only once CookieYes reports analytics consent,
 and only in production. It is never a static tag or a React `<Script>`: React can hoist an async
 script ahead of CookieYes. Withdrawal pushes `doNotTrack` and `setHubSpotConsent`; HubSpot's own
@@ -1039,7 +1039,7 @@ server-side, so it works locally with the key set.
 
 ## Scripts are TypeScript, run by Node
 
-Every script, test, data table and root config is TypeScript that Node 22.18 or later runs
+Every script, test, data table and root config is TypeScript that Node runs
 directly (`node scripts/x.ts`). There is no tsx, ts-node, `.mjs` or `.js`. The one exception is the
 analytics consent suites in `lib/*.test.ts`, which vitest runs (see [Analytics](#tests)).
 
@@ -1051,9 +1051,11 @@ analytics consent suites in `lib/*.test.ts`, which vitest runs (see [Analytics](
 - PostCSS is configured in the `postcss` key of `package.json`. Next ignores a `postcss.config.ts`
   silently, and Tailwind would stop compiling.
 
-Node 22 is stated in three places that must agree: `engines.node`, the `node-version` key in each
-workflow that sets up Node (`ci.yml`, `upstream-refresh.yml` and `nitro-bump.yml`), and the Vercel
-project's Node.js Version setting, which is set by hand.
+Node 26 is stated in two places that must agree: `engines.node` and the `node-version` key in each
+workflow that sets up Node (`ci.yml`, `upstream-refresh.yml`, `nitro-bump.yml`, `faq-refresh.yml`
+and `gas-target-refresh.yml`). Vercel reads `engines.node`, which overrides the project's Node.js
+Version setting. pnpm only warns when Node is outside the range, so CI and Vercel are what hold
+the version.
 Never bypass `engines`.
 
 Dependencies in `package.json` take caret ranges; `pnpm-lock.yaml` decides what installs, and CI

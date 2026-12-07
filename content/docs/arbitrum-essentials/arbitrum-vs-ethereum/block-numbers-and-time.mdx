@@ -1,6 +1,6 @@
 ---
 title: 'Block gas limit, numbers and time'
-description: 'Understand how Arbitrum handles block gas limits, block numbers, and transaction timing differently from Ethereum, including block.number behavior.'
+description: 'Understand how Arbitrum handles block gas limits, block numbers, and transaction timing differently from Ethereum, including `block.number` behavior.'
 content_type: 'concept'
 author: dzgoldman, jose-franco
 sme: jose-franco
@@ -18,7 +18,7 @@ As with Ethereum, Arbitrum clients submit transactions, and the system executes 
 
 Once in the chain's core inbox contract, transaction processing occurs in order. Generally, some time will elapse between when a message is put into the inbox (and timestamped) and when the contract processes the message and carries out the transaction requested by the message.
 
-Additionally, since the calldata/blobs of Arbitrum transactions (or the DAC certificate on <Term id="arbitrum-anytrust-chain">AnyTrust</Term>chains) is posted to Ethereum, the gas paid when executing them includes a component for the parent chain to cover the costs of the batch poster.
+Additionally, since the calldata/blobs of Arbitrum transactions (or the DAC certificate on <Term id="arbitrum-anytrust-chain">AnyTrust</Term> chains) is posted to Ethereum, the gas paid when executing them includes a component for the parent chain to cover the costs of the batch poster.
 
 This page explains the implications of this mechanism for the block gas limit, block numbers, and the time assumptions associated with transactions submitted to Arbitrum.
 
@@ -72,7 +72,7 @@ const txnReceipt = await arbitrumProvider.getTransactionReceipt('0x...');
 */
 ```
 
-The Arbitrum block number can also be retrieved within an Arbitrum contract via the [ArbSys](/arbitrum-essentials/precompiles/reference#arbsys) precompile:
+The Arbitrum block number can also be retrieved within an Arbitrum contract via the [ArbSys](/arbitrum-essentials/precompiles#arbsys) precompile:
 
 ```solidity
 ArbSys(100).arbBlockNumber() // returns Arbitrum block number
@@ -92,7 +92,7 @@ The following example illustrates timings on a chain that settles to Ethereum (s
 
     txnReceipt.blockNumber => Arbitrum block number
 
-\_\* **The chain's `block.number`:** updated to sync with Ethereum's `block.number` every 13 to 15 seconds (occasionally longer).
+_\* **The chain's `block.number`:** updated to sync with Ethereum's `block.number` every 13 to 15 seconds (occasionally longer)._
 
 </Callout>
 
@@ -102,7 +102,7 @@ _\*\* **Chain's block number from RPCs:** note that this can be updated multiple
 
 The Multicall contract provides a valuable case study for the differences between various block numbers.
 
-The [canonical implementation](https://github.com/makerdao/multicall/) of Multicall returns the value of `block.number`. When used out of the box, some applications may exhibit unintended behavior.
+The [canonical implementation](https://github.com/mds1/multicall3) of Multicall returns the value of `block.number`. When used out of the box, some applications may exhibit unintended behavior.
 
 You can find a version of the adapted `Multicall2` deployed on Arbitrum One at [0x842eC2c7D803033Edf55E478F461FC547Bc54EB2](https://arbiscan.io/address/0x842eC2c7D803033Edf55E478F461FC547Bc54EB2#code).
 

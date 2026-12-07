@@ -23,7 +23,7 @@ There are other important considerations to keep in mind when deciding to use a 
 
 <Callout type="info">
 
-While certain restrictions are in place today (see above), some of them may be removed in upcoming releases of the custom gas token feature. Please reach out to the <Term id="offchain-labs">Offchain Labs</Term> team with any questions or requests for additions to the custom gas token feature.
+While certain restrictions are in place today (see above), some of them may be removed in upcoming releases of the custom gas token feature. Please reach out to the <Term id="offchain">Offchain</Term> team with any questions or requests for additions to the custom gas token feature.
 
 </Callout>
 
@@ -31,7 +31,7 @@ While certain restrictions are in place today (see above), some of them may be r
 
 There are several parameter changes required to ensure proper functioning of an Arbitrum chain configured to use a custom gas token.
 
-After deploying the chain, you must reset the base fees of the parent chain by calling the following functions in the [`ArbOwner`](/arbitrum-essentials/precompiles/reference#arbowner) precompile:
+After deploying the chain, you must reset the base fees of the parent chain by calling the following functions in the [`ArbOwner`](/arbitrum-essentials/precompiles#arbowner) precompile:
 
 - `SetL1PricePerUnit`, setting `pricePerUnit` to `0`
 - `SetL1PricingRewardRate`, setting `perUnitReward` to `0`
