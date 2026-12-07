@@ -205,6 +205,7 @@ by blank lines).
 | A value from `vars.json` | `<Var name="nitroVersionTag" />`, or `{var:nitroVersionTag}` in a URL | See [Use a variable](#use-a-variable-dont-hardcode-a-value)                                       |
 | Reusable fragment        | `<include cwd>content/partials/_x.mdx</include>`                      | See [Reuse a partial](#reuse-a-partial-before-you-write-new-prose)                                |
 | Card grid                | `<Cards><Card title href description /></Cards>`                      | `href` is a root-absolute path (`/get-started`) or an external URL                                |
+| Section landing page     | `<SectionCards />` in the section's `index.mdx`                       | Makes one card per sidebar entry of the section. Do not list those pages by hand                  |
 | Tabs                     | `<Tabs items={['A', 'B']}><Tab value="A">…</Tab></Tabs>`              | `value` must match an entry in `items`; never `defaultValue={null}`                               |
 | Collapsible              | `<Accordions><Accordion title="…">…</Accordion></Accordions>`         | The Docusaurus `<details>` form                                                                   |
 | Numbered steps           | `<Steps><Step>…</Step></Steps>`                                       | Registered globally; no import                                                                    |
@@ -276,6 +277,17 @@ Cards:
   <Card title="Get started" href="/get-started" description="Quickstarts and guides." />
   <Card title="Run a node" href="/run-a-node" description="Node operator docs." />
 </Cards>
+```
+
+Cards on a section landing page (the `index.mdx` of a folder). `<SectionCards />` makes one card
+for each entry the folder has in the sidebar, in the same order, from each page's `title` and
+`description`. To add, remove or reorder a card, edit the folder's `meta.json`. Add a `<Card>`
+inside the tag only for a page outside the section. It shows after the generated cards:
+
+```mdx
+<SectionCards>
+  <Card title="Run a node" href="/run-a-node" description="Node operator docs." />
+</SectionCards>
 ```
 
 Address explorer link, in a table cell or in prose:
