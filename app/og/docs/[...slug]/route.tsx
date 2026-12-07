@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { stripInlineCode } from '@/lib/inline-code';
 import { renderOgImage } from '@/lib/og';
 import { getPageImage, source } from '@/lib/source';
 
@@ -14,7 +15,11 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
 
   // The card itself, colours and size included, lives in lib/og.tsx, shared with the home page's
   // `opengraph-image` so the two cannot drift apart.
-  return renderOgImage({ title: page.data.title, description: page.data.description });
+  const { description } = page.data;
+  return renderOgImage({
+    title: page.data.title,
+    description: description && stripInlineCode(description),
+  });
 }
 
 export function generateStaticParams() {
