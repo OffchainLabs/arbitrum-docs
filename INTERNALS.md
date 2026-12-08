@@ -261,8 +261,10 @@ in sidebar order. The `meta.json` files are the one place that decides the cards
 - An `external:[Label](https://…)` entry gets a card with its label. A separator and the section's
   own index page get no card.
 - A `<Card>` written inside `<SectionCards>…</SectionCards>` renders after the generated cards. Use
-  one only for a page outside the section. A hand-written card replaces the generated card that
-  has the same `href`.
+  one for a page that has no generated card: a page outside the section, or a page in a subfolder
+  that has no `index.mdx`. A hand-written card replaces the generated card that has the same
+  `href`, so one can also change the title or description of a card. The card of a subfolder with
+  no `index.mdx` has the `href` of the first page of that subfolder.
 
 `sectionCards()` in `lib/section-cards.ts` computes the list. It imports nothing from
 `lib/source`, so `scripts/lib/section-cards.test.ts` tests it on a fixture tree.

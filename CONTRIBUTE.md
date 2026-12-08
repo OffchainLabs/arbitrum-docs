@@ -282,7 +282,9 @@ Cards:
 Cards on a section landing page (the `index.mdx` of a folder). `<SectionCards />` makes one card
 for each entry the folder has in the sidebar, in the same order, from each page's `title` and
 `description`. To add, remove or reorder a card, edit the folder's `meta.json`. Add a `<Card>`
-inside the tag only for a page outside the section. It shows after the generated cards:
+inside the tag for a page that has no generated card: a page outside the section, or a page in a
+subfolder that has no `index.mdx`. A `<Card>` with the same `href` as a generated card replaces
+it. Hand-written cards show after the generated cards:
 
 ```mdx
 <SectionCards>

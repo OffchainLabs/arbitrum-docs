@@ -138,8 +138,9 @@ entries do not carry this contract.
 - **Section landing pages.** A section's `index.mdx` holds `<SectionCards />`, never a hand-written
   `<Cards>` list. It renders one card per direct sidebar child (frontmatter `title` and
   `description`), in `meta.json` order. To change the cards, edit `meta.json`. Put a `<Card>`
-  inside `<SectionCards>` only for a page outside the section; it replaces a generated card with
-  the same `href`. `lib/section-cards.ts` computes the list for the page and the markdown mirrors.
+  inside `<SectionCards>` for a page that has no generated card (a page outside the section, or a
+  page in a subfolder with no `index.mdx`); it replaces a generated card with the same `href`.
+  `lib/section-cards.ts` computes the list for the page and the markdown mirrors.
   Five curated pages keep `<Cards>` (`CURATED_LANDING_PAGES` in `scripts/sidebar.test.ts`, which
   fails on any other `index.mdx` with `<Cards>` or without `<SectionCards>`).
 - **Partials.** `content/partials/`, included with `<include cwd>content/partials/…</include>`
