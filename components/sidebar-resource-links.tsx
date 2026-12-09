@@ -17,7 +17,8 @@ import { sidebarResourceLinks } from '@/lib/shared';
 /**
  * Chain info, Glossary and Contribute shortcuts shared by the section sidebars, plus the
  * "API Refs" menu: the JSON-RPC method pages in document order, read from the generated
- * `meta.json` of that folder so a regenerated reference updates the menu.
+ * `meta.json` of that folder so a regenerated reference updates the menu. Inside the reference the
+ * section tree already lists the methods, so the menu is a single active row there.
  * Keep these outside the page tree so they cannot claim their destination's sidebar root.
  *
  * Passed as a component: the notebook layout hides its default ReactNode footer container on
@@ -54,23 +55,24 @@ export function SidebarResourceLinks({ children, ...props }: ComponentProps<'div
             {link.text}
           </Link>
         ))}
-        <SidebarFolder active={insideApiRefs}>
-          <SidebarFolderTrigger className={BUTTON_CLASS}>API Refs</SidebarFolderTrigger>
-          <SidebarFolderContent className="relative before:absolute before:inset-s-2.5 before:inset-y-1 before:w-px before:bg-fd-border before:content-['']">
-            <div className="fd-scroll-container flex max-h-[40vh] flex-col gap-0.5 overflow-y-auto pt-0.5">
-              {apiRefs.map((item) => (
-                <SidebarItem
-                  key={item.url}
-                  href={item.url}
-                  active={pathname === item.url}
-                  className={NESTED_ITEM_CLASS}
-                >
-                  {item.text}
-                </SidebarItem>
-              ))}
-            </div>
-          </SidebarFolderContent>
-        </SidebarFolder>
+        {insideApiRefs ? (
+          <Link href={apiRefs[0].url} data-active className={ITEM_CLASS}>
+            API Refs
+          </Link>
+        ) : (
+          <SidebarFolder>
+            <SidebarFolderTrigger className={BUTTON_CLASS}>API Refs</SidebarFolderTrigger>
+            <SidebarFolderContent className="relative before:absolute before:inset-s-2.5 before:inset-y-1 before:w-px before:bg-fd-border before:content-['']">
+              <div className="fd-scroll-container flex max-h-[40vh] flex-col gap-0.5 overflow-y-auto pt-0.5">
+                {apiRefs.map((item) => (
+                  <SidebarItem key={item.url} href={item.url} className={NESTED_ITEM_CLASS}>
+                    {item.text}
+                  </SidebarItem>
+                ))}
+              </div>
+            </SidebarFolderContent>
+          </SidebarFolder>
+        )}
       </div>
       <div {...props}>{children}</div>
     </>
