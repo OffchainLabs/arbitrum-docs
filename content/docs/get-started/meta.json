@@ -13,7 +13,7 @@
     "../audit-reports",
     "../third-party-docs",
     "external:[DAO docs](https://docs.arbitrum.foundation/gentle-intro-dao-governance)",
-    "external:[Prysm docs](https://www.offchainlabs.com/prysm/docs)",
+    "external:[Prysm docs](https://prysm.offchainlabs.com/)",
     "..."
   ]
 }

@@ -10,12 +10,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentProps } from 'react';
 
+import { InlineCodeText } from '@/components/InlineCodeText';
 import { PageActionsPopover } from '@/components/PageActionsPopover';
 import { RequestUpdateLink } from '@/components/RequestUpdateLink';
 import { Feedback } from '@/components/feedback/client';
 import { getMDXComponents } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/widgets/OpenAPIPage';
 import { faqJsonLd } from '@/lib/faq';
+import { stripInlineCode } from '@/lib/inline-code';
 import { openapi } from '@/lib/openapi';
 import { onPageFeedbackAction } from '@/lib/posthog';
 import { appName, getSiteUrl, gitConfig, socialHandle } from '@/lib/shared';
@@ -51,7 +53,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
       <DocsTitle className="font-medium">{page.data.title}</DocsTitle>
       {/* A JSON-RPC method page carries its description in the body, with glossary links. */}
       {page.data._openapi ? null : (
-        <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+        <DocsDescription className="mb-0">
+          {page.data.description === undefined ? undefined : (
+            <InlineCodeText text={page.data.description} />
+          )}
+        </DocsDescription>
       )}
       {lastModified ? (
         <p className="text-fd-muted-foreground text-sm">
@@ -104,7 +110,8 @@ export async function generateMetadata({
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const { title, description } = page.data;
+  const { title } = page.data;
+  const description = page.data.description && stripInlineCode(page.data.description);
   const { lastModified } = await page.data.load();
   const image = getPageImage(page).url;
   const canonical = new URL(page.url, getSiteUrl()).toString();

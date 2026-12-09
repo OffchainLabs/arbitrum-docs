@@ -3,4 +3,4 @@ id: challenge
 title: 'Challenge'
 ---
 
-When two [bonders](/glossary#bonder) disagree about the correct verdict on an [assertion](/glossary#assertion), those bonders can be put in a challenge. The challenge is refereed by the contracts on the underlying chain. Eventually one bonder wins the challenge. The protocol guarantees that an honest party will always win a challenge; the loser forfeits their bond.
+A dispute over an [assertion](/glossary#assertion). A challenge starts when a validator posts a rival assertion that disagrees with an existing one. Under [BoLD](/glossary#bold), anyone can join a challenge without permission, and joining a sub-challenge requires a [challenge bond](/glossary#challenge-bond). One honest party can defend the correct assertion against any number of opponents. The contracts on the [parent chain](/glossary#parent-chain) referee the challenge through [bisection](/glossary#bisection) and a [one-step proof](/glossary#one-step-proof). The honest side always wins and gets its bonds back; the losing side forfeits its bonds.
