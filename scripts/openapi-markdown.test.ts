@@ -15,12 +15,11 @@ test('arb_getRawBlockMetadata markdown documents the nested result fields', asyn
   const { nitroVersionTag } = JSON.parse(readFileSync('content/vars.json', 'utf8'));
   assert.match(md, /\| `\[\]\.blockNumber` \| number \| yes \|/);
   assert.match(md, /\| `result` \| NumberAndBlockMetadata\[\] \\\| null \| yes \|/);
-  assert.ok(
-    md.includes(
-      `\`\`\`go\n// nitro ${nitroVersionTag} execution/gethexec/api.go:59\n` +
-        'func (a *ArbAPI) GetRawBlockMetadata(',
-    ),
-  );
+  // The line number moves with each Nitro release, so any number passes.
+  const header = `\`\`\`go\n// nitro ${nitroVersionTag} execution/gethexec/api.go:`;
+  const at = md.indexOf(header);
+  assert.ok(at >= 0, `no Go definition header for nitro ${nitroVersionTag}`);
+  assert.match(md.slice(at + header.length), /^\d+\nfunc \(a \*ArbAPI\) GetRawBlockMetadata\(/);
   assert.doesNotMatch(md, /\$ref|#\/components\//);
 });
 

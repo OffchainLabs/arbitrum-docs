@@ -1,6 +1,6 @@
 {
   "arb_getRawBlockMetadata": {
-    "go": "// nitro v3.12.4 execution/gethexec/api.go:59\nfunc (a *ArbAPI) GetRawBlockMetadata(ctx context.Context, fromBlock, toBlock rpc.BlockNumber) ([]NumberAndBlockMetadata, error)\n\n// nitro v3.12.4 execution/gethexec/api.go:46\ntype NumberAndBlockMetadata struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tRawMetadata hexutil.Bytes `json:\"rawMetadata\"`\n}",
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:65\nfunc (a *ArbAPI) GetRawBlockMetadata(ctx context.Context, fromBlock, toBlock rpc.BlockNumber) ([]NumberAndBlockMetadata, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:46\ntype NumberAndBlockMetadata struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tRawMetadata hexutil.Bytes `json:\"rawMetadata\"`\n}",
     "result": [
       {
         "name": "result",
@@ -30,7 +30,7 @@
     ]
   },
   "arb_checkPublisherHealth": {
-    "go": "// nitro v3.12.4 execution/gethexec/api.go:55\nfunc (a *ArbAPI) CheckPublisherHealth(ctx context.Context) error",
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:57\nfunc (a *ArbAPI) CheckPublisherHealth(ctx context.Context) error",
     "result": [
       {
         "name": "result",
@@ -42,7 +42,7 @@
     "example": null
   },
   "arbdebug_pricingModel": {
-    "go": "// nitro v3.12.4 execution/gethexec/api.go:163\nfunc (api *ArbDebugAPI) PricingModel(ctx context.Context, start, end rpc.BlockNumber) (PricingModelHistory, error)\n\n// nitro v3.12.4 execution/gethexec/api.go:112\ntype PricingModelHistory struct {\n\tStart            uint64     `json:\"start\"`\n\tEnd              uint64     `json:\"end\"`\n\tStep             uint64     `json:\"step\"`\n\tTimestamp        []uint64   `json:\"timestamp\"`\n\tBaseFee          []*big.Int `json:\"baseFee\"`\n\tGasBacklog       []uint64   `json:\"gasBacklog\"`\n\tGasUsed          []uint64   `json:\"gasUsed\"`\n\tMinBaseFee       *big.Int   `json:\"minBaseFee\"`\n\tSpeedLimit       uint64     `json:\"speedLimit\"`\n\tPerBlockGasLimit uint64     `json:\"perBlockGasLimit\"`\n\tPerTxGasLimit    uint64     `json:\"perTxGasLimit\"`\n\tPricingInertia   uint64     `json:\"pricingInertia\"`\n\tBacklogTolerance uint64     `json:\"backlogTolerance\"`\n\n\tL1BaseFeeEstimate      []*big.Int `json:\"l1BaseFeeEstimate\"`\n\tL1LastSurplus          []*big.Int `json:\"l1LastSurplus\"`\n\tL1FundsDue             []*big.Int `json:\"l1FundsDue\"`\n\tL1FundsDueForRewards   []*big.Int `json:\"l1FundsDueForRewards\"`\n\tL1UnitsSinceUpdate     []uint64   `json:\"l1UnitsSinceUpdate\"`\n\tL1LastUpdateTime       []uint64   `json:\"l1LastUpdateTime\"`\n\tL1EquilibrationUnits   *big.Int   `json:\"l1EquilibrationUnits\"`\n\tL1PerBatchCost         int64      `json:\"l1PerBatchCost\"`\n\tL1AmortizedCostCapBips uint64     `json:\"l1AmortizedCostCapBips\"`\n\tL1PricingInertia       uint64     `json:\"l1PricingInertia\"`\n\tL1PerUnitReward        uint64     `json:\"l1PerUnitReward\"`\n\tL1PayRewardTo          string     `json:\"l1PayRewardTo\"`\n}",
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:176\nfunc (api *ArbDebugAPI) PricingModel(ctx context.Context, start, end rpc.BlockNumber) (PricingModelHistory, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:121\ntype PricingModelHistory struct {\n\tStart            uint64     `json:\"start\"`\n\tEnd              uint64     `json:\"end\"`\n\tStep             uint64     `json:\"step\"`\n\tTimestamp        []uint64   `json:\"timestamp\"`\n\tBaseFee          []*big.Int `json:\"baseFee\"`\n\tGasBacklog       []uint64   `json:\"gasBacklog\"`\n\tGasUsed          []uint64   `json:\"gasUsed\"`\n\tMinBaseFee       *big.Int   `json:\"minBaseFee\"`\n\tSpeedLimit       uint64     `json:\"speedLimit\"`\n\tPerBlockGasLimit uint64     `json:\"perBlockGasLimit\"`\n\tPerTxGasLimit    uint64     `json:\"perTxGasLimit\"`\n\tPricingInertia   uint64     `json:\"pricingInertia\"`\n\tBacklogTolerance uint64     `json:\"backlogTolerance\"`\n\n\tL1BaseFeeEstimate      []*big.Int `json:\"l1BaseFeeEstimate\"`\n\tL1LastSurplus          []*big.Int `json:\"l1LastSurplus\"`\n\tL1FundsDue             []*big.Int `json:\"l1FundsDue\"`\n\tL1FundsDueForRewards   []*big.Int `json:\"l1FundsDueForRewards\"`\n\tL1UnitsSinceUpdate     []uint64   `json:\"l1UnitsSinceUpdate\"`\n\tL1LastUpdateTime       []uint64   `json:\"l1LastUpdateTime\"`\n\tL1EquilibrationUnits   *big.Int   `json:\"l1EquilibrationUnits\"`\n\tL1PerBatchCost         int64      `json:\"l1PerBatchCost\"`\n\tL1AmortizedCostCapBips uint64     `json:\"l1AmortizedCostCapBips\"`\n\tL1PricingInertia       uint64     `json:\"l1PricingInertia\"`\n\tL1PerUnitReward        uint64     `json:\"l1PerUnitReward\"`\n\tL1PayRewardTo          string     `json:\"l1PayRewardTo\"`\n}",
     "result": [
       {
         "name": "start",
@@ -224,7 +224,7 @@
     }
   },
   "arbdebug_timeoutQueueHistory": {
-    "go": "// nitro v3.12.4 execution/gethexec/api.go:257\nfunc (api *ArbDebugAPI) TimeoutQueueHistory(ctx context.Context, start, end rpc.BlockNumber) (TimeoutQueueHistory, error)\n\n// nitro v3.12.4 execution/gethexec/api.go:250\ntype TimeoutQueueHistory struct {\n\tStart uint64   `json:\"start\"`\n\tEnd   uint64   `json:\"end\"`\n\tStep  uint64   `json:\"step\"`\n\tCount []uint64 `json:\"count\"`\n}",
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:272\nfunc (api *ArbDebugAPI) TimeoutQueueHistory(ctx context.Context, start, end rpc.BlockNumber) (TimeoutQueueHistory, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:263\ntype TimeoutQueueHistory struct {\n\tStart uint64   `json:\"start\"`\n\tEnd   uint64   `json:\"end\"`\n\tStep  uint64   `json:\"step\"`\n\tCount []uint64 `json:\"count\"`\n}",
     "result": [
       {
         "name": "start",
@@ -259,7 +259,7 @@
     }
   },
   "arbdebug_timeoutQueue": {
-    "go": "// nitro v3.12.4 execution/gethexec/api.go:290\nfunc (api *ArbDebugAPI) TimeoutQueue(ctx context.Context, blockNum rpc.BlockNumber) (TimeoutQueue, error)\n\n// nitro v3.12.4 execution/gethexec/api.go:284\ntype TimeoutQueue struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tTickets     []common.Hash `json:\"tickets\"`\n\tTimeouts    []uint64      `json:\"timeouts\"`\n}",
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:308\nfunc (api *ArbDebugAPI) TimeoutQueue(ctx context.Context, blockNum rpc.BlockNumber) (TimeoutQueue, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:299\ntype TimeoutQueue struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tTickets     []common.Hash `json:\"tickets\"`\n\tTimeouts    []uint64      `json:\"timeouts\"`\n}",
     "result": [
       {
         "name": "blockNumber",
@@ -287,7 +287,7 @@
     }
   },
   "eth_sendRawTransactionSync": {
-    "go": "// go-ethereum 0e44603 internal/ethapi/api.go:2044\nfunc (api *TransactionAPI) SendRawTransactionSync(ctx context.Context, input hexutil.Bytes, timeoutMs *uint64) (map[string]interface{}, error)",
+    "go": "// go-ethereum 282af63 internal/ethapi/api.go:2088\nfunc (api *TransactionAPI) SendRawTransactionSync(ctx context.Context, input hexutil.Bytes, timeoutMs *uint64) (map[string]interface{}, error)",
     "result": [
       {
         "name": "result",
@@ -299,7 +299,7 @@
     "example": {}
   },
   "eth_sendRawTransactionConditional": {
-    "go": "// go-ethereum 0e44603 arbitrum/conditionaltx.go:25\nfunc (s *ArbTransactionAPI) SendRawTransactionConditional(ctx context.Context, input hexutil.Bytes, options *arbitrum_types.ConditionalOptions) (common.Hash, error)\n\n// go-ethereum 0e44603 arbitrum_types/txoptions.go:71\ntype ConditionalOptions struct {\n\tKnownAccounts  map[common.Address]RootHashOrSlots `json:\"knownAccounts\"`\n\tBlockNumberMin *math.HexOrDecimal64               `json:\"blockNumberMin,omitempty\"`\n\tBlockNumberMax *math.HexOrDecimal64               `json:\"blockNumberMax,omitempty\"`\n\tTimestampMin   *math.HexOrDecimal64               `json:\"timestampMin,omitempty\"`\n\tTimestampMax   *math.HexOrDecimal64               `json:\"timestampMax,omitempty\"`\n}\n\n// go-ethereum 0e44603 arbitrum_types/txoptions.go:49\ntype RootHashOrSlots struct {\n\tRootHash  *common.Hash\n\tSlotValue map[common.Hash]common.Hash\n}",
+    "go": "// go-ethereum 282af63 arbitrum/conditionaltx.go:28\nfunc (s *ArbTransactionAPI) SendRawTransactionConditional(ctx context.Context, input hexutil.Bytes, options *arbitrum_types.ConditionalOptions) (common.Hash, error)\n\n// go-ethereum 282af63 arbitrum_types/txoptions.go:71\ntype ConditionalOptions struct {\n\tKnownAccounts  map[common.Address]RootHashOrSlots `json:\"knownAccounts\"`\n\tBlockNumberMin *math.HexOrDecimal64               `json:\"blockNumberMin,omitempty\"`\n\tBlockNumberMax *math.HexOrDecimal64               `json:\"blockNumberMax,omitempty\"`\n\tTimestampMin   *math.HexOrDecimal64               `json:\"timestampMin,omitempty\"`\n\tTimestampMax   *math.HexOrDecimal64               `json:\"timestampMax,omitempty\"`\n}\n\n// go-ethereum 282af63 arbitrum_types/txoptions.go:49\ntype RootHashOrSlots struct {\n\tRootHash  *common.Hash\n\tSlotValue map[common.Hash]common.Hash\n}",
     "result": [
       {
         "name": "result",
@@ -312,7 +312,7 @@
     "example": "0x0000000000000000000000000000000000000000000000000000000000000000"
   },
   "daprovider_store": {
-    "go": "// nitro v3.12.4 daprovider/server/provider_server.go:275\nfunc (s *WriterServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64) (*server_api.StoreResult, error)\n\n// nitro v3.12.4 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:285\nfunc (s *WriterServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64) (*server_api.StoreResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
     "result": [
       {
         "name": "serialized-da-cert",
@@ -327,7 +327,7 @@
     }
   },
   "daprovider_startChunkedStore": {
-    "go": "// nitro v3.12.4 daprovider/server/provider_server.go:256\nfunc (s *WriterServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.12.4 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:260\nfunc (s *WriterServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.13.0 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
     "result": [
       {
         "name": "BatchId",
@@ -342,7 +342,7 @@
     }
   },
   "daprovider_sendChunk": {
-    "go": "// nitro v3.12.4 daprovider/server/provider_server.go:260\nfunc (s *WriterServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:266\nfunc (s *WriterServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
     "result": [
       {
         "name": "result",
@@ -354,7 +354,7 @@
     "example": null
   },
   "daprovider_commitChunkedStore": {
-    "go": "// nitro v3.12.4 daprovider/server/provider_server.go:264\nfunc (s *WriterServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*server_api.StoreResult, error)\n\n// nitro v3.12.4 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:272\nfunc (s *WriterServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*server_api.StoreResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
     "result": [
       {
         "name": "serialized-da-cert",
@@ -369,7 +369,7 @@
     }
   },
   "das_startChunkedStore": {
-    "go": "// nitro v3.12.4 daprovider/anytrust/rpc_server.go:169\nfunc (s *RPCServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.12.4 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
+    "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:173\nfunc (s *RPCServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.13.0 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
     "result": [
       {
         "name": "BatchId",
@@ -384,7 +384,7 @@
     }
   },
   "das_sendChunk": {
-    "go": "// nitro v3.12.4 daprovider/anytrust/rpc_server.go:187\nfunc (s *RPCServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
+    "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:193\nfunc (s *RPCServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
     "result": [
       {
         "name": "result",
@@ -396,7 +396,7 @@
     "example": null
   },
   "das_commitChunkedStore": {
-    "go": "// nitro v3.12.4 daprovider/anytrust/rpc_server.go:205\nfunc (s *RPCServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.12.4 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}",
+    "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:213\nfunc (s *RPCServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.13.0 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}",
     "result": [
       {
         "name": "dataHash",
@@ -451,7 +451,7 @@
     }
   },
   "das_healthCheck": {
-    "go": "// nitro v3.12.4 daprovider/anytrust/rpc_server.go:236\nfunc (s *RPCServer) HealthCheck(ctx context.Context) error",
+    "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:246\nfunc (s *RPCServer) HealthCheck(ctx context.Context) error",
     "result": [
       {
         "name": "result",
