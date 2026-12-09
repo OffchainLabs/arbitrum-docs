@@ -1,0 +1,82 @@
+---
+title: 'Deprecation of the legacy outbox contracts'
+sidebar_label: 'Legacy outbox deprecation'
+description: 'Three legacy outbox contracts from the Classic to Nitro migration are scheduled to be disabled. Claim any withdrawal that you started before the migration.'
+content_type: concept
+author: anegg0
+sme: yahgwai
+---
+
+{/* TODO(SME): confirm which chains have legacy outbox contracts. This draft names no chain. */}
+
+This notice is for you if you started a withdrawal before the migration from <Term id="arbitrum-classic">Arbitrum Classic</Term> to <Term id="arbitrum-nitro">Nitro</Term> and did not claim it on the <Term id="parent-chain">parent chain</Term>.
+
+{/* TODO(SME): name the party that disables the contracts, then rewrite the passive sentences on this page with that actor. Confirm the date. */}
+
+Three legacy <Term id="outbox">outbox</Term> contracts remain from that migration. They are scheduled to be disabled on `{{DISABLE_DATE}}`.
+
+<Callout type="info" title="What this means for you">
+
+- If you started your withdrawal after the Nitro migration, you do not need to change anything.
+- If you started a withdrawal before the Nitro migration and did not claim it, claim it before `{{DISABLE_DATE}}`.
+- If you have a question, ask it on the forum post: `{{FORUM_POST_URL}}`.
+
+</Callout>
+
+## What changes
+
+{/* TODO(SME): confirm this description of the legacy outbox contracts. */}
+
+An outbox is a parent chain contract that tracks the messages a chain sends to its parent chain, withdrawals included. You claim a withdrawal when you execute its message in the outbox. The three legacy outbox contracts hold the withdrawals that started before the Nitro migration. For how the outbox works, see [Child to parent chain messaging](/how-arbitrum-works/deep-dives/l2-to-l1-messaging).
+
+{/* TODO(SME): say which call stops working when the contracts are disabled, and what you see after it. */}
+
+After `{{DISABLE_DATE}}`:
+
+- You can no longer claim a withdrawal through a legacy outbox contract.
+- The current outbox does not change. Withdrawals that started after the Nitro migration do not change.
+
+## Who is affected
+
+{/* TODO(SME): confirm this definition, and the migration date of August 31, 2022. */}
+
+You are affected if both of these statements are true:
+
+- You started a withdrawal before the Nitro migration.
+- You did not claim that withdrawal on the parent chain.
+
+The current outbox is not affected. If you started your withdrawal after the Nitro migration, you are not affected.
+
+## Check if you have an unclaimed withdrawal
+
+{/* TODO(SME): give the procedure to check for an unclaimed legacy withdrawal: a tool, a bridge UI path, a script or a contract call. */}
+
+`{{CHECK_PROCEDURE}}`
+
+## Claim your withdrawal
+
+{/* TODO(SME): give the procedure to claim a legacy withdrawal today. */}
+
+`{{CLAIM_PROCEDURE}}`
+
+## Timeline
+
+{/* TODO(AF): confirm all four dates. The Arbitrum Foundation sets the withdrawal window. */}
+
+All dates are in UTC.
+
+| Date                    | Milestone                                 |
+| ----------------------- | ----------------------------------------- |
+| `{{ANNOUNCEMENT_DATE}}` | The deprecation is announced.             |
+| `{{WINDOW_START_DATE}}` | The withdrawal window starts.             |
+| `{{WINDOW_END_DATE}}`   | The withdrawal window ends.               |
+| `{{DISABLE_DATE}}`      | The legacy outbox contracts are disabled. |
+
+{/* TODO(SME): say what happens to a withdrawal that nobody claims before the disable date. Add the section "After the deadline" when the answer is confirmed. */}
+
+## Questions
+
+{/* TODO(AF): give the forum post URL and the support channel. */}
+
+- Forum post: `{{FORUM_POST_URL}}`
+- Support: `{{SUPPORT_CHANNEL}}`
