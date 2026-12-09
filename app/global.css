@@ -128,6 +128,13 @@ html > body[data-scroll-locked] {
     outline: 2px solid var(--color-fd-ring);
     outline-offset: 2px;
   }
+
+  /* A code block's tab list scrolls sideways, so it clips the ring to two vertical lines. A
+     background marks the focused tab there. */
+  [role='tablist'].overflow-x-auto > [role='tab']:focus-visible {
+    outline: none;
+    background-color: var(--color-fd-accent);
+  }
 }
 
 /* Aeonik ships 400 and 500 only, so any heavier weight resolves to the real 500 face. */
