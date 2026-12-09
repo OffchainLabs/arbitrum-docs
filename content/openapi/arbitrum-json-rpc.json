@@ -283,6 +283,12 @@
             "data": "<transaction hash>"
           },
           {
+            "code": 4,
+            "message": "the transaction was submitted but did not execute within 20s",
+            "description": "On a node that sets `--execution.rpc.tx-sync-forward`, the sequencer did not execute the transaction within the timeout. `data` holds the transaction hash.",
+            "data": "<transaction hash>"
+          },
+          {
             "code": -32000,
             "message": "nonce too low",
             "description": "The transaction pool rejected the transaction. The message says why."
@@ -290,7 +296,7 @@
         ],
         "x-arbitrum-request-url": "$NITRO_RPC_URL",
         "summary": "eth_sendRawTransactionSync",
-        "description": "Adds the signed transaction to the transaction pool, waits until it is included in a block, and returns the receipt. Returns an error if the timeout ends first.",
+        "description": "Adds the signed transaction to the transaction pool, waits until it is included in a block, and returns the receipt. On a node that sets `--execution.rpc.tx-sync-forward`, the node forwards the transaction to the sequencer and returns a provisional receipt once the sequencer executes the transaction, before the block is complete. A provisional receipt has a zero `blockHash` and `provisional` set to `true`. Returns an error if the timeout ends first.",
         "requestBody": {
           "required": true,
           "content": {
