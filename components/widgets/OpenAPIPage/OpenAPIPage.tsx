@@ -391,21 +391,18 @@ export const OpenAPIPage = createOpenAPIPage({
     // Drops the `apiPlayground` slot, which holds the method and the fake path, the `body` slot,
     // the library's Request Body section (FR-006), and the `responses` slot, which shows the
     // JSON-RPC envelope: Endpoint, PositionalParams, ResultFields and GoDefinition show the
-    // method alone.
+    // method alone. One column: the request samples sit under the endpoint at the full content
+    // width, because a side column is too narrow for the Rust and Go samples.
     renderOperationLayout: (slots, { operation }) => (
-      <div className="flex flex-col gap-x-6 gap-y-4 @4xl:flex-row @4xl:items-start">
-        <div className="min-w-0 flex-1">
-          {slots.header}
-          <Endpoint operation={operation} />
-          {slots.description}
-          {slots.parameters}
-          <PositionalParams operation={operation} />
-          <ResultFields operation={operation} />
-          <GoDefinition operation={operation} />
-        </div>
-        <div className="@4xl:sticky @4xl:top-[calc(var(--fd-docs-row-1,2rem)+1rem)] @4xl:w-[400px]">
-          {slots.apiExample}
-        </div>
+      <div className="flex min-w-0 flex-col gap-y-4">
+        {slots.header}
+        <Endpoint operation={operation} />
+        {slots.apiExample}
+        {slots.description}
+        {slots.parameters}
+        <PositionalParams operation={operation} />
+        <ResultFields operation={operation} />
+        <GoDefinition operation={operation} />
       </div>
     ),
   },

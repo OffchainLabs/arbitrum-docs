@@ -1,0 +1,49 @@
+/** Run against `next start` with Chromium installed: pnpm exec playwright install chromium. */
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { type Browser, type Page, chromium } from 'playwright';
+
+const baseUrl = process.env.STATIC_DOCS_TEST_URL ?? 'http://localhost:3000';
+const methodPath = '/json-rpc-spike/arb_getRawBlockMetadata';
+let browser: Browser;
+let page: Page;
+
+before(async () => {
+  browser = await chromium.launch();
+  page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(new URL(methodPath, baseUrl).href, { waitUntil: 'networkidle' });
+  await page.getByRole('tab', { name: 'Rust', exact: true }).click();
+});
+
+after(async () => {
+  await browser?.close();
+});
+
+test('the request sample spans the same column as the Params section', async () => {
+  const sample = await page.getByRole('tabpanel', { name: 'Rust' }).boundingBox();
+  const params = await page.locator('section:has(> #params)').boundingBox();
+  assert.ok(sample && params);
+  assert.ok(Math.abs(sample.x - params.x) <= 2, `sample x ${sample.x}, params x ${params.x}`);
+  assert.ok(
+    Math.abs(sample.width - params.width) <= 2,
+    `sample width ${sample.width}, params width ${params.width}`,
+  );
+});
+
+test('the Rust request sample shows every line without horizontal scroll', async () => {
+  const overflow = await page
+    .getByRole('tabpanel', { name: 'Rust' })
+    .locator('pre')
+    .evaluate((pre) => {
+      const scroller = pre.closest('[class*="overflow"]') ?? pre;
+      return scroller.scrollWidth - scroller.clientWidth;
+    });
+  assert.ok(overflow <= 0, `the code overflows its box by ${overflow}px`);
+});
+
+test('the request sample comes before the Params section', async () => {
+  const sample = await page.getByRole('tabpanel', { name: 'Rust' }).boundingBox();
+  const params = await page.locator('#params').boundingBox();
+  assert.ok(sample && params);
+  assert.ok(sample.y + sample.height <= params.y);
+});
