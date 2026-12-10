@@ -14,7 +14,7 @@ import { buttonVariants } from '@/components/ui/button';
 import jsonRpcTypes from '@/components/widgets/OpenAPIPage/json-rpc-types.json';
 import requestUrls from '@/components/widgets/OpenAPIPage/request-urls.json';
 import { cn } from '@/lib/cn';
-import { requestUrl, urlExpression } from '@/lib/json-rpc-request-url';
+import { castRpcCommand, requestUrl, urlExpression } from '@/lib/json-rpc-request-url';
 import type { MethodTypes } from '@/lib/json-rpc-types';
 
 // JSON-RPC code samples. `data.url` carries the fake per-method path, so every tab takes its URL
@@ -29,6 +29,11 @@ codeUsages.add('jsonrpc-curl', {
       `  -H "Content-Type: application/json"`,
       `  -d '${JSON.stringify(data.body, null, 2)}'`,
     ].join(' \\\n'),
+});
+codeUsages.add('jsonrpc-cast', {
+  lang: 'bash',
+  label: 'cast',
+  generate: (data) => castRpcCommand(requestUrl(requestUrls, data.body), data.body),
 });
 
 function indentBody(body: unknown, spaces: number): string {

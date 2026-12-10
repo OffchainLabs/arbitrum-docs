@@ -15,6 +15,20 @@ export function requestUrl(urls: Record<string, string>, body: unknown): string 
   return url;
 }
 
+/**
+ * The request as a Foundry `cast rpc` command. `--raw` takes the params as one JSON array, the
+ * same value the curl sample sends, so one form covers string, number and object params.
+ */
+export function castRpcCommand(url: string, body: unknown): string {
+  const { method, params } = (body ?? {}) as { method?: unknown; params?: unknown };
+  if (typeof method !== 'string') {
+    throw new Error('A cast rpc sample needs a JSON-RPC request body, and this one has no method.');
+  }
+  return [`cast rpc ${method} --raw '${JSON.stringify(params ?? [])}'`, `  --rpc-url ${url}`].join(
+    ' \\\n',
+  );
+}
+
 const ENV = {
   typescript: (name: string) => `process.env.${name}!`,
   rust: (name: string) => `std::env::var("${name}")?`,

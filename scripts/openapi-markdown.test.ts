@@ -32,6 +32,18 @@ test('the curl example targets the URL of the method, not the first server', asy
   assert.match(da, /curl -X POST \$DA_SERVER_URL \\/);
 });
 
+test('the cast example sends the same params to the URL of the method', async () => {
+  const arb1 = await openapiPageMarkdown(SCHEMA, 'arb_getRawBlockMetadata');
+  assert.ok(
+    arb1.includes(
+      'cast rpc arb_getRawBlockMetadata --raw \'["latest","latest"]\' \\\n' +
+        '  --rpc-url https://arb1.arbitrum.io/rpc',
+    ),
+  );
+  const da = await openapiPageMarkdown(SCHEMA, 'daprovider_store');
+  assert.match(da, /cast rpc daprovider_store --raw '.*' \\\n {2}--rpc-url \$DA_SERVER_URL/);
+});
+
 test('the errors table lists the codes and messages of the method', async () => {
   const md = await openapiPageMarkdown(SCHEMA, 'eth_sendRawTransactionConditional');
   assert.match(md, /## Errors\n\n\| Code \| Message \| When \|/);

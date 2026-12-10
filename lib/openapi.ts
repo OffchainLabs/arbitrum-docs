@@ -1,5 +1,6 @@
 import { createOpenAPI } from 'fumadocs-openapi/server';
 
+import { castRpcCommand } from './json-rpc-request-url.ts';
 import { methodTypes } from './json-rpc-types.ts';
 
 // Server-only. The JSON-RPC reference spike: one OpenAPI 3.1 document, one fake path per method.
@@ -74,5 +75,6 @@ export async function openapiPageMarkdown(schemaId: string, slug: string): Promi
     `  -d '${JSON.stringify(request)}'`,
     '```',
   );
+  lines.push('', '```bash', castRpcCommand(server, request), '```');
   return lines.join('\n');
 }

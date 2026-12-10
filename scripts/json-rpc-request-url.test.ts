@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { requestUrl, urlExpression } from '../lib/json-rpc-request-url.ts';
+import { castRpcCommand, requestUrl, urlExpression } from '../lib/json-rpc-request-url.ts';
 
 const URLS = {
   arb_getRawBlockMetadata: 'https://arb1.arbitrum.io/rpc',
@@ -48,6 +48,38 @@ test('reads a $NAME placeholder from the environment in each language', () => {
 test('throws for a placeholder that is not a plain $NAME', () => {
   assert.throws(() => urlExpression('$nitro-url', 'typescript'), /\$nitro-url/);
   assert.throws(() => urlExpression('${NITRO_RPC_URL}', 'rust'), /NITRO_RPC_URL/);
+});
+
+test('builds a cast rpc command with the params as one raw JSON array', () => {
+  assert.equal(
+    castRpcCommand('https://arb1.arbitrum.io/rpc', {
+      method: 'arb_getRawBlockMetadata',
+      params: ['latest', 'latest'],
+    }),
+    'cast rpc arb_getRawBlockMetadata --raw \'["latest","latest"]\' \\\n' +
+      '  --rpc-url https://arb1.arbitrum.io/rpc',
+  );
+});
+
+test('keeps a $NAME placeholder as the cast rpc URL', () => {
+  const command = castRpcCommand('$NITRO_RPC_URL', { method: 'arb_write', params: [] });
+  assert.match(command, /--rpc-url \$NITRO_RPC_URL$/);
+});
+
+test('writes object params of a cast rpc command as JSON', () => {
+  const command = castRpcCommand('$NITRO_RPC_URL', {
+    method: 'eth_sendRawTransactionConditional',
+    params: ['0x01', { timestampMax: 5 }],
+  });
+  assert.match(command, /--raw '\["0x01",\{"timestampMax":5\}\]' /);
+});
+
+test('sends an empty array when the cast rpc request has no params', () => {
+  assert.match(castRpcCommand('$DA_SERVER_URL', { method: 'das_healthCheck' }), /--raw '\[\]' /);
+});
+
+test('throws for a cast rpc body with no method', () => {
+  assert.throws(() => castRpcCommand('$NITRO_RPC_URL', {}), /no method/);
 });
 
 test('request-urls.json matches x-arbitrum-request-url in the OpenAPI document', () => {

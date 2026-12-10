@@ -47,3 +47,10 @@ test('the request sample comes before the Params section', async () => {
   assert.ok(sample && params);
   assert.ok(sample.y + sample.height <= params.y);
 });
+
+test('the cast tab shows a cast rpc command for the method', async () => {
+  await page.getByRole('tab', { name: 'cast', exact: true }).click();
+  const command = await page.getByRole('tabpanel', { name: 'cast' }).locator('pre').innerText();
+  assert.match(command, /^cast rpc arb_getRawBlockMetadata --raw '\["latest","latest"\]'/);
+  assert.match(command, /--rpc-url https:\/\/arb1\.arbitrum\.io\/rpc$/);
+});
