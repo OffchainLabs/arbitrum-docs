@@ -1,0 +1,10 @@
+gradient: 'linear-gradient(180deg, #000000 0%, #ffffff 100%)'
+connector: '#999999'
+active: '#ffffff'
+focus: '#ffffff'
+chip: '#dddddd'
+ink: '#222222'
+badge: '#777777'
+badgeText: '#000000'
+font: sans-serif
+dimmed: 0.35

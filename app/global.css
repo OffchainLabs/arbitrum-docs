@@ -43,6 +43,20 @@
   --text-shadow-cyan-glow: 0 0 6px rgb(16 225 255 / 0.8);
   /* FK Screamer, for the home hero heading. */
   --font-display: var(--font-fk-screamer), var(--font-sans);
+  /* The flow map: the current step's edges move along their route. */
+  --animate-flow-dash: flow-dash 0.9s linear infinite;
+  @keyframes flow-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  /* The flow map: the detail trigger pulses until the reader opens a detail. */
+  --animate-flow-blink: flow-blink 0.8s ease-in-out infinite alternate;
+  @keyframes flow-blink {
+    to {
+      opacity: 0.45;
+    }
+  }
 }
 
 .dark {
@@ -249,6 +263,220 @@ h3:has(> button[data-state]) {
 /* The TOC links carry `prose`, and the sidebar is `text-sm`; both rails are 13px. */
 :is(#nd-toc .prose, [data-toc-popover-content] .prose, #nd-sidebar) {
   @apply text-[0.8125rem]/[1.5];
+}
+
+/* From `xl`, a page with a flow diagram (components/widgets/FlowDiagram/index.tsx) shows no TOC,
+   and the diagram takes the TOC column. The column stays in the grid, so the page text keeps its
+   width. An open AI chat panel fills that column: the diagram then keeps the text width. */
+@variant xl {
+  #nd-notebook-layout:has([data-flow-diagram]) #nd-toc {
+    display: none;
+  }
+
+  [data-flow-diagram] {
+    --flow-extra: calc(var(--fd-toc-width, 0px) - var(--fd-ai-chat-col, 0px) * 1000);
+    width: calc(100% + clamp(0px, var(--flow-extra), var(--fd-toc-width, 0px)));
+    max-width: none;
+  }
+}
+
+/* The flow map (components/widgets/FlowDiagram/FlowDiagram.tsx) fills the width of its frame
+   between the Back and Next arrows. `--map-ratio` is the map's width over its height, set per flow.
+   Stacked: the step strip sits under the map and its key, and never covers them; on a short screen
+   the reader scrolls down to it. The map never draws narrower than 820px, where its 14-unit titles are 10px; a narrower
+   widget scrolls the map sideways. Beside: in a widget of 1080px or more on a screen under 920px
+   tall, the step strip is a 290px column beside the map, so it covers nothing, and the map's floor
+   is 720px. Full screen has no site header over it, and is beside from 1080px at any height, since
+   the map then fills the screen width before its height. */
+[data-flow-map] {
+  --map-top: calc(var(--fd-docs-row-3, 56px) + 16px + 64px);
+}
+
+[data-flow-map][data-full-screen] {
+  --map-top: calc(16px + 64px);
+}
+
+/* On the page the frame is a row: Back, the map, Next. The arrows sit against the map's two sides
+   and the map gives them their width, down to its floor. In a narrower widget the map scrolls
+   sideways under the arrows, which stick to the edges of the frame. */
+[data-flow-map]:not([data-full-screen]) [data-map-frame] {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+}
+
+[data-map-svg] {
+  flex: 1 1 0;
+  min-width: 820px;
+}
+
+[data-flow-map]:not([data-full-screen]) [data-map-svg] {
+  margin-inline: 0;
+}
+
+@container (min-width: 1080px) {
+  @media (max-height: 919px) {
+    [data-map-body] {
+      grid-template-columns: minmax(0, 1fr) 290px;
+    }
+
+    [data-map-body] [data-map-below] {
+      grid-column: 1 / -1;
+    }
+
+    [data-map-svg] {
+      min-width: 720px;
+    }
+
+    [data-step-panel] {
+      align-self: start;
+    }
+
+    [data-step-panel] [data-step-detail] {
+      max-height: calc(100svh - var(--map-top) - 96px);
+    }
+  }
+}
+
+/* Full screen fits the screen and never scrolls, and keeps everything the page shows. Under the path
+   tabs, a caption with the current step's summary sits over the map, which takes the height left,
+   scaled to fit (the frame is a size container). Beside them, a panel holds the step controls, then
+   one scroll area with the step text, the finality track and the step list. The key runs along the
+   bottom of the map.
+   From a 900px widget the panel is a column from 340px to 440px wide, 26% of the widget; on a
+   landscape phone, 240px. Narrower, it sits under the map and key, and the map takes three fifths of the
+   height left, scrolling sideways when that is narrower than the 720px floor (the side layout's). */
+[data-flow-map][data-full-screen] > [role='tabpanel'] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The SVG's nearest container is its frame, so the widget-width choices reach it as variables. */
+[data-full-screen] [data-map-body] {
+  --map-floor: 720px;
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+[data-full-screen] [data-map-body] > figure {
+  grid-row: 1;
+  grid-column: 1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  min-height: 0;
+}
+
+[data-full-screen] [data-map-key] {
+  grid-row: 3;
+}
+
+/* Row 2 even when a landscape phone hides the caption, so the map never takes an auto row. The
+   stage holds the frame and what floats over it; the frame fills it. */
+[data-full-screen] [data-map-stage] {
+  display: grid;
+  grid-row: 2;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+[data-full-screen] [data-map-frame] {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+[data-full-screen] [data-map-svg] {
+  /* 2.75rem: the controls column on the map's right, which holds the full screen button. */
+  width: min(calc(100cqh * var(--map-ratio)), calc(max(var(--map-floor), 100cqw) - 2.75rem));
+  min-width: 0;
+  flex: none;
+}
+
+[data-full-screen] [data-map-side] {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+[data-full-screen] [data-step-panel] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+}
+
+/* Two rows: the counter and Whole flow, then Back and Next, equal and easy to hit. */
+[data-full-screen] [data-step-panel] nav {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+[data-full-screen] [data-step-whole] {
+  justify-self: end;
+}
+
+[data-full-screen] :is([data-step-back], [data-step-next]) {
+  padding-block: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+/* The one scroll area. Relative, so the step list's sr-only spans scroll and clip with it rather
+   than with the fixed widget. */
+[data-full-screen] [data-step-panel] [data-step-detail] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  overscroll-behavior: contain;
+}
+
+/* One column of steps in the panel, at any widget width. */
+[data-full-screen] [data-step-list] {
+  display: grid;
+  columns: auto;
+}
+
+@container (min-width: 900px) {
+  [data-full-screen] [data-map-body] {
+    --map-floor: 0px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26cqi, 440px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-full-screen] [data-map-side] {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* No height to spare for the caption, which repeats the panel. */
+  [data-full-screen] [data-step-caption] {
+    display: none;
+  }
+
+  [data-full-screen] [data-map-body] {
+    --map-floor: 0px;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-full-screen] [data-map-side] {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 /* Fumadocs tints the current page `bg-fd-primary/10`, which leaves the 13px blue label at 4.31:1
