@@ -16,8 +16,8 @@ import { ReferenceList } from '@/components/mdx/ReferenceList';
 import { Term } from '@/components/mdx/Term';
 import { Var } from '@/components/mdx/Var';
 import { EdgeChallengeFlow } from '@/components/widgets/EdgeChallengeFlow';
-import { OpenAPIPage } from '@/components/widgets/OpenAPIPage';
 import { FlowDiagram } from '@/components/widgets/FlowDiagram';
+import { OpenAPIPage } from '@/components/widgets/OpenAPIPage';
 import {
   ChecklistItem,
   ConfigGuidance,
