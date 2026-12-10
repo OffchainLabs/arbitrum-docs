@@ -22,7 +22,7 @@ import type { MethodTypes } from '@/lib/json-rpc-types';
 const codeUsages = createCodeUsageGeneratorRegistry();
 codeUsages.add('jsonrpc-curl', {
   lang: 'bash',
-  label: 'JSON-RPC cURL',
+  label: 'cURL',
   generate: (data) =>
     [
       `curl -X POST ${requestUrl(requestUrls, data.body)}`,

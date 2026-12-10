@@ -54,3 +54,8 @@ test('the cast tab shows a cast rpc command for the method', async () => {
   assert.match(command, /^cast rpc arb_getRawBlockMetadata --raw '\["latest","latest"\]'/);
   assert.match(command, /--rpc-url https:\/\/arb1\.arbitrum\.io\/rpc$/);
 });
+
+test('the curl tab is named after the tool, like the other tabs', async () => {
+  assert.equal(await page.getByRole('tab', { name: 'cURL', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('tab', { name: /JSON-RPC/ }).count(), 0);
+});
