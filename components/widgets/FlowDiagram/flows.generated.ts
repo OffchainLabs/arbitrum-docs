@@ -837,8 +837,8 @@ export const transactionSubmission: Flow = {
       kind: 'precompile',
       chain: 'child',
       docs: {
-        href: '/arbitrum-essentials/precompiles/reference',
-        previewUrl: '/preview/arbitrum-essentials/precompiles/reference/preview.json',
+        href: '/arbitrum-essentials/precompiles',
+        previewUrl: '/preview/arbitrum-essentials/precompiles/preview.json',
       },
       runs: 'Every node: it is built into ArbOS at address 0x6E',
       card: {

@@ -327,10 +327,12 @@ root-absolute. A missing include is reported as a finding with the including pag
 the `<include>`, and the other findings for that page still print. Writers find partials by
 browsing `content/partials/`; there is no catalog.
 
-Three partials are generated and carry a do-not-edit comment: `content/partials/precompile-tables/`
-(`pnpm precompiles:generate`), `_reference-arbitrum-contract-addresses-partial.mdx`
-(`pnpm contracts:generate`, from the `@arbitrum/sdk` network registry plus
-`scripts/data/contract-addresses.data.ts`) and `_reference-gas-target-partial.mdx`
+Four partials are generated and carry a do-not-edit comment: `content/partials/precompile-tables/`
+(`pnpm precompiles:generate`), `_reference-arbitrum-contract-addresses-partial.mdx` and
+`_reference-canonical-factory-contracts-partial.mdx` (`pnpm contracts:generate`, from the
+`@arbitrum/sdk` network registry, the snapshot `scripts/data/contract-addresses.json` that
+`pnpm contracts:fetch` writes, and `scripts/data/contract-addresses.data.ts`) and
+`_reference-gas-target-partial.mdx`
 (`pnpm gas-target:generate`, from the snapshot `scripts/data/gas-target.json` that
 `pnpm gas-target:fetch` reads from the `ArbGasInfo` precompile). Edit the generator or its data,
 never the output. Every address is EIP-55 checksummed, because `<AEL>` throws on a bad checksum.
@@ -1364,7 +1366,7 @@ CSS depends on Fumadocs' header DOM (see [Theme](#theme)).
 | `test`             | Every `scripts/**/*.test.ts` and `eslint/**/*.test.ts` suite: the content rules on their fixtures, the sidebar and redirect tests, the frozen master-route fixture (`scripts/data/master-routes.json`), no `'use client'` module reaching `lib/source`, no `next/font/google` import; then vitest over the analytics consent suites in `lib/*.test.ts` |
 | `vars:check`       | The announcement banner keys in `content/vars.json` are valid                                                                                                                                                                                                                                                                                          |
 | `references:check` | Every glossary entry has an `id`, ids are unique, and no partial holding a `<Term>` is ESM-imported                                                                                                                                                                                                                                                    |
-| `contracts:check`  | The contract-address partial matches `@arbitrum/sdk` and its data file                                                                                                                                                                                                                                                                                 |
+| `contracts:check`  | The two contract-address partials match `@arbitrum/sdk`, the snapshot and the data file                                                                                                                                                                                                                                                                |
 | `gas-target:check` | The gas-target partial matches its `scripts/data/gas-target.json` snapshot; offline, CI never calls an RPC                                                                                                                                                                                                                                             |
 | `diagrams:check`   | `flows.generated.ts` and the generated SVGs match the sources in `diagrams/`; offline                                                                                                                                                                                                                                                                  |
 | `faq:check`        | The six FAQ partials match their `content/faq/*.json` snapshots                                                                                                                                                                                                                                                                                        |
@@ -1453,7 +1455,8 @@ Only `faq:check`, `gas-target:check` and `diagrams:check` are also CI gates. Fou
 | `pnpm move-doc <from> <to>`             | Moves a page, see [Redirects](#redirects)                                                                                                                                                                                                                                                                                                                                                                                            |
 | `pnpm nitro:check-release [--to <tag>]` | Reports a newer Nitro release and a stale go-ethereum or nitro-contracts submodule pin, verifies every `nitroPathTo*` pin, Nitro source link and code path of the Nitro flow widget at the pinned tag (contracts paths at the contracts commit), writes nothing; `--to <tag>` is the only writer: it bumps the pinned release, the node image and the marked image tags to that tag, or repairs the submodule pins at the pinned tag |
 | `pnpm precompiles:generate` / `:check`  | Precompile tables from the pinned Nitro refs (fetches from GitHub); upstream doc comments, signatures and event names are escaped, never interpolated as MDX                                                                                                                                                                                                                                                                         |
-| `pnpm contracts:generate`               | The contract-address partial                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pnpm contracts:fetch`                  | The snapshot `scripts/data/contract-addresses.json`: rollup, core proxy admin and fraud-proof contracts from the parent chains (public RPCs), factory addresses from the Chain SDK repository (no credentials)                                                                                                                                                                                                                       |
+| `pnpm contracts:generate`               | The two contract-address partials from `@arbitrum/sdk`, the snapshot and the data file; offline                                                                                                                                                                                                                                                                                                                                      |
 | `pnpm cli:generate` / `:check`          | The Nitro CLI flags page from the pinned tag's Go source                                                                                                                                                                                                                                                                                                                                                                             |
 | `pnpm stylus:generate` / `:check`       | The Stylus by Example pages from `offchainlabs/stylus-by-example` at the commit pinned as `repoRef` in `scripts/data/stylus-examples.data.ts` (fetches from GitHub, or reads `--source-path`)                                                                                                                                                                                                                                        |
 | `pnpm edge-challenge:fetch`             | The BoLD challenge snapshot from Arbitrum Sepolia                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -1480,6 +1483,14 @@ partial changed. It is the only place the token is used; `faq:check` in CI is of
 08:00 UTC against the three public RPCs, and opens `automated/gas-target-refresh` as a PR when the
 snapshot or the partial changed. It is the only place an RPC is called; `gas-target:check` in CI
 is offline.
+
+`contract-addresses-refresh.yml` runs `contracts:fetch` and `contracts:generate` every Monday at
+08:00 UTC, and opens `automated/contract-addresses-refresh` as a PR when the snapshot or a partial
+changed. The fetch reads the rollup from the Bridge, the core proxy admin from the Bridge's
+EIP-1967 admin slot, and the fraud-proof contracts from the rollup, on each parent chain. It reads
+the canonical factory addresses from the latest version file under `src/contracts/` in
+`OffchainLabs/arbitrum-chain-sdk`, because no contract points to them. `contracts:check` in CI is
+offline.
 
 ### Generated pages
 

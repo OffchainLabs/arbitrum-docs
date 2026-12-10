@@ -15,7 +15,7 @@ There are two parties a user pays when submitting a transaction:
 
 The parent chain component is the product of the <Term id="transaction">transaction</Term>'s estimated contribution to its <Term id="batch">batch</Term>'s size—computed using [Brotli](/how-arbitrum-works/deep-dives/batchposter) on the transaction alone—and the child chain's view of the parent chain data price. This value dynamically adjusts over time to ensure the batch poster is ultimately fairly compensated.
 
-The child chain component consists of the traditional fees <Term id="geth">Geth</Term> would pay to bonders in a vanilla parent chain, such as the computation and storage charges that apply to the [<Term id="state-transition-function">State Transition Function</Term> (STF)](/how-arbitrum-works/deep-dives/stf). [<Term id="arbos">ArbOS</Term>](/how-arbitrum-works/deep-dives/arbos) charges additional fees for executing its child-chain-specific [precompiles](/arbitrum-essentials/precompiles/overview), whose fees are dynamically priced based on the resources used during execution.
+The child chain component consists of the traditional fees <Term id="geth">Geth</Term> would pay to bonders in a vanilla parent chain, such as the computation and storage charges that apply to the [<Term id="state-transition-function">State Transition Function</Term> (STF)](/how-arbitrum-works/deep-dives/stf). [<Term id="arbos">ArbOS</Term>](/how-arbitrum-works/deep-dives/arbos) charges additional fees for executing its child-chain-specific [precompiles](/arbitrum-essentials/precompiles), whose fees are dynamically priced based on the resources used during execution.
 
 The following sections detail how parent and child chain fees are calculated. For a practical guide on estimating gas for your transactions, see [How to estimate gas in Arbitrum](/arbitrum-essentials/how-to-estimate-gas).
 
@@ -178,7 +178,7 @@ The parent chain pricer also records the total number of "data units" (the sum o
 
 ## Child chain gas pricing
 
-The child chain gas price on a given <Term id="arbitrum-chain">Arbitrum chain</Term> has a set floor, which can be queried via [`ArbGasInfo`](/arbitrum-essentials/precompiles/reference#arbgasinfo)'s `getMinimumGasPrice` method.
+The child chain gas price on a given <Term id="arbitrum-chain">Arbitrum chain</Term> has a set floor, which can be queried via [`ArbGasInfo`](/arbitrum-essentials/precompiles#arbgasinfo)'s `getMinimumGasPrice` method.
 
 ### Estimating child chain gas
 
@@ -204,7 +204,7 @@ For more details on how gas targets affect chain security and validator assumpti
 
 Whether a tip does anything depends on the chain's <Term id="transaction-ordering-policy">transaction ordering policy</Term> and on whether the chain collects tips at all. Today, the only ordering policy that uses tips to define order is PGA. Two settings control this, and a chain needs both before a tip changes anything:
 
-1. **Tip collection.** ArbOS 61 added `setCollectTips` on the [`ArbOwner` precompile](/arbitrum-essentials/precompiles/reference#arbowner). It ships disabled. Until a chain owner enables it, the chain ignores the tip and the sender pays the basefee alone.
+1. **Tip collection.** ArbOS 61 added `setCollectTips` on the [`ArbOwner` precompile](/arbitrum-essentials/precompiles#arbowner). It ships disabled. Until a chain owner enables it, the chain ignores the tip and the sender pays the basefee alone.
 2. **Ordering that reads the tip.** The sequencer must run an ordering policy that sorts on the `PriorityFee` field.
 
 That gives three outcomes:
@@ -222,9 +222,9 @@ Under PGA, the sequencer keys its priority queue on the <Term id="priority-fee">
 
 When a transaction schedules another, the cost of the subsequent transaction's execution [will be included](https://github.com/OffchainLabs/go-ethereum/blob/d52739e6d54f2ea06146fdc44947af3488b89082/internal/ethapi/api.go#L999) in the gas estimation via the node's RPC. A transaction's gas estimate can only be found if all the transactions succeed at a given gas limit. This is especially important when working with retryables and scheduling redeem attempts.
 
-Because a call to [`redeem`](/arbitrum-essentials/precompiles/reference#arbretryabletx) donates all of the call's gas, doing multiple calls requires limiting the amount of gas provided to each subcall. Otherwise, the first will take all the gas and force the second to fail, irrespective of the estimation's gas limit.
+Because a call to [`redeem`](/arbitrum-essentials/precompiles#arbretryabletx) donates all of the call's gas, doing multiple calls requires limiting the amount of gas provided to each subcall. Otherwise, the first will take all the gas and force the second to fail, irrespective of the estimation's gas limit.
 
-Gas estimation for retryable submissions is possible via the [`NodeInterface`](/arbitrum-essentials/nodeinterface/reference) and similarly requires the auto-redeem attempt to succeed.
+Gas estimation for retryable submissions is possible via the [`NodeInterface`](/arbitrum-essentials/nodeinterface) and similarly requires the auto-redeem attempt to succeed.
 
 ### The gas target
 
@@ -256,7 +256,7 @@ Now the pricer pays out the allocated funds to cover the rewards due and the amo
 
 ### Getting parent chain fee info
 
-The parent chain gas basefee can be queried via [`ArbGasInfo.getL1BaseFeeEstimate`](/arbitrum-essentials/precompiles/reference#arbgasinfo). To estimate the parent chain fee a transaction will use, call [`NodeInterface.gasEstimateComponents()`](/arbitrum-essentials/nodeinterface/reference) or [`NodeInterface.gasEstimateL1Component()`](/arbitrum-essentials/nodeinterface/reference).
+The parent chain gas basefee can be queried via [`ArbGasInfo.getL1BaseFeeEstimate`](/arbitrum-essentials/precompiles#arbgasinfo). To estimate the parent chain fee a transaction will use, call [`NodeInterface.gasEstimateComponents()`](/arbitrum-essentials/nodeinterface) or [`NodeInterface.gasEstimateL1Component()`](/arbitrum-essentials/nodeinterface).
 
 Arbitrum transaction receipts include a `gasUsedForL1` field that shows the amount of gas used on the parent chain, in units of the child chain's gas.
 

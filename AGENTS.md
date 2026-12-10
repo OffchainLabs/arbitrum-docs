@@ -51,7 +51,7 @@ pnpm audit             # no advisory in the lockfile beyond auditConfig.ignoreGh
 pnpm lint              # ESLint over content/: MDX that renders wrong, every <Var> and <Term> resolving, the page frontmatter schema
 pnpm vars:check        # the announcement banner keys in content/vars.json are valid
 pnpm references:check  # glossary ids are present and unique; no partial holding a <Term> is ESM-imported
-pnpm contracts:check   # the contract-address partial is current
+pnpm contracts:check   # the two contract-address partials are current
 pnpm gas-target:check  # the gas-target partial matches scripts/data/gas-target.json
 pnpm faq:check         # the six FAQ partials match content/faq/*.json
 pnpm check-links       # internal links and #fragments resolve
@@ -61,7 +61,8 @@ pnpm format:check      # prettier (pnpm format writes)
 pnpm move-doc <from> <to> [--dry-run]  # move a page, rewrite links, update meta.json, add a redirect
 pnpm nitro:check-release               # report a newer Nitro release and stale pins, verify paths; --to <tag> is the only writer
 pnpm precompiles:generate              # precompile tables (:check compares)
-pnpm contracts:generate                # contract-address partial
+pnpm contracts:fetch                   # contract-address snapshot from the parent chains and the Chain SDK repo; then contracts:generate
+pnpm contracts:generate                # the two contract-address partials from the snapshot (:check compares)
 pnpm cli:generate                      # Nitro CLI flags page (:check compares)
 pnpm stylus:generate                   # Stylus by Example pages (:check compares)
 pnpm edge-challenge:fetch              # BoLD challenge snapshot in public/data/
