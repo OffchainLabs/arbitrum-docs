@@ -43,7 +43,7 @@ On RPC calls that return transactions, the following fields are added to the ret
 
 ## Arbitrum specific `eth` JSON-RPC additions
 
-- `eth_sendRawTransactionConditional` submits a raw signed transaction with extra preconditions that the sequencer must verify before accepting it. If any condition fails, the transaction is rejected with JSON-RPC error -32003 (rejected).
+- `eth_sendRawTransactionConditional` submits a raw signed transaction with extra preconditions that the sequencer must verify before accepting it. If any condition fails, the transaction is rejected with JSON-RPC error -32003 (rejected). For the parameters and the response, see [`eth_sendRawTransactionConditional`](/json-rpc-spike/eth_sendRawTransactionConditional).
 
 <Callout type="warn" title="Deprecated">
 
@@ -57,7 +57,7 @@ Offchain plans to disable `eth_sendRawTransactionConditional` at the Arbitrum On
 | `blockNumberMin` / `blockNumberMax` | L1 block-number window the transaction is valid.                                                                                                                                          |
 | `timestampMin` / `timestampMax`     | L2 timestamp window.                                                                                                                                                                      |
 
-- `eth_sendRawTransactionSync` submits a raw signed transaction and returns its receipt, or an error if a timeout fires first. Today the node returns the full receipt after the block is complete. A change rolling out to Arbitrum Sepolia first, then Arbitrum One, returns the receipt as soon as the sequencer executes the transaction. That receipt's `blockHash` is zero, because the block isn't complete yet. The early receipt needs a node that runs Nitro 3.13.x with `--execution.rpc.tx-sync-forward=true` set. As a result, the method doesn't comply with [EIP-7966](https://eips.ethereum.org/EIPS/eip-7966), the Ethereum Improvement Proposal that defines it. For how it compares with `eth_sendRawTransaction`, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission).
+- `eth_sendRawTransactionSync` submits a raw signed transaction and returns its receipt, or an error if a timeout fires first. Today the node returns the full receipt after the block is complete. A change rolling out to Arbitrum Sepolia first, then Arbitrum One, returns the receipt as soon as the sequencer executes the transaction. That receipt's `blockHash` is zero, because the block isn't complete yet. The early receipt needs a node that runs Nitro 3.13.x with `--execution.rpc.tx-sync-forward=true` set. As a result, the method doesn't comply with [EIP-7966](https://eips.ethereum.org/EIPS/eip-7966), the Ethereum Improvement Proposal that defines it. For how it compares with `eth_sendRawTransaction`, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission). For the parameters and the response, see [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync).
 
 ### Existing fields with different behavior
 
