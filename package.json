@@ -24,7 +24,10 @@
     "vars:check": "node scripts/vars-check.ts",
     "cli:check": "node scripts/generate-cli-reference.ts --check",
     "cli:generate": "node scripts/generate-cli-reference.ts",
+    "contracts:fetch": "node scripts/contract-addresses-fetch.ts",
     "contracts:generate": "node scripts/generate-contract-addresses.ts",
+    "diagrams:check": "node scripts/generate-diagrams.ts --check",
+    "diagrams:generate": "node scripts/generate-diagrams.ts",
     "edge-challenge:fetch": "node scripts/fetch-edge-challenge-data.ts",
     "faq:check": "node scripts/generate-faq.ts --check",
     "faq:fetch": "node scripts/faq-fetch.ts",
@@ -128,6 +131,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vfile": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "yaml": "2.9.1"
   }
 }

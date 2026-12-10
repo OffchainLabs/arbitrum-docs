@@ -1,0 +1,25 @@
+# The form values the widget and the static SVG share. Per-lane and per-kind colors are in
+# project.yaml. Every key is required, and an unknown key fails.
+# The widget canvas background: the site navy (--color-arbitrum-navy) into a deep blue, dark enough
+# that the site blue boxes, the stone contracts and the cyan badges all stand out on it.
+gradient: 'linear-gradient(180deg, #05163d 0%, #0a2a66 100%)'
+# Widget: an inactive edge and its arrowhead, the step bar border, the key swatch outline. 6.3:1 on
+# the darkest end of the gradient.
+connector: '#8fb3e6'
+# Widget: an active edge, the border of an active box and of the Next button.
+active: '#eaf5ff'
+# Widget: the focus ring on the canvas controls: the site's dark mode ring (--color-arbitrum-cyan),
+# 9.4:1 on `chip`. The light mode ring, #016be5, has about 3:1.
+focus: '#10e1ff'
+# Both: the background of an edge label, a band name, the key and the step bar.
+chip: '#0e2552'
+# Both: the text on `chip`. The SVG also draws its arrows and key text in it.
+ink: '#eaf5ff'
+# Widget: the step number badges on the map, and the glow around a lit part.
+# The site cyan, with navy text at 11:1.
+badge: '#10e1ff'
+badgeText: '#05163d'
+# Both: every label.
+font: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+# Widget: the opacity of an inactive box and edge.
+dimmed: 0.35
