@@ -367,14 +367,29 @@ function ResultFields({ operation }: { operation: OperationObject }) {
   );
 }
 
-/** The method's Go signature and the structs it uses, copied from the pinned Nitro source. */
+/**
+ * The method's Go signature and the structs it uses, copied from the pinned Nitro source, under
+ * a link to the method's line in that source. The generator writes the link as `externalDocs`,
+ * with the file and line of its description between backticks.
+ */
 function GoDefinition({ operation }: { operation: OperationObject }) {
   const code = typesOf(operation)?.go;
   if (!code) return null;
+  const source = operation.externalDocs;
+  const [version, location] = source?.description?.split('`') ?? [];
 
   return (
     <section className="mt-10">
       <h2 id="go-definition">Go definition</h2>
+      {source ? (
+        <p>
+          Source:{' '}
+          <a href={source.url}>
+            {version}
+            <code>{location}</code>
+          </a>
+        </p>
+      ) : null}
       <NumberedCodeBlock lang="go" code={code} />
     </section>
   );

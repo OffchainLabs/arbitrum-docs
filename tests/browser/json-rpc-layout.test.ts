@@ -59,3 +59,12 @@ test('the curl tab is named after the tool, like the other tabs', async () => {
   assert.equal(await page.getByRole('tab', { name: 'cURL', exact: true }).count(), 1);
   assert.equal(await page.getByRole('tab', { name: /JSON-RPC/ }).count(), 0);
 });
+
+test('the Go definition links to the method in the pinned Nitro source', async () => {
+  const link = page.locator('section:has(> #go-definition) > p > a');
+  assert.match(
+    (await link.getAttribute('href')) ?? '',
+    /^https:\/\/github\.com\/OffchainLabs\/nitro\/blob\/v[\d.]+\/execution\/gethexec\/api\.go#L\d+$/,
+  );
+  assert.match(await link.innerText(), /^nitro v[\d.]+ execution\/gethexec\/api\.go:\d+$/);
+});
