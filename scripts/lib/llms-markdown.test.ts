@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import { VFile } from 'vfile';
 
 import { EXPLORER_ROOTS, remarkLlmsMarkdown } from '../../lib/llms-markdown.ts';
+import { expandSectionCards, sectionCardsMarker } from '../../lib/section-cards.ts';
 
 const VARS = { minBond: '3600', rpc: 'https://arb1.example' };
 
@@ -26,7 +27,8 @@ async function mirror(
   return String(file.data.markdown);
 }
 
-const NO_JSX = /<(Var|Term|Callout|AEL|Card|Cards|Accordion|Accordions|Tab|Tabs|ImageZoom|Step)\b/;
+const NO_JSX =
+  /<(Var|Term|Callout|AEL|Card|Cards|SectionCards|Accordion|Accordions|Tab|Tabs|ImageZoom|Step)\b/;
 
 test('Var becomes its value, also inside a table cell', async () => {
   const out = await mirror(
@@ -121,6 +123,38 @@ test('Cards become a link list and a lone Card a link line', async () => {
   );
   assert.match(out, /^\[Alone\]\(https:\/\/example\.com\)$/m);
   assert.doesNotMatch(out, NO_JSX);
+});
+
+test('SectionCards becomes a marker for the generated cards, then its own cards', async () => {
+  const bare = await mirror('Intro.\n\n<SectionCards />\n\nEnd.\n');
+  assert.equal(bare.trim(), `Intro.\n\n${sectionCardsMarker([])}\n\nEnd.`);
+
+  const out = await mirror(
+    [
+      '<SectionCards>',
+      '  <Card title="Bond" description="Set the bond." href="/chain-config/bond" />',
+      '  <Card title="Blobs" href="/chain-config/blobs" />',
+      '</SectionCards>',
+      '',
+    ].join('\n'),
+  );
+  assert.equal(
+    out.trim(),
+    [
+      sectionCardsMarker(['/chain-config/bond', '/chain-config/blobs']),
+      '* [Bond](/chain-config/bond): Set the bond.',
+      '* [Blobs](/chain-config/blobs)',
+    ].join('\n'),
+  );
+  assert.doesNotMatch(out, NO_JSX);
+  assert.equal(
+    expandSectionCards(out, () => [{ title: 'Monitor', href: '/operate/monitoring' }]).trim(),
+    [
+      '* [Monitor](/operate/monitoring)',
+      '* [Bond](/chain-config/bond): Set the bond.',
+      '* [Blobs](/chain-config/blobs)',
+    ].join('\n'),
+  );
 });
 
 test('AEL becomes an explorer link to the full address', async () => {

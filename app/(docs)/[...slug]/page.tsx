@@ -71,11 +71,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
         <RequestUpdateLink pageUrl={page.url} />
       </div>
       <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            a: createRelativeLink(source, page),
-          })}
-        />
+        <MDX components={getMDXComponents({ a: createRelativeLink(source, page) }, page.url)} />
       </DocsBody>
       <Feedback onSendAction={onPageFeedbackAction} />
     </DocsPage>

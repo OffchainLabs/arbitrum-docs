@@ -2,6 +2,7 @@ import { docs } from 'collections/dynamic';
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 
+import { expandSectionCards, sectionCards } from './section-cards.ts';
 import { docsContentRoute, docsImageRoute, docsPreviewRoute, docsRoute } from './shared';
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
@@ -51,8 +52,21 @@ export function getPagePreviewUrl(page: (typeof source)['$inferPage']) {
   };
 }
 
+/** The cards `<SectionCards>` generates on the section landing page at `pageUrl`. */
+export function getSectionCards(pageUrl: string, authoredHrefs: readonly string[]) {
+  return sectionCards(
+    source.pageTree.children,
+    pageUrl,
+    (url) => source.getPageByHref(url)?.page.data,
+    authoredHrefs,
+  );
+}
+
 export async function getLLMText(page: (typeof source)['$inferPage']) {
-  const processed = await page.data.getText('processed');
+  // `<SectionCards>` leaves a marker in the stored markdown; the sidebar is only known here.
+  const processed = expandSectionCards(await page.data.getText('processed'), (authoredHrefs) =>
+    getSectionCards(page.url, authoredHrefs),
+  );
 
   return `# ${page.data.title} (${page.url})
 

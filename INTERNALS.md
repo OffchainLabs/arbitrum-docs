@@ -249,6 +249,35 @@ node, on more than one, or outside every root folder. The root overview (`conten
 is excluded with `!index`: it supplies `/index.md` and the LLM overview, while the homepage owns
 HTML at `/`. It runs under `pnpm test`.
 
+### Section landing pages
+
+The `index.mdx` of a section holds `<SectionCards />`, not a hand-written `<Cards>` list. The
+component reads the page tree and renders one card for each direct sidebar child of the section,
+in sidebar order. The `meta.json` files are the one place that decides the cards and their order.
+
+- A page gets a card with its frontmatter `title` and `description`. The card does not use
+  `sidebar_label`.
+- A folder with an `index.mdx` gets the card of that page. A folder with no `index.mdx` gets a card
+  with its sidebar name, no description, and a link to its first page.
+- An `external:[Label](https://…)` entry gets a card with its label. A separator and the section's
+  own index page get no card.
+- A `<Card>` written inside `<SectionCards>…</SectionCards>` renders after the generated cards. Use
+  one for a page that has no generated card: a page outside the section, or a page in a subfolder
+  that has no `index.mdx`. A hand-written card replaces the generated card that has the same
+  `href`, so one can also change the title or description of a card. The card of a subfolder with
+  no `index.mdx` has the `href` of the first page of that subfolder.
+
+`sectionCards()` in `lib/section-cards.ts` computes the list. It imports nothing from
+`lib/source`, so `scripts/lib/section-cards.test.ts` tests it on a fixture tree.
+`getSectionCards()` in `lib/source.ts` calls it with the real tree, for the page and for the
+markdown mirrors. `<SectionCards>` on a page that is not the index page of a sidebar folder throws,
+which fails the build.
+
+Five landing pages keep hand-written `<Cards>`: `get-started`, `stylus`, `oracles`,
+`third-party-docs` and `how-arbitrum-works/priority-gas-auction`. `scripts/sidebar.test.ts` fails
+when any other `index.mdx` under `content/docs/` has a `<Cards>` block or has no `<SectionCards>`.
+The list of the five is `CURATED_LANDING_PAGES` in that file.
+
 ## Page metadata
 
 `generateMetadata` in the docs page emits:
@@ -473,6 +502,10 @@ include `Callout`, `Card`, `Cards` and code blocks) and adds:
   label naming its type, so the type is not conveyed by colour alone.
 - `AEL`, an address explorer link (`components/mdx/AddressExplorerLink.tsx`).
 - `Term`, `ReferenceList` and `Var` from `components/mdx/`.
+- `SectionCards` from `components/mdx/SectionCards.tsx`, the card grid of a section landing page,
+  generated from the sidebar. See [Section landing pages](#section-landing-pages). It is a server
+  component. It needs the URL of the page it is on, so `getMDXComponents` takes that URL as its
+  second argument and `app/(docs)/[...slug]/page.tsx` passes `page.url`.
 - Three widgets under `components/widgets/`, each used by one page and each behind a `next/dynamic`
   boundary in its `index.tsx`: `EdgeChallengeFlow` (BoLD,
   client only), `VendingMachine` (the cupcake demo, which pulls in viem) and the node
@@ -1109,7 +1142,10 @@ site's plugins record through `replaceSource`. `remarkLlmsMarkdown` in `lib/llms
 records one for each component: `<Var>` becomes its value, `<Term>` and the other wrappers become
 their children, `<Callout>` a blockquote opening with its title or type, `<Accordion>` and `<Tab>`
 a level-4 heading and body, `<Cards>` a link list, `<AEL>` an explorer link, `<ImageZoom>` a
-markdown image, and a self-closing widget nothing. `remarkVarLinks` records the expanded link
+markdown image, and a self-closing widget nothing. `<SectionCards>` becomes a marker comment
+followed by its hand-written cards as a link list. The plugin cannot see the sidebar, so
+`getLLMText` in `lib/source.ts` replaces the marker with the generated cards, in the line format
+of `<Cards>`. The mirror and the page show the same cards in the same order. `remarkVarLinks` records the expanded link
 destination and `remarkStripMdxComments` the removed comment, because a plugin that only mutates
 or removes a node leaves the mirror as authored. Code is never touched, an unknown `<Var>` keeps
 its tag so the typo stays visible, and the rendered page is unaffected because the edits live
