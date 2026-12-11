@@ -407,7 +407,7 @@ Because the Sequencer will be run by a trusted party at first and later decentra
 
 ### Transaction ordering: PGA, and the road to decentralized sequencing
 
-The Sequencer still controls transaction ordering, but the rule it follows is a configurable transaction ordering policy. Arbitrum One uses [Priority Gas Auctions (PGA)](/how-arbitrum-works/priority-gas-auction/pga): you bid for ordering by setting `maxPriorityFeePerGas` on a standard <Term id="eip-1559">EIP-1559</Term> transaction, and the Sequencer sorts by that <Term id="priority-fee">priority fee</Term> in short rounds that run several times per block. On Arbitrum One, the block time is <Var name="l2BlockTimeMs" />ms and each block holds two rounds, so a round lasts 125ms. An anti-starvation boost raises the queue position of transactions still waiting at the end of a round, so a transaction that pays no priority fee is still included within a small number of blocks. The boost changes position only, never the fee charged.
+The Sequencer still controls transaction ordering, but the rule it follows is a configurable transaction ordering policy. Arbitrum One uses [Priority Gas Auctions (PGA)](/how-arbitrum-works/priority-gas-auction/pga): you bid for ordering by setting `maxPriorityFeePerGas` on a standard <Term id="eip-1559">EIP-1559</Term> transaction, and the Sequencer sorts by that <Term id="priority-fee">priority fee</Term> in short rounds that run several times per block. On Arbitrum One, the block time is <Var name="l2BlockTimeMs" />ms and each block holds two rounds, so a round lasts 125ms.
 
 To configure PGA on your Arbitrum chain, see [PGA for Arbitrum chains](/launch-arbitrum-chain/chain-config/sequencer/pga).
 
@@ -598,5 +598,5 @@ In this overview, you've learned about the complete transaction journey through 
 
 ### Priority Gas Auctions (PGA)
 
-- [Introduction to PGA](/how-arbitrum-works/priority-gas-auction/pga): How priority-fee ordering, rounds, and the anti-starvation boost work
+- [Introduction to PGA](/how-arbitrum-works/priority-gas-auction/pga): How priority-fee ordering and rounds work
 - [Introduction to the Fast Feed](/how-arbitrum-works/priority-gas-auction/fast-feed): Per-round transaction stream for latency-sensitive participants

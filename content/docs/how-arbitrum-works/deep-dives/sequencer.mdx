@@ -27,7 +27,7 @@ A block closes when it reaches the first of these limits:
 - A calldata limit of 95,000 bytes.
 - The end of its last round.
 
-If a block fills before its last round, the Sequencer finalizes it right away and starts the next block rather than idling for the rest of the window. Under load, the chain then produces blocks faster than its nominal block time, up to a cap of 8 blocks per second. That cap keeps the spacing between rounds consistent, which the anti-starvation boost depends on.
+If a block fills before its last round, the Sequencer finalizes it right away and starts the next block rather than idling for the rest of the window. Under load, the chain then produces blocks faster than its nominal block time, up to a cap of 8 blocks per second.
 
 #### 3. Handoff to ArbOS and the STF [#handoff-to-arbos-and-the-stf]
 
@@ -59,7 +59,7 @@ Not every transaction originates with a direct RPC submission. Deposits and <Ter
 
 ## PGA ordering [#pga-ordering]
 
-PGA orders transactions by the priority fee each one pays, rather than by the moment each one arrives. The Sequencer evaluates that order in short rounds that run several times per block. Three parts work together.
+PGA orders transactions by the priority fee each one pays, rather than by the moment each one arrives. The Sequencer evaluates that order in short rounds that run several times per block. Two parts work together.
 
 ### The two-stage mempool
 
@@ -77,15 +77,6 @@ A new round starts every `B/K`, where `B` is the block time and `K` is the numbe
 - **Execute** starts as soon as intake closes. The waiting list moves into the priority queue, and the Sequencer transfers the queue into the block, highest priority first.
 
 The transfer ends when the queue empties, the block fills, or the round runs out of time. Anything still queued waits for the next round.
-
-### The anti-starvation boost
-
-At the end of every round in which the priority queue holds transactions, each transaction still waiting gains a priority boost of `p / (2K)`. Here `p` is the priority of the last transaction the previous round included, or zero if that round included none.
-
-Two properties matter:
-
-- The boost moves a transaction’s position in the queue and nothing else. It never changes the fee the transaction pays.
-- The boost compounds across rounds. A transaction that pays no priority fee climbs until it outranks the marginal paying transaction, which bounds its wait to a small number of blocks.
 
 <Callout type="info" title="PGA replaces Timeboost on Arbitrum One">
 

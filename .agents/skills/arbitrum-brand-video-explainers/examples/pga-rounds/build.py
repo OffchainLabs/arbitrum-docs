@@ -75,25 +75,25 @@ AMBER = '#ffcb6b'
 SUBTLE = '#c9dcef'
 
 # ---------------------------------------------------------------- source data
-# tip value, is_twp, boost   (recovered from the source video frames)
+# tip value, is_twp   (recovered from the source video frames)
 BLOCKS = [
-    dict(n=1, r1=[], r2=[(31, 1, 0), (9, 0, 0)], early=False,
+    dict(n=1, r1=[], r2=[(31, 1), (9, 0)], early=False,
          gas=dict(r1d=0, r1h=0, r2d=17, r2h=34), final=34),
-    dict(n=2, r1=[(24, 1, 0), (10, 0, 0), (1, 0, 0)], r2=[(29, 1, 0), (1, 0, 0)], early=False,
+    dict(n=2, r1=[(24, 1), (10, 0), (1, 0)], r2=[(29, 1), (1, 0)], early=False,
          gas=dict(r1d=12, r1h=51, r2d=66, r2h=76), final=76),
-    dict(n=3, r1=[(12, 0, 0), (11, 0, 0), (5, 0, 0)], r2=[(27, 1, 0), (17, 1, 0), (1, 0, 0)],
+    dict(n=3, r1=[(12, 0), (11, 0), (5, 0)], r2=[(27, 1), (17, 1), (1, 0)],
          early=False, gas=dict(r1d=28, r1h=44, r2d=149, r2h=194), final=194),
-    dict(n=4, r1=[(36, 1, 0), (29, 1, 0), (28, 1, 0)], r2=None, early=True,
+    dict(n=4, r1=[(36, 1), (29, 1), (28, 1)], r2=None, early=True,
          gas=dict(r1d=113, r1h=161), final=161),
-    dict(n=5, r1=[(11, 0, 0), (11, 0, 0), (5, 0, 0), (4, 0, 0)], r2=None, early=True,
+    dict(n=5, r1=[(11, 0), (11, 0), (5, 0), (4, 0)], r2=None, early=True,
          gas=dict(r1d=97, r1h=187), final=187),
-    dict(n=6, r1=[(21, 1, 0), (12, 0, 0), (11, 0, 0)], r2=None, early=True,
+    dict(n=6, r1=[(21, 1), (12, 0), (11, 0)], r2=None, early=True,
          gas=dict(r1d=103, r1h=152), final=152),
 ]
 LIMIT = 150
 # left in the queues when the run ends (matches the source's final frame)
-RESIDUAL_S2 = [(3, 0, 0), (1, 0, 1)]
-RESIDUAL_S1 = [(11, 0, 0), (2, 0, 0)]
+RESIDUAL_S2 = [(3, 0), (1, 0)]
+RESIDUAL_S1 = [(11, 0), (2, 0)]
 
 # ---------------------------------------------------------------- layout
 S1X, S1W, S2X, S2W = 40, 700, 820, 740
@@ -112,7 +112,7 @@ def chip_w(txt):
 
 
 def chip_text(c):
-    return f'{c["v"]}+{c["b"]}' if c['b'] else str(c['v'])
+    return str(c['v'])
 
 
 def row_x(chips, x0, gap=12):
@@ -134,10 +134,10 @@ _uid = [0]
 CHIPS = {}
 
 
-def mk(v, twp, boost):
+def mk(v, twp):
     _uid[0] += 1
     cid = f'c{_uid[0]}'
-    CHIPS[cid] = dict(v=v, twp=twp, b=boost)
+    CHIPS[cid] = dict(v=v, twp=twp)
     return cid
 
 
@@ -347,14 +347,14 @@ def render(a, b, u, inline_bg=False):
         txt(o, 40, 114, 'Heavy load — blocks fill early', 19, AMBER, weight='700')
     else:
         txt(o, 40, 114, 'Light load', 19, LIGHT)
-    txt(o, 1560, 114, 'Magenta = TwP (high tip)  ·  +n = anti-starvation boost', 18, LIGHT,
+    txt(o, 1560, 114, 'Magenta = TwP (high tip)', 18, LIGHT,
         anchor='end')
 
     # ---- stage panels
     panel(o, S1X, STAGE_Y, S1W, STAGE_H)
     txt(o, S1X + 20, STAGE_Y + 30, 'Stage 1 · waiting list (unordered)', 18, LIGHT)
     panel(o, S2X, STAGE_Y, S2W, STAGE_H)
-    txt(o, S2X + 20, STAGE_Y + 30, 'Stage 2 · priority queue (tip + boost)', 18, LIGHT)
+    txt(o, S2X + 20, STAGE_Y + 30, 'Stage 2 · priority queue (by tip)', 18, LIGHT)
     o.append(f'<path d="M{S1X + S1W + 14} 196 L{S2X - 16} 196" fill="none" stroke="{LIGHT}" '
              f'stroke-width="2.5" marker-end="url(#arrow)"/>')
 

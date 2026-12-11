@@ -121,7 +121,7 @@ What happens next depends on the chain's <Term id="transaction-ordering-policy">
         <Term id="priority-gas-auction">Priority gas auction (PGA)</Term>
       </td>
       <td>
-        Replaces the first transaction only if it enters the queue before the first transaction executes and outbids the first transaction's <Term id="priority-fee">priority fee</Term> plus the virtual boost the first transaction has accumulated while waiting by 10%. A copy that is admitted but loses in the subsequent auction because the first transaction already got executed will return `nonce too low`, not with `replacement transaction underpriced`.
+        Replaces the first transaction only if it enters the queue before the first transaction executes and outbids the first transaction's <Term id="priority-fee">priority fee</Term> by 10%. A copy that is admitted but loses in the subsequent auction because the first transaction already got executed will return `nonce too low`, not with `replacement transaction underpriced`.
       </td>
     </tr>
   </tbody>
