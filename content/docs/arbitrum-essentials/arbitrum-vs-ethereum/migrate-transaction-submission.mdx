@@ -34,7 +34,7 @@ Find the row that matches how you submit transactions today.
 
 ## Before you begin
 
-- **Find out which node serves your calls.** After the change, the early receipt from `eth_sendRawTransactionSync` needs <Term id="arbitrum-nitro">Nitro</Term> 3.13.x on that node, with `--execution.rpc.tx-sync-forward=true` set. Nitro 3.13.x isn't released yet. If you use a third-party RPC (remote procedure call) provider, call `web3_clientVersion` on its endpoint to check its Nitro version.
+- **Find out which node serves your calls.** After the change, the early receipt from `eth_sendRawTransactionSync` needs <Term id="arbitrum-nitro">Nitro</Term> [3.13.0](https://github.com/OffchainLabs/nitro/releases/tag/v3.13.0) or later on that node, with `--execution.rpc.tx-sync-forward=true` set. If you use a third-party RPC (remote procedure call) provider, call `web3_clientVersion` on its endpoint to check its Nitro version.
 - **Send `eth_sendRawTransactionSync` calls to an RPC node.** The public <Term id="sequencer">sequencer</Term> endpoint accepts only `eth_sendRawTransaction` and `eth_sendRawTransactionConditional`.
 - **Have a funded test account on Arbitrum Sepolia.** You verify each change there before mainnet. The Arbitrum Sepolia RPC URL is `https://sepolia-rollup.arbitrum.io/rpc`.
 
@@ -138,7 +138,7 @@ If you poll `eth_getTransactionReceipt` after every submission and don't need th
 
 An upgraded Nitro node serves `eth_sendRawTransactionSync` calls natively. If you don't upgrade, the node still serves these calls, but without the early receipt.
 
-1. Upgrade the node that serves your calls to Nitro 3.13.x.
+1. Upgrade the node that serves your calls to Nitro 3.13.0 or later.
 2. Set `--execution.rpc.tx-sync-forward=true` on that node.
 3. Send a test transaction with `eth_sendRawTransactionSync` directly to that node.
 4. Check that the receipt's `blockHash` is zero. A zero `blockHash` shows that the node returns the early receipt.
