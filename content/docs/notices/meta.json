@@ -5,6 +5,7 @@
   "root": true,
   "pages": [
     "index",
+    "legacy-outbox-deprecation-notice",
     "eth-send-raw-transaction-conditional-deprecation-notice",
     "transaction-submission-changes-notice",
     "stylus-activation-pause-notice",
