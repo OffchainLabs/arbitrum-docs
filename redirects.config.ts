@@ -80,6 +80,12 @@ export const redirects: Redirect[] = [
     destination: '/arbitrum-essentials/precompiles',
     permanent: true,
   },
+  // The Crossmint page was removed at Crossmint's request.
+  {
+    source: '/third-party-docs/Crossmint/crossmint',
+    destination: '/third-party-docs',
+    permanent: true,
+  },
 
   // Docusaurus served the audit-report PDFs at content-hashed paths
   // (`/assets/files/<name>-<32 hex>.pdf`). The same files are in public/audit-reports/.
@@ -1053,7 +1059,7 @@ export const redirects: Redirect[] = [
   },
   {
     source: '/for-devs/third-party-docs/Crossmint',
-    destination: '/third-party-docs/Crossmint/crossmint',
+    destination: '/third-party-docs',
     permanent: true,
   },
   {
