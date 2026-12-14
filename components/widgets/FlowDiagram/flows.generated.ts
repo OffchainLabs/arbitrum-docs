@@ -153,7 +153,7 @@ export const pgaRound: Flow = {
     {
       id: 'promote',
       title: 'Move to the priority queue',
-      text: 'When a round starts, the Sequencer moves the waiting list into a priority queue. The queue key is the priority fee per gas, the smaller of `maxPriorityFeePerGas` and `maxFeePerGas` minus the base fee, plus any boost from earlier rounds. If two transactions have the same priority, the one that reached the Sequencer first goes first. A transaction whose `maxFeePerGas` is below the base fee is dropped here.',
+      text: 'When a round starts, the Sequencer moves the waiting list into a priority queue. The queue key is the priority fee per gas, the smaller of `maxPriorityFeePerGas` and `maxFeePerGas` minus the base fee. If two transactions have the same priority, the one that reached the Sequencer first goes first. A transaction whose `maxFeePerGas` is below the base fee is dropped here.',
       actors: ['waiting', 'priority-queue'],
       edges: ['promote'],
       code: { repo: 'nitro', path: 'execution/gethexec/pga/heap.go' },
@@ -191,31 +191,9 @@ export const pgaRound: Flow = {
       ],
       txChain: 'child',
     },
-    {
-      id: 'boost',
-      title: 'Boost what is left',
-      text: 'At the end of each round, every transaction still in the queue gets a priority boost of p / (2K). p is the priority of the last transaction the round included, or zero if it included none. K is the number of rounds per block, {var:arbOnePgaRoundsPerBlock} on Arbitrum One. The boost moves a transaction up the queue. It does not change the fee you pay.',
-      actors: ['priority-queue'],
-      edges: [],
-      code: { repo: 'nitro', path: 'execution/gethexec/pga/mempool.go' },
-      docs: {
-        href: '/how-arbitrum-works/priority-gas-auction/pga#the-anti-starvation-priority-boost',
-        label: 'The anti-starvation priority boost',
-      },
-      citations: [
-        { repo: 'nitro', path: 'execution/gethexec/pga_tx_orderer.go', line: 117 },
-        { repo: 'nitro', path: 'execution/gethexec/pga/mempool.go', line: 34 },
-        { repo: 'nitro', path: 'execution/gethexec/pga/mempool.go', line: 47 },
-        { repo: 'nitro', path: 'execution/gethexec/pga/mempool.go', line: 48 },
-        { repo: 'nitro', path: 'execution/gethexec/pga/mempool.go', line: 53 },
-        { repo: 'nitro', path: 'execution/gethexec/pga/tx.go', line: 68 },
-      ],
-      txChain: 'child',
-    },
   ],
   scene: {
     legend: 'The number on a transaction is its priority fee per gas.',
-    boost: 'Boosted',
     chips: { a: '31', b: '24', c: '10', d: '9', e: '1' },
     stages: {
       intake: {
@@ -229,11 +207,6 @@ export const pgaRound: Flow = {
       fill: {
         alt: 'The three transactions with the highest priority, 31, 24 and 10, are in the block, and the other two stay in the priority queue.',
         places: { 'block': ['a', 'b', 'c'], 'priority-queue': ['d', 'e'] },
-      },
-      boost: {
-        alt: 'The two transactions left in the priority queue, 9 and 1, each show a boost badge.',
-        places: { 'block': ['a', 'b', 'c'], 'priority-queue': ['d', 'e'] },
-        boosted: ['d', 'e'],
       },
     },
   },

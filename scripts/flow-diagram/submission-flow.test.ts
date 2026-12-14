@@ -94,9 +94,7 @@ test('the PGA round scene has one stage per step, and each stage places every ch
   );
   for (const [id, stage] of Object.entries(scene.stages)) {
     assert.deepEqual(Object.values(stage.places).flat().sort(), chips, `stage ${id}`);
-    assert.equal(stage.boosted !== undefined, id === 'boost', `stage ${id} boosted`);
   }
-  assert.ok(scene.stages['boost']!.boosted!.length > 0);
 });
 
 test('every docs href resolves to a page and, with a fragment, to an id on it', async () => {
