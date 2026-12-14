@@ -102,6 +102,11 @@ export function table(cornerLabel: string, rows: string[][], chains: ReadonlyArr
   return [header, divider, body].join('\n');
 }
 
+export const CONTRACT_ADDRESSES_MARKER = generatedMarker(
+  'pnpm contracts:generate',
+  'running pnpm contracts:fetch, bumping @arbitrum/sdk or editing scripts/data/contract-addresses.data.ts',
+);
+
 /** Column chain id for a contract deployed on the parent chain (L1). */
 const onParent: ChainIdOf = (chain) => chain.parentId;
 
@@ -242,10 +247,7 @@ description: 'Smart contract addresses for Arbitrum protocol, bridges, and preco
 author: anegg0
 ---
 
-${generatedMarker(
-  'pnpm contracts:generate',
-  'bumping @arbitrum/sdk or editing scripts/data/contract-addresses.data.ts',
-)}
+${CONTRACT_ADDRESSES_MARKER}
 
 The following information may be useful to those building on Arbitrum. We list the addresses of the smart contracts related to the protocol, the token bridge and precompiles of the different Arbitrum chains.
 
@@ -300,5 +302,50 @@ ${miscTable}
 The following factory contracts are deployed on the corresponding chain and are used to deploy new Arbitrum chains (\`RollupCreator\`) and their token bridges (\`TokenBridgeCreator\`). For factory contracts on additional chains (Ethereum, Base, and testnets) and deployment instructions, see [Canonical factory contracts](/launch-arbitrum-chain/deploy/canonical-factory-contracts).
 
 ${factoriesTable}
+`;
+}
+
+/** One network row of the canonical-factory table. */
+export interface FactoryRow {
+  label: string;
+  chainId: number;
+}
+
+/** Input to {@link buildFactoryContent}. */
+export interface BuildFactoryContentInput {
+  /** Row order. */
+  networks: ReadonlyArray<FactoryRow>;
+  /** Column order. Each factory holds one address per chain id. */
+  factories: ReadonlyArray<{ name: string; addresses: Readonly<Record<string, string>> }>;
+}
+
+/**
+ * Build the canonical-factory partial: one row per network, one column per factory. The page that
+ * includes it lists more networks than the reference partial has columns, so the table is turned
+ * the other way, and it shows each address in full.
+ */
+export function buildFactoryContent({ networks, factories }: BuildFactoryContentInput): string {
+  const header = `| Network | Chain id | ${factories.map((f) => `\`${f.name}\``).join(' | ')} |`;
+  const divider = `| ${Array(factories.length + 2)
+    .fill('---')
+    .join(' | ')} |`;
+  const rows = networks.map(({ label, chainId }) => {
+    const cells = factories.map(({ addresses }) => {
+      const address = addresses[String(chainId)];
+      return address ? `<AEL address="${getAddress(address)}" chainID={${chainId}} />` : '';
+    });
+    return `| ${label} | ${chainId} | ${cells.join(' | ')} |`;
+  });
+
+  return `---
+partial_type: reference
+title: 'Canonical factory contract addresses'
+description: 'Addresses of the RollupCreator and TokenBridgeCreator factory contracts'
+author: anegg0
+---
+
+${CONTRACT_ADDRESSES_MARKER}
+
+${[header, divider, ...rows].join('\n')}
 `;
 }
