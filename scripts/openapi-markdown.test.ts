@@ -59,3 +59,19 @@ test('the parameters table marks required positions and states a default', async
   assert.match(md, /\| 0 \| `input` \| Bytes \| yes \|/);
   assert.match(md, /\| 1 \| `timeoutMs` \| Integer \| no \| .* Defaults to `20000`\. \|/);
 });
+
+test('an object param gets a table of its fields', async () => {
+  const conditional = await openapiPageMarkdown(SCHEMA, 'eth_sendRawTransactionConditional');
+  assert.match(
+    conditional,
+    /### `options` fields\n\n\| Name \| Type \| Required \| Description \|/,
+  );
+  assert.match(
+    conditional,
+    /\| `knownAccounts` \| Record<string, string \\\| Record<string, string>> \| no \| Map from/,
+  );
+  const validate = await openapiPageMarkdown(SCHEMA, 'validation_validate');
+  assert.match(validate, /\| `PreimagesB64` \| Record<string, Record<string, string>> \| no \|/);
+  assert.match(validate, /\| `StartState\.BlockHash` \| Hash \| yes \|/);
+  assert.match(validate, /\| `BatchInfo\[\]\.Number` \| Integer \| yes \|/);
+});

@@ -14,8 +14,14 @@ import { buttonVariants } from '@/components/ui/button';
 import jsonRpcTypes from '@/components/widgets/OpenAPIPage/json-rpc-types.json';
 import requestUrls from '@/components/widgets/OpenAPIPage/request-urls.json';
 import { cn } from '@/lib/cn';
-import { castRpcCommand, requestUrl, urlExpression } from '@/lib/json-rpc-request-url';
-import type { MethodTypes } from '@/lib/json-rpc-types';
+import {
+  castRpcCommand,
+  indentBody,
+  requestUrl,
+  typescriptSample,
+  urlExpression,
+} from '@/lib/json-rpc-request-url';
+import type { MethodTypes, ResultRow } from '@/lib/json-rpc-types';
 
 // JSON-RPC code samples. `data.url` carries the fake per-method path, so every tab takes its URL
 // from the operation's `x-arbitrum-request-url`, through the generated `request-urls.json`.
@@ -36,26 +42,20 @@ codeUsages.add('jsonrpc-cast', {
   generate: (data) => castRpcCommand(requestUrl(requestUrls, data.body), data.body),
 });
 
-function indentBody(body: unknown, spaces: number): string {
-  return JSON.stringify(body, null, 2).replaceAll('\n', `\n${' '.repeat(spaces)}`);
+/** The types of the JSON-RPC method `id`, from the generated `json-rpc-types.json`. */
+function typesFor(id: unknown): MethodTypes | undefined {
+  return typeof id === 'string' ? (jsonRpcTypes as Record<string, MethodTypes>)[id] : undefined;
 }
 
 codeUsages.add('jsonrpc-typescript', {
   lang: 'typescript',
   label: 'TypeScript',
   generate: (data) =>
-    [
-      `const response = await fetch(${urlExpression(requestUrl(requestUrls, data.body), 'typescript')}, {`,
-      `  method: 'POST',`,
-      `  headers: { 'Content-Type': 'application/json' },`,
-      `  body: JSON.stringify(${indentBody(data.body, 2)}),`,
-      `});`,
-      ``,
-      `// JSON-RPC returns HTTP 200 for errors too: check \`error\` before \`result\`.`,
-      `const { result, error } = await response.json();`,
-      `if (error) throw new Error(\`\${error.code}: \${error.message}\`);`,
-      `console.log(result);`,
-    ].join('\n'),
+    typescriptSample(
+      requestUrl(requestUrls, data.body),
+      data.body,
+      typesFor((data.body as { method?: unknown } | undefined)?.method)?.integers ?? false,
+    ),
 });
 
 codeUsages.add('jsonrpc-rust', {
@@ -233,6 +233,7 @@ function PositionalParams({ operation }: { operation: OperationObject }) {
   const params = resolve(schema?.properties?.['params']) as
     { prefixItems?: ParamSchema[]; minItems?: number } | undefined;
   const required = params?.minItems ?? 0;
+  const fields = typesOf(operation)?.params ?? [];
   const items = (params?.prefixItems ?? []).map((raw, i) => {
     const item = resolve(raw) as ParamSchema;
     // `resolve` merges the sibling `title` over the target's, so the type name is read from the
@@ -244,6 +245,7 @@ function PositionalParams({ operation }: { operation: OperationObject }) {
       description: item.description,
       required: i < required,
       default: item.default,
+      fields: fields[i]?.fields ?? [],
     };
   });
   if (items.length === 0) return null;
@@ -277,6 +279,7 @@ function PositionalParams({ operation }: { operation: OperationObject }) {
                 Defaults to <code>{JSON.stringify(item.default)}</code>
               </span>
             ) : null}
+            {item.fields.length > 0 ? <TypeTable type={typeNodes(item.fields)} /> : null}
           </li>
         ))}
       </ol>
@@ -285,8 +288,35 @@ function PositionalParams({ operation }: { operation: OperationObject }) {
 }
 
 function typesOf(operation: OperationObject): MethodTypes | undefined {
-  const id = operation.operationId;
-  return id === undefined ? undefined : (jsonRpcTypes as Record<string, MethodTypes>)[id];
+  return typesFor(operation.operationId);
+}
+
+/**
+ * TypeTable rows for field rows. TypeTable hides `type` in a narrow container and shows
+ * `typeDescription` when a row opens, so the expanded content repeats the type, then the pattern.
+ */
+function typeNodes(rows: ResultRow[]): Record<string, TypeNode> {
+  return Object.fromEntries(
+    rows.map((row) => [
+      row.name,
+      {
+        type: row.type,
+        required: row.required,
+        description: row.description,
+        typeDescription: (
+          <span className="font-mono">
+            {row.type}
+            {row.pattern ? (
+              <>
+                <span className="font-sans text-fd-muted-foreground"> matching </span>
+                {row.pattern}
+              </>
+            ) : null}
+          </span>
+        ),
+      },
+    ]),
+  );
 }
 
 function envelope(body: Record<string, unknown>): string {
@@ -321,33 +351,10 @@ function ResultFields({ operation }: { operation: OperationObject }) {
   const types = typesOf(operation);
   if (!types) return null;
   const errors = (operation as Record<string, unknown>)['x-arbitrum-errors'] as ErrorCase[];
-  // TypeTable hides `type` in a narrow container and shows `typeDescription` when a row opens,
-  // so the expanded content repeats the type, then the pattern.
-  const fields: Record<string, TypeNode> = Object.fromEntries(
-    types.result.map((row) => [
-      row.name,
-      {
-        type: row.type,
-        required: row.required,
-        description: row.description,
-        typeDescription: (
-          <span className="font-mono">
-            {row.type}
-            {row.pattern ? (
-              <>
-                <span className="font-sans text-fd-muted-foreground"> matching </span>
-                {row.pattern}
-              </>
-            ) : null}
-          </span>
-        ),
-      },
-    ]),
-  );
   return (
     <section className="mt-10">
       <h2 id="result">Result</h2>
-      <TypeTable type={fields} />
+      <TypeTable type={typeNodes(types.result)} />
       <Tabs items={['Success', 'Error']}>
         <Tab value="Success">
           <NumberedCodeBlock lang="json" code={envelope({ result: types.example })} />

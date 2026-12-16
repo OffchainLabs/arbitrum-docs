@@ -6,7 +6,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { castRpcCommand, requestUrl, urlExpression } from '../lib/json-rpc-request-url.ts';
+import {
+  castRpcCommand,
+  requestUrl,
+  typescriptSample,
+  urlExpression,
+} from '../lib/json-rpc-request-url.ts';
 
 const URLS = {
   arb_getRawBlockMetadata: 'https://arb1.arbitrum.io/rpc',
@@ -93,4 +98,36 @@ test('request-urls.json matches x-arbitrum-request-url in the OpenAPI document',
     readFileSync('components/widgets/OpenAPIPage/request-urls.json', 'utf8'),
   );
   assert.deepEqual(actual, expected, 'stale map: run node scripts/generate-openapi-spike.ts');
+});
+
+const EXEC = { jsonrpc: '2.0', id: 1, method: 'validation_closeExec', params: [1] };
+
+test('the TypeScript sample of a method with no integers uses JSON.parse', () => {
+  assert.equal(
+    typescriptSample('$VALIDATION_SERVER_URL', EXEC, false),
+    [
+      'const response = await fetch(process.env.VALIDATION_SERVER_URL!, {',
+      "  method: 'POST',",
+      "  headers: { 'Content-Type': 'application/json' },",
+      `  body: JSON.stringify(${JSON.stringify(EXEC, null, 2).replaceAll('\n', '\n  ')}),`,
+      '});',
+      '',
+      '// JSON-RPC returns HTTP 200 for errors too: check `error` before `result`.',
+      'const { result, error } = await response.json();',
+      'if (error) throw new Error(`${error.code}: ${error.message}`);',
+      'console.log(result);',
+    ].join('\n'),
+  );
+});
+
+test('the TypeScript sample of a method with integers keeps uint64 digits', () => {
+  const sample = typescriptSample('$VALIDATION_SERVER_URL', EXEC, true);
+  assert.match(
+    sample,
+    /^\/\/ npm install lossless-json\nimport \{ parse, parseNumberAndBigInt, stringify \}/,
+  );
+  assert.match(sample, /body: stringify\(\{/);
+  assert.match(sample, /parse\(await response\.text\(\), null, parseNumberAndBigInt\)/);
+  assert.match(sample, /9007199254740993n/);
+  assert.doesNotMatch(sample, /JSON\.(parse|stringify)\(|response\.json\(\)/);
 });

@@ -187,3 +187,79 @@ test('every method in the OpenAPI document gets rows, and json-rpc-types.json is
   assert.deepEqual(actual, expected, 'stale map: run node scripts/generate-openapi-spike.ts');
   assert.match(expected.arbdebug_timeoutQueue.go, /^type TimeoutQueue struct \{$/m);
 });
+
+const SPEC = JSON.parse(readFileSync('content/openapi/arbitrum-json-rpc.json', 'utf8'));
+
+function fieldOf(method: string, param: string, name: string) {
+  const row = methodTypes(SPEC, method).params.find((p) => p.name === param);
+  return row?.fields.find((f) => f.name === name);
+}
+
+test('an object param lists its fields, a map field with its value union', () => {
+  const field = fieldOf('eth_sendRawTransactionConditional', 'options', 'knownAccounts');
+  assert.equal(field?.type, 'Record<string, string | Record<string, string>>');
+  assert.match(field?.description ?? '', /storage root hash, or to a map from storage slot/);
+});
+
+test('nested objects and arrays of objects get dotted field names', () => {
+  const preimages = fieldOf('validation_validate', 'entry', 'PreimagesB64');
+  assert.equal(preimages?.type, 'Record<string, Record<string, string>>');
+  assert.match(preimages?.description ?? '', /base64 hash to the base64 preimage/);
+  assert.equal(fieldOf('validation_validate', 'entry', 'StartState')?.type, 'GlobalState');
+  assert.equal(fieldOf('validation_validate', 'entry', 'StartState.BlockHash')?.type, 'Hash');
+  assert.equal(fieldOf('validation_validate', 'entry', 'BatchInfo')?.type, 'object[]');
+  assert.equal(fieldOf('validation_validate', 'entry', 'BatchInfo[].Number')?.required, true);
+});
+
+test('a param row carries its position rules and default', () => {
+  const [input, timeout] = methodTypes(SPEC, 'eth_sendRawTransactionSync').params;
+  assert.deepEqual(input, {
+    name: 'input',
+    type: 'Bytes',
+    required: true,
+    description: 'Signed transaction, RLP encoded.',
+    fields: [],
+  });
+  assert.equal(timeout?.required, false);
+  assert.equal(timeout?.default, 20000);
+});
+
+test('a $ref cycle stops at the field name', () => {
+  const doc = docWith(
+    { type: 'null' },
+    {
+      Node: {
+        title: 'Node',
+        type: 'object',
+        properties: { next: { $ref: '#/components/schemas/Node' } },
+      },
+    },
+  );
+  const op = doc.paths['/x_getThing'].post as Record<string, unknown>;
+  op.requestBody = {
+    content: {
+      'application/json': {
+        schema: {
+          properties: {
+            params: {
+              minItems: 1,
+              prefixItems: [{ $ref: '#/components/schemas/Node', title: 'n' }],
+            },
+          },
+        },
+      },
+    },
+  };
+  assert.deepEqual(
+    methodTypes(doc, 'x_getThing').params[0]?.fields.map((f) => [f.name, f.type]),
+    [['next', 'Node']],
+  );
+});
+
+test('integers marks methods whose params or result hold a JSON-number integer', () => {
+  assert.equal(methodTypes(SPEC, 'validation_createExecutionRun').integers, true);
+  assert.equal(methodTypes(SPEC, 'validation_closeExec').integers, true);
+  // Its conditions are hex strings; only the envelope id and error code are integers.
+  assert.equal(methodTypes(SPEC, 'eth_sendRawTransactionConditional').integers, false);
+  assert.equal(methodTypes(docWith({ type: 'string' }), 'x_getThing').integers, false);
+});

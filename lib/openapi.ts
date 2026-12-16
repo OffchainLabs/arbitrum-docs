@@ -1,7 +1,7 @@
 import { createOpenAPI } from 'fumadocs-openapi/server';
 
 import { castRpcCommand } from './json-rpc-request-url.ts';
-import { methodTypes } from './json-rpc-types.ts';
+import { type ResultRow, methodTypes } from './json-rpc-types.ts';
 
 // Server-only. The JSON-RPC reference spike: one OpenAPI 3.1 document, one fake path per method.
 export const openapi = createOpenAPI({
@@ -19,6 +19,18 @@ function resolve(doc: Json, node: Json | undefined): Json {
     .reduce<Json>((acc, key) => acc[key], doc);
   // A sibling `title`/`description` next to `$ref` overrides the target's (OpenAPI 3.1).
   return { ...resolve(doc, target), ...node, $ref: undefined };
+}
+
+/** A Name, Type, Required, Description table of field rows. */
+function fieldTable(rows: ResultRow[]): string[] {
+  const lines = ['| Name | Type | Required | Description |', '| --- | --- | --- | --- |'];
+  for (const row of rows) {
+    const type = row.type.replaceAll('|', '\\|');
+    lines.push(
+      `| \`${row.name}\` | ${type} | ${row.required ? 'yes' : 'no'} | ${row.description} |`,
+    );
+  }
+  return lines;
 }
 
 /**
@@ -49,14 +61,12 @@ export async function openapiPageMarkdown(schemaId: string, slug: string): Promi
       `| ${i} | \`${p.title}\` | ${type} | ${i < required ? 'yes' : 'no'} | ${description} |`,
     );
   });
-  lines.push('', '## Result', '', '| Name | Type | Required | Description |');
-  lines.push('| --- | --- | --- | --- |');
-  for (const row of types.result) {
-    const type = row.type.replaceAll('|', '\\|');
-    lines.push(
-      `| \`${row.name}\` | ${type} | ${row.required ? 'yes' : 'no'} | ${row.description} |`,
-    );
+  for (const param of types.params.filter((p) => p.fields.length > 0)) {
+    lines.push('', `### \`${param.name}\` fields`, '');
+    lines.push(...fieldTable(param.fields));
   }
+  lines.push('', '## Result', '');
+  lines.push(...fieldTable(types.result));
   lines.push('', 'On failure the response has an `error` object with `code`, `message` and an');
   lines.push('optional `data`, instead of `result`.', '');
   const errors = (op['x-arbitrum-errors'] ?? []) as Json[];

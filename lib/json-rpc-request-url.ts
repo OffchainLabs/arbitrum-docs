@@ -48,3 +48,50 @@ export function urlExpression(url: string, lang: keyof typeof ENV): string {
   }
   return ENV[lang](name);
 }
+
+/** The request body as JSON, each line after the first indented by `spaces`. */
+export function indentBody(body: unknown, spaces: number): string {
+  return JSON.stringify(body, null, 2).replaceAll('\n', `\n${' '.repeat(spaces)}`);
+}
+
+/**
+ * The TypeScript sample. `integers` marks a method whose params or result hold a uint64 sent as a
+ * JSON number: `JSON.parse` rounds one above `Number.MAX_SAFE_INTEGER`, so that sample parses and
+ * writes the body with lossless-json, every integer as a bigint.
+ */
+export function typescriptSample(url: string, body: unknown, integers: boolean): string {
+  const fetchCall = (serialize: string) => [
+    `const response = await fetch(${urlExpression(url, 'typescript')}, {`,
+    `  method: 'POST',`,
+    `  headers: { 'Content-Type': 'application/json' },`,
+    `  body: ${serialize}(${indentBody(body, 2)}),`,
+    `});`,
+    ``,
+    `// JSON-RPC returns HTTP 200 for errors too: check \`error\` before \`result\`.`,
+  ];
+  const report = [
+    `if (error) throw new Error(\`\${error.code}: \${error.message}\`);`,
+    `console.log(result);`,
+  ];
+  if (!integers) {
+    return [
+      ...fetchCall('JSON.stringify'),
+      `const { result, error } = await response.json();`,
+      ...report,
+    ].join('\n');
+  }
+  return [
+    `// npm install lossless-json`,
+    `import { parse, parseNumberAndBigInt, stringify } from 'lossless-json';`,
+    ``,
+    `// This method sends integers as uint64 JSON numbers. JSON.parse rounds those above`,
+    `// Number.MAX_SAFE_INTEGER, so write such a value as a bigint, such as 9007199254740993n.`,
+    ...fetchCall('stringify'),
+    `// parseNumberAndBigInt returns every integer as a bigint, so no digit is lost.`,
+    `const { result, error } = parse(await response.text(), null, parseNumberAndBigInt) as {`,
+    `  result?: unknown;`,
+    `  error?: { code: bigint; message: string };`,
+    `};`,
+    ...report,
+  ].join('\n');
+}

@@ -14,14 +14,27 @@ export interface ResultRow {
   pattern?: string;
 }
 
+/** One position of the request `params`, with the fields of an object param. */
+export interface ParamRow {
+  name: string;
+  type: string;
+  required: boolean;
+  description: string;
+  default?: unknown;
+  fields: ResultRow[];
+}
+
 export interface MethodTypes {
   go: string;
+  params: ParamRow[];
   result: ResultRow[];
   example: unknown;
+  /** Whether the params or the result hold an integer, a uint64 sent as a JSON number. */
+  integers: boolean;
 }
 
 const KEYWORDS = new Set([
-  ...['$ref', 'title', 'description', 'examples', 'pattern', 'minimum'],
+  ...['$ref', 'title', 'description', 'examples', 'default', 'pattern', 'minimum'],
   ...['type', 'const', 'enum', 'oneOf'],
   'items',
   ...['properties', 'required', 'additionalProperties'],
@@ -147,6 +160,73 @@ function fields(mapper: TypeMapper, node: Json, prefix: string): ResultRow[] {
   );
 }
 
+/** The object a node holds fields of, through a `$ref` or an array, if it has any. */
+function objectOf(mapper: TypeMapper, node: Json): Json | undefined {
+  const target = mapper.resolve(node);
+  const hasFields = target.type === 'object' && Object.keys(target.properties ?? {}).length > 0;
+  return hasFields ? target : undefined;
+}
+
+/**
+ * Field rows of an object, nested objects expanded under dotted names (`StartState.BlockHash`)
+ * and arrays of objects under `[]` (`BatchInfo[].Number`). `refs` holds the `$ref`s already
+ * expanded on this path, so a cycle stops at its name.
+ */
+function nestedFields(mapper: TypeMapper, node: Json, prefix: string, refs: string[]): ResultRow[] {
+  const required = new Set((node.required ?? []) as string[]);
+  return Object.entries((node.properties ?? {}) as Record<string, Json>).flatMap(([key, value]) => {
+    const name = `${prefix}${key}`;
+    const own = row(mapper, name, value, required.has(key));
+    const items =
+      mapper.resolve(value).type === 'array' ? (mapper.resolve(value).items as Json) : undefined;
+    const child = items ?? value;
+    const ref = child.$ref as string | undefined;
+    const target = objectOf(mapper, child);
+    if (!target || (ref && refs.includes(ref))) return [own];
+    const title = ref ? mapper.target(ref).name : 'object';
+    const type = items ? `${title}[]` : title;
+    const next = ref ? [...refs, ref] : refs;
+    return [
+      { ...own, type },
+      ...nestedFields(mapper, target, `${name}${items ? '[].' : '.'}`, next),
+    ];
+  });
+}
+
+/** Whether a schema holds `type: integer`, directly or through a `$ref`. */
+function hasInteger(mapper: TypeMapper, node: unknown, seen = new Set<string>()): boolean {
+  if (Array.isArray(node)) return node.some((n) => hasInteger(mapper, n, seen));
+  if (typeof node !== 'object' || node === null) return false;
+  const json = node as Json;
+  if (json.type === 'integer') return true;
+  const ref = json.$ref as string | undefined;
+  if (ref) {
+    if (seen.has(ref)) return false;
+    seen.add(ref);
+    if (hasInteger(mapper, mapper.target(ref).node, seen)) return true;
+  }
+  return Object.entries(json).some(
+    ([key, value]) =>
+      !['examples', 'default', 'const', 'enum'].includes(key) && hasInteger(mapper, value, seen),
+  );
+}
+
+function paramRows(mapper: TypeMapper, params: Json | undefined): ParamRow[] {
+  const required = (params?.minItems ?? 0) as number;
+  return ((params?.prefixItems ?? []) as Json[]).map((item, i) => {
+    const ref = item.$ref as string | undefined;
+    const target = objectOf(mapper, item);
+    return {
+      name: item.title as string,
+      type: ref ? mapper.target(ref).name : mapper.label(item),
+      required: i < required,
+      description: (item.description as string | undefined) ?? '',
+      ...('default' in item ? { default: item.default } : {}),
+      fields: target ? nestedFields(mapper, target, '', ref ? [ref] : []) : [],
+    };
+  });
+}
+
 /** Result rows: the fields of an object result, else the whole result plus any item fields. */
 function resultRows(mapper: TypeMapper, result: Json): ResultRow[] {
   const top = row(mapper, 'result', result, true);
@@ -182,6 +262,15 @@ export function methodTypes(doc: Json, id: string): MethodTypes {
   const mapper = new TypeMapper(doc, id);
   const response = op.responses['200'].content['application/json'].schema as Json;
   const result = mapper.resolve((response.oneOf as Json[])[0]).properties.result as Json;
+  const request = op.requestBody?.content?.['application/json']?.schema as Json | undefined;
+  const params = request ? (mapper.resolve(request).properties?.params as Json) : undefined;
+  const paramsSchema = params ? mapper.resolve(params) : undefined;
 
-  return { go, result: resultRows(mapper, result), example: mapper.example(result) };
+  return {
+    go,
+    params: paramRows(mapper, paramsSchema),
+    result: resultRows(mapper, result),
+    example: mapper.example(result),
+    integers: hasInteger(mapper, [paramsSchema, result]),
+  };
 }

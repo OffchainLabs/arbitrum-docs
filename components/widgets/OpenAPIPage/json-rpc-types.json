@@ -1,6 +1,22 @@
 {
   "arb_getRawBlockMetadata": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:65\nfunc (a *ArbAPI) GetRawBlockMetadata(ctx context.Context, fromBlock, toBlock rpc.BlockNumber) ([]NumberAndBlockMetadata, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:46\ntype NumberAndBlockMetadata struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tRawMetadata hexutil.Bytes `json:\"rawMetadata\"`\n}",
+    "params": [
+      {
+        "name": "fromBlock",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "First block of the range.",
+        "fields": []
+      },
+      {
+        "name": "toBlock",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "Last block of the range.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -27,10 +43,12 @@
         "blockNumber": 0,
         "rawMetadata": "0x00"
       }
-    ]
+    ],
+    "integers": true
   },
   "arb_checkPublisherHealth": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:57\nfunc (a *ArbAPI) CheckPublisherHealth(ctx context.Context) error",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -39,10 +57,12 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": false
   },
   "arb_getMinRequiredNitroVersion": {
     "go": "// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:48\nfunc (s *Server) GetMinRequiredNitroVersion(ctx context.Context) MinRequiredNitroVersionResult\n\n// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:42\ntype MinRequiredNitroVersionResult struct {\n\tNodeVersion     string `json:\"nodeVersion\"`\n\tNodeVersionDate string `json:\"nodeVersionDate\"`\n\tUpgradeDeadline string `json:\"upgradeDeadline\"`\n}",
+    "params": [],
     "result": [
       {
         "name": "nodeVersion",
@@ -67,10 +87,27 @@
       "nodeVersion": "v3.13.0",
       "nodeVersionDate": "2026-11-01T00:00:00Z",
       "upgradeDeadline": "2026-12-31T00:00:00Z"
-    }
+    },
+    "integers": false
   },
   "arbdebug_pricingModel": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:176\nfunc (api *ArbDebugAPI) PricingModel(ctx context.Context, start, end rpc.BlockNumber) (PricingModelHistory, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:121\ntype PricingModelHistory struct {\n\tStart            uint64     `json:\"start\"`\n\tEnd              uint64     `json:\"end\"`\n\tStep             uint64     `json:\"step\"`\n\tTimestamp        []uint64   `json:\"timestamp\"`\n\tBaseFee          []*big.Int `json:\"baseFee\"`\n\tGasBacklog       []uint64   `json:\"gasBacklog\"`\n\tGasUsed          []uint64   `json:\"gasUsed\"`\n\tMinBaseFee       *big.Int   `json:\"minBaseFee\"`\n\tSpeedLimit       uint64     `json:\"speedLimit\"`\n\tPerBlockGasLimit uint64     `json:\"perBlockGasLimit\"`\n\tPerTxGasLimit    uint64     `json:\"perTxGasLimit\"`\n\tPricingInertia   uint64     `json:\"pricingInertia\"`\n\tBacklogTolerance uint64     `json:\"backlogTolerance\"`\n\n\tL1BaseFeeEstimate      []*big.Int `json:\"l1BaseFeeEstimate\"`\n\tL1LastSurplus          []*big.Int `json:\"l1LastSurplus\"`\n\tL1FundsDue             []*big.Int `json:\"l1FundsDue\"`\n\tL1FundsDueForRewards   []*big.Int `json:\"l1FundsDueForRewards\"`\n\tL1UnitsSinceUpdate     []uint64   `json:\"l1UnitsSinceUpdate\"`\n\tL1LastUpdateTime       []uint64   `json:\"l1LastUpdateTime\"`\n\tL1EquilibrationUnits   *big.Int   `json:\"l1EquilibrationUnits\"`\n\tL1PerBatchCost         int64      `json:\"l1PerBatchCost\"`\n\tL1AmortizedCostCapBips uint64     `json:\"l1AmortizedCostCapBips\"`\n\tL1PricingInertia       uint64     `json:\"l1PricingInertia\"`\n\tL1PerUnitReward        uint64     `json:\"l1PerUnitReward\"`\n\tL1PayRewardTo          string     `json:\"l1PayRewardTo\"`\n}",
+    "params": [
+      {
+        "name": "start",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "First block of the range.",
+        "fields": []
+      },
+      {
+        "name": "end",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "Last block of the range.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "start",
@@ -249,10 +286,27 @@
       "l1PricingInertia": 0,
       "l1PerUnitReward": 0,
       "l1PayRewardTo": "string"
-    }
+    },
+    "integers": true
   },
   "arbdebug_timeoutQueueHistory": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:272\nfunc (api *ArbDebugAPI) TimeoutQueueHistory(ctx context.Context, start, end rpc.BlockNumber) (TimeoutQueueHistory, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:263\ntype TimeoutQueueHistory struct {\n\tStart uint64   `json:\"start\"`\n\tEnd   uint64   `json:\"end\"`\n\tStep  uint64   `json:\"step\"`\n\tCount []uint64 `json:\"count\"`\n}",
+    "params": [
+      {
+        "name": "start",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "First block of the range.",
+        "fields": []
+      },
+      {
+        "name": "end",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "Last block of the range.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "start",
@@ -284,10 +338,20 @@
       "end": 0,
       "step": 0,
       "count": [0]
-    }
+    },
+    "integers": true
   },
   "arbdebug_timeoutQueue": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:308\nfunc (api *ArbDebugAPI) TimeoutQueue(ctx context.Context, blockNum rpc.BlockNumber) (TimeoutQueue, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:299\ntype TimeoutQueue struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tTickets     []common.Hash `json:\"tickets\"`\n\tTimeouts    []uint64      `json:\"timeouts\"`\n}",
+    "params": [
+      {
+        "name": "blockNum",
+        "type": "BlockNumber",
+        "required": true,
+        "description": "Block at which to read the queue.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "blockNumber",
@@ -312,10 +376,34 @@
       "blockNumber": 0,
       "tickets": ["0x0000000000000000000000000000000000000000000000000000000000000000"],
       "timeouts": [0]
-    }
+    },
+    "integers": true
   },
   "arbtrace_call": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:438\nfunc (api *ArbTraceForwarderAPI) Call(ctx context.Context, callArgs json.RawMessage, traceTypes json.RawMessage, blockNumOrHash json.RawMessage) (*json.RawMessage, error)",
+    "params": [
+      {
+        "name": "callArgs",
+        "type": "Record<string, unknown>",
+        "required": true,
+        "description": "Call object, forwarded to the Classic node unchanged.",
+        "fields": []
+      },
+      {
+        "name": "traceTypes",
+        "type": "string[]",
+        "required": true,
+        "description": "Trace types. The Classic node supports only `trace`.",
+        "fields": []
+      },
+      {
+        "name": "blockNumOrHash",
+        "type": "Quantity | Hash",
+        "required": true,
+        "description": "Block number up to the Nitro genesis block, or a block hash.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -324,10 +412,28 @@
         "description": "The response of the Classic node, unchanged."
       }
     ],
-    "example": {}
+    "example": {},
+    "integers": false
   },
   "eth_sendRawTransactionSync": {
     "go": "// go-ethereum 282af63 internal/ethapi/api.go:2088\nfunc (api *TransactionAPI) SendRawTransactionSync(ctx context.Context, input hexutil.Bytes, timeoutMs *uint64) (map[string]interface{}, error)",
+    "params": [
+      {
+        "name": "input",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signed transaction, RLP encoded.",
+        "fields": []
+      },
+      {
+        "name": "timeoutMs",
+        "type": "Integer",
+        "required": false,
+        "description": "Optional. Time to wait for the receipt, in milliseconds. The default is the node's tx-sync-default-timeout; the node caps the wait at its tx-sync-max-timeout.",
+        "default": 20000,
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -336,10 +442,62 @@
         "description": "Transaction receipt."
       }
     ],
-    "example": {}
+    "example": {},
+    "integers": true
   },
   "eth_sendRawTransactionConditional": {
     "go": "// go-ethereum 282af63 arbitrum/conditionaltx.go:28\nfunc (s *ArbTransactionAPI) SendRawTransactionConditional(ctx context.Context, input hexutil.Bytes, options *arbitrum_types.ConditionalOptions) (common.Hash, error)\n\n// go-ethereum 282af63 arbitrum_types/txoptions.go:71\ntype ConditionalOptions struct {\n\tKnownAccounts  map[common.Address]RootHashOrSlots `json:\"knownAccounts\"`\n\tBlockNumberMin *math.HexOrDecimal64               `json:\"blockNumberMin,omitempty\"`\n\tBlockNumberMax *math.HexOrDecimal64               `json:\"blockNumberMax,omitempty\"`\n\tTimestampMin   *math.HexOrDecimal64               `json:\"timestampMin,omitempty\"`\n\tTimestampMax   *math.HexOrDecimal64               `json:\"timestampMax,omitempty\"`\n}\n\n// go-ethereum 282af63 arbitrum_types/txoptions.go:49\ntype RootHashOrSlots struct {\n\tRootHash  *common.Hash\n\tSlotValue map[common.Hash]common.Hash\n}",
+    "params": [
+      {
+        "name": "input",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signed transaction, RLP encoded.",
+        "fields": []
+      },
+      {
+        "name": "options",
+        "type": "ConditionalOptions",
+        "required": true,
+        "description": "Conditions for inclusion.",
+        "fields": [
+          {
+            "name": "knownAccounts",
+            "type": "Record<string, string | Record<string, string>>",
+            "required": false,
+            "description": "Map from account address to its expected storage root hash, or to a map from storage slot to expected value."
+          },
+          {
+            "name": "blockNumberMin",
+            "type": "string",
+            "required": false,
+            "description": "Lowest parent chain block number.",
+            "pattern": "^0x[0-9a-fA-F]+$"
+          },
+          {
+            "name": "blockNumberMax",
+            "type": "string",
+            "required": false,
+            "description": "Highest parent chain block number.",
+            "pattern": "^0x[0-9a-fA-F]+$"
+          },
+          {
+            "name": "timestampMin",
+            "type": "string",
+            "required": false,
+            "description": "Lowest block timestamp, in Unix seconds.",
+            "pattern": "^0x[0-9a-fA-F]+$"
+          },
+          {
+            "name": "timestampMax",
+            "type": "string",
+            "required": false,
+            "description": "Highest block timestamp, in Unix seconds.",
+            "pattern": "^0x[0-9a-fA-F]+$"
+          }
+        ]
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -349,10 +507,27 @@
         "pattern": "^0x[0-9a-fA-F]{64}$"
       }
     ],
-    "example": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    "example": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "integers": false
   },
   "daprovider_store": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:285\nfunc (s *WriterServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64) (*server_api.StoreResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "message",
+        "type": "Bytes",
+        "required": true,
+        "description": "Message bytes.",
+        "fields": []
+      },
+      {
+        "name": "timeout",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time until which the data must be stored.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "serialized-da-cert",
@@ -364,10 +539,55 @@
     ],
     "example": {
       "serialized-da-cert": "0x00"
-    }
+    },
+    "integers": false
   },
   "daprovider_startChunkedStore": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:260\nfunc (s *WriterServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.13.0 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
+    "params": [
+      {
+        "name": "timestamp",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time at which the request was signed.",
+        "fields": []
+      },
+      {
+        "name": "nChunks",
+        "type": "Quantity",
+        "required": true,
+        "description": "Number of chunks.",
+        "fields": []
+      },
+      {
+        "name": "chunkSize",
+        "type": "Quantity",
+        "required": true,
+        "description": "Size of each chunk, in bytes.",
+        "fields": []
+      },
+      {
+        "name": "totalSize",
+        "type": "Quantity",
+        "required": true,
+        "description": "Size of the whole message, in bytes.",
+        "fields": []
+      },
+      {
+        "name": "timeout",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time until which the data must be stored.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "BatchId",
@@ -379,10 +599,41 @@
     ],
     "example": {
       "BatchId": "0x00"
-    }
+    },
+    "integers": false
   },
   "daprovider_sendChunk": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:266\nfunc (s *WriterServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
+    "params": [
+      {
+        "name": "messageId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Message ID returned by the start call.",
+        "fields": []
+      },
+      {
+        "name": "chunkId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Index of the chunk, from 0.",
+        "fields": []
+      },
+      {
+        "name": "chunk",
+        "type": "Bytes",
+        "required": true,
+        "description": "Chunk bytes.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -391,10 +642,27 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": false
   },
   "daprovider_commitChunkedStore": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:272\nfunc (s *WriterServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*server_api.StoreResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "messageId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Message ID returned by the start call.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "serialized-da-cert",
@@ -406,10 +674,12 @@
     ],
     "example": {
       "serialized-da-cert": "0x00"
-    }
+    },
+    "integers": false
   },
   "daprovider_getSupportedHeaderBytes": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:182\nfunc (s *ReaderServer) GetSupportedHeaderBytes(ctx context.Context) (*server_api.SupportedHeaderBytesResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:11\ntype SupportedHeaderBytesResult struct {\n\tHeaderBytes hexutil.Bytes `json:\"headerBytes,omitempty\"`\n}",
+    "params": [],
     "result": [
       {
         "name": "headerBytes",
@@ -421,10 +691,34 @@
     ],
     "example": {
       "headerBytes": "0x00"
-    }
+    },
+    "integers": false
   },
   "daprovider_recoverPayload": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:188\nfunc (s *ReaderServer) RecoverPayload(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:115\ntype PayloadResult struct {\n\tPayload []byte\n}",
+    "params": [
+      {
+        "name": "batchNum",
+        "type": "Quantity",
+        "required": true,
+        "description": "Sequencer batch number.",
+        "fields": []
+      },
+      {
+        "name": "batchBlockHash",
+        "type": "Hash",
+        "required": true,
+        "description": "Hash of the parent chain block that holds the batch.",
+        "fields": []
+      },
+      {
+        "name": "sequencerMsg",
+        "type": "Bytes",
+        "required": true,
+        "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "Payload",
@@ -435,10 +729,34 @@
     ],
     "example": {
       "Payload": "AAEC"
-    }
+    },
+    "integers": false
   },
   "daprovider_collectPreimages": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:202\nfunc (s *ReaderServer) CollectPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:120\ntype PreimagesResult struct {\n\tPreimages PreimagesMap\n}",
+    "params": [
+      {
+        "name": "batchNum",
+        "type": "Quantity",
+        "required": true,
+        "description": "Sequencer batch number.",
+        "fields": []
+      },
+      {
+        "name": "batchBlockHash",
+        "type": "Hash",
+        "required": true,
+        "description": "Hash of the parent chain block that holds the batch.",
+        "fields": []
+      },
+      {
+        "name": "sequencerMsg",
+        "type": "Bytes",
+        "required": true,
+        "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "Preimages",
@@ -453,10 +771,34 @@
           "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
         }
       }
-    }
+    },
+    "integers": false
   },
   "daprovider_recoverPayloadAndPreimages": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:216\nfunc (s *ReaderServer) RecoverPayloadAndPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadAndPreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:125\ntype PayloadAndPreimagesResult struct {\n\tPayload   []byte\n\tPreimages PreimagesMap\n}",
+    "params": [
+      {
+        "name": "batchNum",
+        "type": "Quantity",
+        "required": true,
+        "description": "Sequencer batch number.",
+        "fields": []
+      },
+      {
+        "name": "batchBlockHash",
+        "type": "Hash",
+        "required": true,
+        "description": "Hash of the parent chain block that holds the batch.",
+        "fields": []
+      },
+      {
+        "name": "sequencerMsg",
+        "type": "Bytes",
+        "required": true,
+        "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "Payload",
@@ -478,10 +820,27 @@
           "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
         }
       }
-    }
+    },
+    "integers": false
   },
   "daprovider_generateReadPreimageProof": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:232\nfunc (s *ValidatorServer) GenerateReadPreimageProof(ctx context.Context, offset hexutil.Uint64, certificate hexutil.Bytes) (*server_api.GenerateReadPreimageProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:27\ntype GenerateReadPreimageProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "offset",
+        "type": "Quantity",
+        "required": true,
+        "description": "Offset of the read in the preimage.",
+        "fields": []
+      },
+      {
+        "name": "certificate",
+        "type": "Bytes",
+        "required": true,
+        "description": "Serialized data availability certificate.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "proof",
@@ -493,10 +852,20 @@
     ],
     "example": {
       "proof": "0x00"
-    }
+    },
+    "integers": false
   },
   "daprovider_generateCertificateValidityProof": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:242\nfunc (s *ValidatorServer) GenerateCertificateValidityProof(ctx context.Context, certificate hexutil.Bytes) (*server_api.GenerateCertificateValidityProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:32\ntype GenerateCertificateValidityProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "certificate",
+        "type": "Bytes",
+        "required": true,
+        "description": "Serialized data availability certificate.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "proof",
@@ -508,10 +877,12 @@
     ],
     "example": {
       "proof": "0x0101"
-    }
+    },
+    "integers": false
   },
   "daprovider_getMaxMessageSize": {
     "go": "// nitro v3.13.0 daprovider/server/provider_server.go:290\nfunc (s *WriterServer) GetMaxMessageSize(ctx context.Context) (*server_api.MaxMessageSizeResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:16\ntype MaxMessageSizeResult struct {\n\tMaxSize int `json:\"maxSize\"`\n}",
+    "params": [],
     "result": [
       {
         "name": "maxSize",
@@ -522,10 +893,34 @@
     ],
     "example": {
       "maxSize": 1000000
-    }
+    },
+    "integers": true
   },
   "das_store": {
     "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:127\nfunc (s *RPCServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.13.0 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "message",
+        "type": "Bytes",
+        "required": true,
+        "description": "Message bytes.",
+        "fields": []
+      },
+      {
+        "name": "timeout",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time until which the data must be stored.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "dataHash",
@@ -577,10 +972,55 @@
       "keysetHash": "0x00",
       "sig": "0x00",
       "version": "0x00"
-    }
+    },
+    "integers": false
   },
   "das_startChunkedStore": {
     "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:173\nfunc (s *RPCServer) StartChunkedStore(ctx context.Context, timestamp, nChunks, chunkSize, totalSize, timeout hexutil.Uint64, sig hexutil.Bytes) (*data_streaming.StartStreamingResult, error)\n\n// nitro v3.13.0 daprovider/data_streaming/receiver.go:88\ntype StartStreamingResult struct {\n\tMessageId hexutil.Uint64 `json:\"BatchId,omitempty\"` // For compatibility reasons we keep the old name \"BatchId\"\n}",
+    "params": [
+      {
+        "name": "timestamp",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time at which the request was signed.",
+        "fields": []
+      },
+      {
+        "name": "nChunks",
+        "type": "Quantity",
+        "required": true,
+        "description": "Number of chunks.",
+        "fields": []
+      },
+      {
+        "name": "chunkSize",
+        "type": "Quantity",
+        "required": true,
+        "description": "Size of each chunk, in bytes.",
+        "fields": []
+      },
+      {
+        "name": "totalSize",
+        "type": "Quantity",
+        "required": true,
+        "description": "Size of the whole message, in bytes.",
+        "fields": []
+      },
+      {
+        "name": "timeout",
+        "type": "Quantity",
+        "required": true,
+        "description": "Unix time until which the data must be stored.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "BatchId",
@@ -592,10 +1032,41 @@
     ],
     "example": {
       "BatchId": "0x00"
-    }
+    },
+    "integers": false
   },
   "das_sendChunk": {
     "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:193\nfunc (s *RPCServer) SendChunk(ctx context.Context, messageId, chunkId hexutil.Uint64, chunk hexutil.Bytes, sig hexutil.Bytes) error",
+    "params": [
+      {
+        "name": "messageId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Message ID returned by the start call.",
+        "fields": []
+      },
+      {
+        "name": "chunkId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Index of the chunk, from 0.",
+        "fields": []
+      },
+      {
+        "name": "chunk",
+        "type": "Bytes",
+        "required": true,
+        "description": "Chunk bytes.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -604,10 +1075,27 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": false
   },
   "das_commitChunkedStore": {
     "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:213\nfunc (s *RPCServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.13.0 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}",
+    "params": [
+      {
+        "name": "messageId",
+        "type": "Quantity",
+        "required": true,
+        "description": "Message ID returned by the start call.",
+        "fields": []
+      },
+      {
+        "name": "sig",
+        "type": "Bytes",
+        "required": true,
+        "description": "Signature of the request.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "dataHash",
@@ -659,10 +1147,12 @@
       "keysetHash": "0x00",
       "sig": "0x00",
       "version": "0x00"
-    }
+    },
+    "integers": false
   },
   "das_healthCheck": {
     "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:246\nfunc (s *RPCServer) HealthCheck(ctx context.Context) error",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -671,10 +1161,12 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": false
   },
   "validation_name": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:246\nfunc (a *ExecServerAPI) Name() string",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -683,10 +1175,12 @@
         "description": ""
       }
     ],
-    "example": "jit"
+    "example": "jit",
+    "integers": false
   },
   "validation_capacity": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:250\nfunc (a *ExecServerAPI) Capacity() int",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -695,10 +1189,12 @@
         "description": "Unsigned integer, as a JSON number."
       }
     ],
-    "example": 0
+    "example": 0,
+    "integers": true
   },
   "validation_room": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:254\nfunc (a *ExecServerAPI) Room() int",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -707,10 +1203,172 @@
         "description": "Unsigned integer, as a JSON number."
       }
     ],
-    "example": 0
+    "example": 0,
+    "integers": true
   },
   "validation_validate": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:258\nfunc (a *ExecServerAPI) Validate(ctx context.Context, entry *server_api.InputJSON, moduleRoot common.Hash) (validator.GoGlobalState, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "params": [
+      {
+        "name": "entry",
+        "type": "ValidationInput",
+        "required": true,
+        "description": "Validation input.",
+        "fields": [
+          {
+            "name": "Id",
+            "type": "Integer",
+            "required": false,
+            "description": "ID of the validation."
+          },
+          {
+            "name": "HasDelayedMsg",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether the input has a delayed message."
+          },
+          {
+            "name": "DelayedMsgNr",
+            "type": "Integer",
+            "required": false,
+            "description": "Number of the delayed message."
+          },
+          {
+            "name": "PreimagesB64",
+            "type": "Record<string, Record<string, string>>",
+            "required": false,
+            "description": "Preimages by preimage type: `0` Keccak256, `1` SHA2-256, `2` Ethereum versioned hash, `3` DA certificate. Each value maps the base64 hash to the base64 preimage."
+          },
+          {
+            "name": "BatchInfo",
+            "type": "object[]",
+            "required": false,
+            "description": "Sequencer batches the machine reads."
+          },
+          {
+            "name": "BatchInfo[].Number",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "BatchInfo[].DataB64",
+            "type": "string",
+            "required": true,
+            "description": "Batch data, base64 encoded."
+          },
+          {
+            "name": "DelayedMsgB64",
+            "type": "string",
+            "required": false,
+            "description": "Delayed message, base64 encoded."
+          },
+          {
+            "name": "StartState",
+            "type": "GlobalState",
+            "required": false,
+            "description": "Global state to start from."
+          },
+          {
+            "name": "StartState.BlockHash",
+            "type": "Hash",
+            "required": true,
+            "description": "Block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "StartState.SendRoot",
+            "type": "Hash",
+            "required": true,
+            "description": "Send root.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "StartState.Batch",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "StartState.PosInBatch",
+            "type": "Integer",
+            "required": true,
+            "description": "Position in the batch."
+          },
+          {
+            "name": "TargetParentChainBlockHash",
+            "type": "Hash",
+            "required": false,
+            "description": "Target parent chain block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "MelConfigAddress",
+            "type": "string",
+            "required": false,
+            "description": "MEL config address.",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          {
+            "name": "UserWasms",
+            "type": "Record<string, Record<string, string>>",
+            "required": false,
+            "description": "Stylus modules by target, as `validation_stylusArchs` names them. Each value maps the module hash to the compressed module, base64 encoded."
+          },
+          {
+            "name": "DebugChain",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether the chain is a debug chain."
+          },
+          {
+            "name": "max-user-wasmSize",
+            "type": "Integer",
+            "required": false,
+            "description": "Size in bytes of the largest uncompressed Stylus module. The server decompresses each module up to this size plus 10000 bytes, and at least 2000000 bytes."
+          },
+          {
+            "name": "ExpectedEndState",
+            "type": "GlobalState",
+            "required": false,
+            "description": "Expected end state. This method does not read it."
+          },
+          {
+            "name": "ExpectedEndState.BlockHash",
+            "type": "Hash",
+            "required": true,
+            "description": "Block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "ExpectedEndState.SendRoot",
+            "type": "Hash",
+            "required": true,
+            "description": "Send root.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "ExpectedEndState.Batch",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "ExpectedEndState.PosInBatch",
+            "type": "Integer",
+            "required": true,
+            "description": "Position in the batch."
+          }
+        ]
+      },
+      {
+        "name": "moduleRoot",
+        "type": "Hash",
+        "required": true,
+        "description": "WASM module root of the machine to run, or the zero hash for the latest.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "BlockHash",
@@ -744,10 +1402,12 @@
       "SendRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "Batch": 0,
       "PosInBatch": 0
-    }
+    },
+    "integers": true
   },
   "validation_wasmModuleRoots": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:262\nfunc (a *ExecServerAPI) WasmModuleRoots() ([]common.Hash, error)",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -756,10 +1416,12 @@
         "description": ""
       }
     ],
-    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"]
+    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"],
+    "integers": false
   },
   "validation_stylusArchs": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:266\nfunc (a *ExecServerAPI) StylusArchs() ([]rawdb.WasmTarget, error)",
+    "params": [],
     "result": [
       {
         "name": "result",
@@ -768,10 +1430,180 @@
         "description": ""
       }
     ],
-    "example": ["amd64"]
+    "example": ["amd64"],
+    "integers": false
   },
   "validation_createExecutionRun": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:270\nfunc (a *ExecServerAPI) CreateExecutionRun(ctx context.Context, wasmModuleRoot common.Hash, jsonInput *server_api.InputJSON, useBoldMachineOptional *bool) (uint64, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "params": [
+      {
+        "name": "wasmModuleRoot",
+        "type": "Hash",
+        "required": true,
+        "description": "WASM module root of the machine, or the zero hash for the latest.",
+        "fields": []
+      },
+      {
+        "name": "jsonInput",
+        "type": "ValidationInput",
+        "required": true,
+        "description": "Validation input.",
+        "fields": [
+          {
+            "name": "Id",
+            "type": "Integer",
+            "required": false,
+            "description": "ID of the validation."
+          },
+          {
+            "name": "HasDelayedMsg",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether the input has a delayed message."
+          },
+          {
+            "name": "DelayedMsgNr",
+            "type": "Integer",
+            "required": false,
+            "description": "Number of the delayed message."
+          },
+          {
+            "name": "PreimagesB64",
+            "type": "Record<string, Record<string, string>>",
+            "required": false,
+            "description": "Preimages by preimage type: `0` Keccak256, `1` SHA2-256, `2` Ethereum versioned hash, `3` DA certificate. Each value maps the base64 hash to the base64 preimage."
+          },
+          {
+            "name": "BatchInfo",
+            "type": "object[]",
+            "required": false,
+            "description": "Sequencer batches the machine reads."
+          },
+          {
+            "name": "BatchInfo[].Number",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "BatchInfo[].DataB64",
+            "type": "string",
+            "required": true,
+            "description": "Batch data, base64 encoded."
+          },
+          {
+            "name": "DelayedMsgB64",
+            "type": "string",
+            "required": false,
+            "description": "Delayed message, base64 encoded."
+          },
+          {
+            "name": "StartState",
+            "type": "GlobalState",
+            "required": false,
+            "description": "Global state to start from."
+          },
+          {
+            "name": "StartState.BlockHash",
+            "type": "Hash",
+            "required": true,
+            "description": "Block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "StartState.SendRoot",
+            "type": "Hash",
+            "required": true,
+            "description": "Send root.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "StartState.Batch",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "StartState.PosInBatch",
+            "type": "Integer",
+            "required": true,
+            "description": "Position in the batch."
+          },
+          {
+            "name": "TargetParentChainBlockHash",
+            "type": "Hash",
+            "required": false,
+            "description": "Target parent chain block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "MelConfigAddress",
+            "type": "string",
+            "required": false,
+            "description": "MEL config address.",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          {
+            "name": "UserWasms",
+            "type": "Record<string, Record<string, string>>",
+            "required": false,
+            "description": "Stylus modules by target, as `validation_stylusArchs` names them. Each value maps the module hash to the compressed module, base64 encoded."
+          },
+          {
+            "name": "DebugChain",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether the chain is a debug chain."
+          },
+          {
+            "name": "max-user-wasmSize",
+            "type": "Integer",
+            "required": false,
+            "description": "Size in bytes of the largest uncompressed Stylus module. The server decompresses each module up to this size plus 10000 bytes, and at least 2000000 bytes."
+          },
+          {
+            "name": "ExpectedEndState",
+            "type": "GlobalState",
+            "required": false,
+            "description": "Expected end state. This method does not read it."
+          },
+          {
+            "name": "ExpectedEndState.BlockHash",
+            "type": "Hash",
+            "required": true,
+            "description": "Block hash.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "ExpectedEndState.SendRoot",
+            "type": "Hash",
+            "required": true,
+            "description": "Send root.",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          {
+            "name": "ExpectedEndState.Batch",
+            "type": "Integer",
+            "required": true,
+            "description": "Batch number."
+          },
+          {
+            "name": "ExpectedEndState.PosInBatch",
+            "type": "Integer",
+            "required": true,
+            "description": "Position in the batch."
+          }
+        ]
+      },
+      {
+        "name": "useBoldMachineOptional",
+        "type": "boolean",
+        "required": false,
+        "description": "Optional. Whether to wrap the machine for BoLD. The default is `false`.",
+        "default": false,
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -780,10 +1612,27 @@
         "description": "Unsigned integer, as a JSON number."
       }
     ],
-    "example": 1
+    "example": 1,
+    "integers": true
   },
   "validation_getStepAt": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:274\nfunc (a *ExecServerAPI) GetStepAt(ctx context.Context, execid uint64, position uint64) (*server_api.MachineStepResultJson, error)\n\n// nitro v3.13.0 validator/server_api/json.go:23\ntype MachineStepResultJson struct {\n\tHash        common.Hash\n\tPosition    uint64\n\tStatus      uint8\n\tGlobalState validator.GoGlobalState\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      },
+      {
+        "name": "position",
+        "type": "Integer",
+        "required": true,
+        "description": "Machine step.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "Hash",
@@ -821,10 +1670,41 @@
         "Batch": 0,
         "PosInBatch": 0
       }
-    }
+    },
+    "integers": true
   },
   "validation_getMachineHashesWithStepSize": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:278\nfunc (a *ExecServerAPI) GetMachineHashesWithStepSize(ctx context.Context, execid, fromStep, stepSize, maxIterations uint64) ([]common.Hash, error)",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      },
+      {
+        "name": "fromStep",
+        "type": "Integer",
+        "required": true,
+        "description": "Machine step of the first hash.",
+        "fields": []
+      },
+      {
+        "name": "stepSize",
+        "type": "Integer",
+        "required": true,
+        "description": "Number of steps between hashes.",
+        "fields": []
+      },
+      {
+        "name": "maxIterations",
+        "type": "Integer",
+        "required": true,
+        "description": "Largest number of hashes to return.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -833,10 +1713,27 @@
         "description": ""
       }
     ],
-    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"]
+    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"],
+    "integers": true
   },
   "validation_getProofAt": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:282\nfunc (a *ExecServerAPI) GetProofAt(ctx context.Context, execid uint64, position uint64) (string, error)",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      },
+      {
+        "name": "position",
+        "type": "Integer",
+        "required": true,
+        "description": "Machine step.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -845,10 +1742,34 @@
         "description": "One-step proof, base64 encoded."
       }
     ],
-    "example": "string"
+    "example": "string",
+    "integers": true
   },
   "validation_prepareRange": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:286\nfunc (a *ExecServerAPI) PrepareRange(ctx context.Context, execid uint64, start, end uint64) error",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      },
+      {
+        "name": "start",
+        "type": "Integer",
+        "required": true,
+        "description": "First machine step of the range.",
+        "fields": []
+      },
+      {
+        "name": "end",
+        "type": "Integer",
+        "required": true,
+        "description": "Last machine step of the range.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -857,10 +1778,20 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": true
   },
   "validation_execKeepAlive": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:290\nfunc (a *ExecServerAPI) ExecKeepAlive(ctx context.Context, execid uint64) error",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -869,10 +1800,20 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": true
   },
   "validation_checkAlive": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:294\nfunc (a *ExecServerAPI) CheckAlive(ctx context.Context, execid uint64) error",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -881,10 +1822,20 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": true
   },
   "validation_closeExec": {
     "go": "// nitro v3.13.0 validator/valnode/validation_api.go:298\nfunc (a *ExecServerAPI) CloseExec(execid uint64)",
+    "params": [
+      {
+        "name": "execid",
+        "type": "Integer",
+        "required": true,
+        "description": "Run ID returned by `validation_createExecutionRun`.",
+        "fields": []
+      }
+    ],
     "result": [
       {
         "name": "result",
@@ -893,6 +1844,7 @@
         "description": ""
       }
     ],
-    "example": null
+    "example": null,
+    "integers": true
   }
 }
