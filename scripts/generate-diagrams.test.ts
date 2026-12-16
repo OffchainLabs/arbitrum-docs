@@ -229,7 +229,6 @@ test('emits the chips of a scene place whose part id is "flow"', () => {
   delete flow.map;
   flow.scene = {
     legend: 'Legend.',
-    boost: 'Boosted',
     chips: { a: '1' },
     stages: { one: { alt: 'One chip.', places: { flow: ['a'] } } },
   };

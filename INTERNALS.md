@@ -737,18 +737,17 @@ and when, on any path, a step badge sits on a label, a box other than its own, o
 The widget draws with the same text sizes (`components/widgets/FlowDiagram/mapMetrics.ts`), so a
 map that passes draws without collisions.
 
-`scene` takes four keys, and an unknown key fails. `diagrams/flows/pga-round.md` has one.
+`scene` takes three keys, and an unknown key fails. `diagrams/flows/pga-round.md` has one.
 
 - `legend` is one line of visible text that says what the text on a chip means.
-- `boost` is the badge text under a boosted chip. Keep it to one short word.
 - `chips` maps a chip id to the text on the chip.
-- `stages` maps a step id to `alt`, `places` and an optional `boosted`. `alt` is one sentence that
-  describes the picture at that step, for a screen reader. `places` maps a part id to the chip ids
-  it holds, in slot order. `boosted` lists the chip ids that show the badge.
+- `stages` maps a step id to `alt` and `places`. `alt` is one sentence that describes the picture
+  at that step, for a screen reader. `places` maps a part id to the chip ids it holds, in slot
+  order.
 
 The loader fails when a stage key is not a step id, a step has no stage, a `places` key is not in
-the flow's `parts`, a chip id is not in `chips`, a stage leaves out a chip or places it twice, or a
-`boosted` id is not in `chips`. The dialog draws one container per part, stacked in `parts` order,
+the flow's `parts`, a chip id is not in `chips`, or a stage leaves out a chip or places it twice.
+The dialog draws one container per part, stacked in `parts` order,
 with the part's `label` and `tech`. It highlights the parts of the current step. A chip moves when
 its place changes between two steps, or changes at once when the reader asks for reduced motion.
 A detail flow without `scene` draws its `map` in the dialog, where a part is not a button and
