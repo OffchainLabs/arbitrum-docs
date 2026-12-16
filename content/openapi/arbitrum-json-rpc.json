@@ -125,6 +125,55 @@
         "x-arbitrum-go": "// nitro v3.13.0 execution/gethexec/api.go:57\nfunc (a *ArbAPI) CheckPublisherHealth(ctx context.Context) error"
       }
     },
+    "/arb_getMinRequiredNitroVersion": {
+      "post": {
+        "operationId": "arb_getMinRequiredNitroVersion",
+        "x-arbitrum-errors": [
+          {
+            "code": -32601,
+            "message": "the method arb_getMinRequiredNitroVersion does not exist/is not available",
+            "description": "The node does not serve the method. It serves it only with `--node.version-alerter-server.enable`."
+          }
+        ],
+        "x-arbitrum-request-url": "$NITRO_RPC_URL",
+        "summary": "arb_getMinRequiredNitroVersion",
+        "description": "Returns the minimum Nitro version, the minimum version by date and the upgrade deadline that the node configuration sets. A value that the configuration does not set is an empty string. The node serves this method only with `--node.version-alerter-server.enable`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_arb_getMinRequiredNitroVersion"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_arb_getMinRequiredNitroVersion"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `arbnode/nitro-version-alerter/server.go:48`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/arbnode/nitro-version-alerter/server.go#L48"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:48\nfunc (s *Server) GetMinRequiredNitroVersion(ctx context.Context) MinRequiredNitroVersionResult\n\n// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:42\ntype MinRequiredNitroVersionResult struct {\n\tNodeVersion     string `json:\"nodeVersion\"`\n\tNodeVersionDate string `json:\"nodeVersionDate\"`\n\tUpgradeDeadline string `json:\"upgradeDeadline\"`\n}"
+      }
+    },
     "/arbdebug_pricingModel": {
       "post": {
         "operationId": "arbdebug_pricingModel",
@@ -270,6 +319,60 @@
           "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/execution/gethexec/api.go#L308"
         },
         "x-arbitrum-go": "// nitro v3.13.0 execution/gethexec/api.go:308\nfunc (api *ArbDebugAPI) TimeoutQueue(ctx context.Context, blockNum rpc.BlockNumber) (TimeoutQueue, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:299\ntype TimeoutQueue struct {\n\tBlockNumber uint64        `json:\"blockNumber\"`\n\tTickets     []common.Hash `json:\"tickets\"`\n\tTimeouts    []uint64      `json:\"timeouts\"`\n}"
+      }
+    },
+    "/arbtrace_call": {
+      "post": {
+        "operationId": "arbtrace_call",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "block number 0x152dd4a is not supported by classic node",
+            "description": "The block is after the Nitro genesis block, or is a block tag such as `latest`."
+          },
+          {
+            "code": -32000,
+            "message": "arbtrace calls forwarding not configured",
+            "description": "The node has no Classic node to forward to: `--execution.rpc.classic-redirect` is not set."
+          }
+        ],
+        "x-arbitrum-request-url": "$NITRO_RPC_URL",
+        "summary": "arbtrace_call",
+        "description": "Forwards the call to the <Term id=\"arbitrum-classic\">Classic</Term> node set with `--execution.rpc.classic-redirect`, and returns its response unchanged. Use it for blocks up to and including the Nitro genesis block. A block number after the Nitro genesis block, or a block tag such as `latest`, returns an error. A block hash goes to the Classic node without this check. The Classic node serves `arbtrace_call` only with `--node.rpc.tracing.enable`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_arbtrace_call"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_arbtrace_call"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `execution/gethexec/api.go:438`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/execution/gethexec/api.go#L438"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 execution/gethexec/api.go:438\nfunc (api *ArbTraceForwarderAPI) Call(ctx context.Context, callArgs json.RawMessage, traceTypes json.RawMessage, blockNumOrHash json.RawMessage) (*json.RawMessage, error)"
       }
     },
     "/eth_sendRawTransactionSync": {
@@ -641,6 +744,463 @@
           "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L272"
         },
         "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:272\nfunc (s *WriterServer) CommitChunkedStore(ctx context.Context, messageId hexutil.Uint64, sig hexutil.Bytes) (*server_api.StoreResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:21\ntype StoreResult struct {\n\tSerializedDACert hexutil.Bytes `json:\"serialized-da-cert,omitempty\"`\n}"
+      }
+    },
+    "/daprovider_getSupportedHeaderBytes": {
+      "post": {
+        "operationId": "daprovider_getSupportedHeaderBytes",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request passes parameters."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_getSupportedHeaderBytes",
+        "description": "Returns the header bytes that the data availability provider supports. The Nitro `daprovider` server returns `0x8088` in AnyTrust mode and `0x01` in ReferenceDA mode.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_getSupportedHeaderBytes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_getSupportedHeaderBytes"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:182`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L182"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:182\nfunc (s *ReaderServer) GetSupportedHeaderBytes(ctx context.Context) (*server_api.SupportedHeaderBytesResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:11\ntype SupportedHeaderBytesResult struct {\n\tHeaderBytes hexutil.Bytes `json:\"headerBytes,omitempty\"`\n}"
+      }
+    },
+    "/daprovider_recoverPayload": {
+      "post": {
+        "operationId": "daprovider_recoverPayload",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "sequencer message too small",
+            "description": "ReferenceDA mode: `sequencerMsg` has 40 bytes or fewer."
+          },
+          {
+            "code": -32000,
+            "message": "certificate validation failed: <reason>",
+            "description": "ReferenceDA mode: the validator contract rejects the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "data not found in storage for hash 0x0000000000000000000000000000000000000000000000000000000000000000",
+            "description": "ReferenceDA mode: the provider does not hold the data of the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "result does not match expected hash",
+            "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_recoverPayload",
+        "description": "Returns the payload of the batch that the sequencer message points to. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_recoverPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_recoverPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:188`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L188"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:188\nfunc (s *ReaderServer) RecoverPayload(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:115\ntype PayloadResult struct {\n\tPayload []byte\n}"
+      }
+    },
+    "/daprovider_collectPreimages": {
+      "post": {
+        "operationId": "daprovider_collectPreimages",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "sequencer message too small",
+            "description": "ReferenceDA mode: `sequencerMsg` has 40 bytes or fewer."
+          },
+          {
+            "code": -32000,
+            "message": "certificate validation failed: <reason>",
+            "description": "ReferenceDA mode: the validator contract rejects the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "data not found in storage for hash 0x0000000000000000000000000000000000000000000000000000000000000000",
+            "description": "ReferenceDA mode: the provider does not hold the data of the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "result does not match expected hash",
+            "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_collectPreimages",
+        "description": "Returns the preimages that validation needs to read the batch that the sequencer message points to. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_collectPreimages"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_collectPreimages"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:202`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L202"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:202\nfunc (s *ReaderServer) CollectPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:120\ntype PreimagesResult struct {\n\tPreimages PreimagesMap\n}"
+      }
+    },
+    "/daprovider_recoverPayloadAndPreimages": {
+      "post": {
+        "operationId": "daprovider_recoverPayloadAndPreimages",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "sequencer message too small",
+            "description": "ReferenceDA mode: `sequencerMsg` has 40 bytes or fewer."
+          },
+          {
+            "code": -32000,
+            "message": "certificate validation failed: <reason>",
+            "description": "ReferenceDA mode: the validator contract rejects the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "data not found in storage for hash 0x0000000000000000000000000000000000000000000000000000000000000000",
+            "description": "ReferenceDA mode: the provider does not hold the data of the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "result does not match expected hash",
+            "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_recoverPayloadAndPreimages",
+        "description": "Returns the payload of the batch that the sequencer message points to, and the preimages that validation needs to read it. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_recoverPayloadAndPreimages"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_recoverPayloadAndPreimages"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:216`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L216"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:216\nfunc (s *ReaderServer) RecoverPayloadAndPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadAndPreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:125\ntype PayloadAndPreimagesResult struct {\n\tPayload   []byte\n\tPreimages PreimagesMap\n}"
+      }
+    },
+    "/daprovider_generateReadPreimageProof": {
+      "post": {
+        "operationId": "daprovider_generateReadPreimageProof",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "failed to deserialize certificate: <reason>",
+            "description": "ReferenceDA mode: `certificate` is malformed."
+          },
+          {
+            "code": -32000,
+            "message": "preimage not found for hash 0000000000000000000000000000000000000000000000000000000000000000",
+            "description": "ReferenceDA mode: the provider does not hold the data of the certificate."
+          },
+          {
+            "code": -32601,
+            "message": "the method daprovider_generateReadPreimageProof does not exist/is not available",
+            "description": "The server has no validator. The Nitro `daprovider` server has one only in ReferenceDA mode."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_generateReadPreimageProof",
+        "description": "Returns a proof of a read at the given offset in the preimage of the certificate. In ReferenceDA mode, the proof is a version byte, the preimage size as 8 bytes, and the preimage, and `offset` is not used.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_generateReadPreimageProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_generateReadPreimageProof"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:232`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L232"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:232\nfunc (s *ValidatorServer) GenerateReadPreimageProof(ctx context.Context, offset hexutil.Uint64, certificate hexutil.Bytes) (*server_api.GenerateReadPreimageProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:27\ntype GenerateReadPreimageProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}"
+      }
+    },
+    "/daprovider_generateCertificateValidityProof": {
+      "post": {
+        "operationId": "daprovider_generateCertificateValidityProof",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "failed to check trusted signer: <reason>",
+            "description": "ReferenceDA mode: the call to the validator contract on the parent chain failed."
+          },
+          {
+            "code": -32601,
+            "message": "the method daprovider_generateCertificateValidityProof does not exist/is not available",
+            "description": "The server has no validator. The Nitro `daprovider` server has one only in ReferenceDA mode."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_generateCertificateValidityProof",
+        "description": "Returns a proof of whether the certificate is valid. In ReferenceDA mode, the proof is two bytes: `1` for a valid certificate or `0` for an invalid one, then the version `0x01`. A malformed certificate, or one from an untrusted signer, returns `0x0001`, not an error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_generateCertificateValidityProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_generateCertificateValidityProof"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:242`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L242"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:242\nfunc (s *ValidatorServer) GenerateCertificateValidityProof(ctx context.Context, certificate hexutil.Bytes) (*server_api.GenerateCertificateValidityProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:32\ntype GenerateCertificateValidityProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}"
+      }
+    },
+    "/daprovider_getMaxMessageSize": {
+      "post": {
+        "operationId": "daprovider_getMaxMessageSize",
+        "x-arbitrum-errors": [
+          {
+            "code": -32601,
+            "message": "the method daprovider_getMaxMessageSize does not exist/is not available",
+            "description": "The server has no writer. The Nitro `daprovider` server has one only with `--provider-server.enable-da-writer`."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "daprovider_getMaxMessageSize",
+        "description": "Returns the largest message size, in bytes, that the data availability writer accepts. The Nitro `daprovider` server serves this method only with `--provider-server.enable-da-writer`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_daprovider_getMaxMessageSize"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_daprovider_getMaxMessageSize"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/server/provider_server.go:290`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/server/provider_server.go#L290"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/server/provider_server.go:290\nfunc (s *WriterServer) GetMaxMessageSize(ctx context.Context) (*server_api.MaxMessageSizeResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:16\ntype MaxMessageSizeResult struct {\n\tMaxSize int `json:\"maxSize\"`\n}"
+      }
+    },
+    "/das_store": {
+      "post": {
+        "operationId": "das_store",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "request not properly signed",
+            "description": "`sig` is not a valid signature of the request by an allowed signer."
+          },
+          {
+            "code": -32000,
+            "message": "<error from the data availability writer>",
+            "description": "The message could not be stored. The message says why."
+          }
+        ],
+        "x-arbitrum-request-url": "$DA_SERVER_URL",
+        "summary": "das_store",
+        "description": "Stores the message until the given timeout in one call and returns the signed <Term id=\"data-availability-certificate\">data availability certificate</Term>. When the server checks signatures, `sig` must sign the message and the timeout.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_das_store"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_das_store"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `daprovider/anytrust/rpc_server.go:127`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/daprovider/anytrust/rpc_server.go#L127"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:127\nfunc (s *RPCServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.13.0 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}"
       }
     },
     "/das_startChunkedStore": {
@@ -2390,6 +2950,884 @@
           },
           "result": {
             "type": "null"
+          }
+        }
+      },
+      "Preimages": {
+        "title": "Preimages",
+        "type": "object",
+        "description": "Preimages by preimage type: `0` Keccak-256, `1` SHA2-256, `2` Ethereum versioned hash, `3` data availability certificate. Each type maps a hash to its preimage, base64 encoded.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "Request_arb_getMinRequiredNitroVersion": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "arb_getMinRequiredNitroVersion"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_arb_getMinRequiredNitroVersion": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "required": ["nodeVersion", "nodeVersionDate", "upgradeDeadline"],
+            "properties": {
+              "nodeVersion": {
+                "type": "string",
+                "description": "Minimum required Nitro version, from `--node.version-alerter-server.min-required-nitro-by-version`.",
+                "examples": ["v3.13.0"]
+              },
+              "nodeVersionDate": {
+                "type": "string",
+                "description": "Minimum required Nitro version by date, from `--node.version-alerter-server.min-required-nitro-by-date`.",
+                "examples": ["2026-11-01T00:00:00Z"]
+              },
+              "upgradeDeadline": {
+                "type": "string",
+                "description": "Deadline to upgrade Nitro, from `--node.version-alerter-server.upgrade-deadline`.",
+                "examples": ["2026-12-31T00:00:00Z"]
+              }
+            },
+            "description": "nitro v3.13.0 `arbnode/nitro-version-alerter/server.go:42-46`."
+          }
+        }
+      },
+      "Request_arbtrace_call": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "arbtrace_call"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "object",
+                "title": "callArgs",
+                "description": "Call object, forwarded to the Classic node unchanged."
+              },
+              {
+                "type": "array",
+                "title": "traceTypes",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Trace types. The Classic node supports only `trace`."
+              },
+              {
+                "title": "blockNumOrHash",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Quantity"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Hash"
+                  }
+                ],
+                "description": "Block number up to the Nitro genesis block, or a block hash."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                {
+                  "to": "0x6b175474e89094c44da98b954eedeac495271d0f",
+                  "data": "0x70a082310000000000000000000000006E0d01A76C3Cf4288372a29124A26D4353EE51BE"
+                },
+                ["trace"],
+                "0x1000000"
+              ]
+            ]
+          }
+        }
+      },
+      "Result_arbtrace_call": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "description": "The response of the Classic node, unchanged."
+          }
+        }
+      },
+      "Request_daprovider_getSupportedHeaderBytes": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_getSupportedHeaderBytes"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_daprovider_getSupportedHeaderBytes": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "headerBytes": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$",
+                "description": "Supported header bytes, one per byte."
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:11-13`."
+          }
+        }
+      },
+      "Request_daprovider_recoverPayload": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_recoverPayload"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Quantity",
+                "title": "batchNum",
+                "description": "Sequencer batch number."
+              },
+              {
+                "$ref": "#/components/schemas/Hash",
+                "title": "batchBlockHash",
+                "description": "Hash of the parent chain block that holds the batch."
+              },
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "sequencerMsg",
+                "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                "0x2a",
+                "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "<sequencer message, hex>"
+              ]
+            ]
+          }
+        }
+      },
+      "Result_daprovider_recoverPayload": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "Payload": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Batch payload, base64 encoded.",
+                "examples": ["AAEC"]
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/reader.go:115-117`.",
+            "required": ["Payload"]
+          }
+        }
+      },
+      "Request_daprovider_collectPreimages": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_collectPreimages"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Quantity",
+                "title": "batchNum",
+                "description": "Sequencer batch number."
+              },
+              {
+                "$ref": "#/components/schemas/Hash",
+                "title": "batchBlockHash",
+                "description": "Hash of the parent chain block that holds the batch."
+              },
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "sequencerMsg",
+                "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                "0x2a",
+                "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "<sequencer message, hex>"
+              ]
+            ]
+          }
+        }
+      },
+      "Result_daprovider_collectPreimages": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "Preimages": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Preimages"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": [
+                  {
+                    "3": {
+                      "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
+                    }
+                  }
+                ],
+                "description": "Preimages by preimage type."
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/reader.go:120-122`.",
+            "required": ["Preimages"]
+          }
+        }
+      },
+      "Request_daprovider_recoverPayloadAndPreimages": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_recoverPayloadAndPreimages"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Quantity",
+                "title": "batchNum",
+                "description": "Sequencer batch number."
+              },
+              {
+                "$ref": "#/components/schemas/Hash",
+                "title": "batchBlockHash",
+                "description": "Hash of the parent chain block that holds the batch."
+              },
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "sequencerMsg",
+                "description": "Sequencer message of the batch: its 40-byte header, then the header byte and the data availability certificate."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                "0x2a",
+                "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "<sequencer message, hex>"
+              ]
+            ]
+          }
+        }
+      },
+      "Result_daprovider_recoverPayloadAndPreimages": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "Payload": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Batch payload, base64 encoded.",
+                "examples": ["AAEC"]
+              },
+              "Preimages": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Preimages"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "examples": [
+                  {
+                    "3": {
+                      "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
+                    }
+                  }
+                ],
+                "description": "Preimages by preimage type."
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/reader.go:125-128`.",
+            "required": ["Payload", "Preimages"]
+          }
+        }
+      },
+      "Request_daprovider_generateReadPreimageProof": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_generateReadPreimageProof"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Quantity",
+                "title": "offset",
+                "description": "Offset of the read in the preimage."
+              },
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "certificate",
+                "description": "Serialized data availability certificate."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [["0x0", "<certificate, hex>"]]
+          }
+        }
+      },
+      "Result_daprovider_generateReadPreimageProof": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "proof": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$",
+                "description": "Proof bytes."
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:27-29`."
+          }
+        }
+      },
+      "Request_daprovider_generateCertificateValidityProof": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_generateCertificateValidityProof"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "certificate",
+                "description": "Serialized data availability certificate."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [["<certificate, hex>"]]
+          }
+        }
+      },
+      "Result_daprovider_generateCertificateValidityProof": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "proof": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$",
+                "description": "Proof bytes.",
+                "examples": ["0x0101"]
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:32-34`."
+          }
+        }
+      },
+      "Request_daprovider_getMaxMessageSize": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "daprovider_getMaxMessageSize"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_daprovider_getMaxMessageSize": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "required": ["maxSize"],
+            "properties": {
+              "maxSize": {
+                "$ref": "#/components/schemas/Integer",
+                "description": "Largest message size, in bytes.",
+                "examples": [1000000]
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:16-18`."
+          }
+        }
+      },
+      "Request_das_store": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "das_store"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "message",
+                "description": "Message bytes."
+              },
+              {
+                "$ref": "#/components/schemas/Quantity",
+                "title": "timeout",
+                "description": "Unix time until which the data must be stored."
+              },
+              {
+                "$ref": "#/components/schemas/Bytes",
+                "title": "sig",
+                "description": "Signature of the request."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [["<message bytes, hex>", "0x67400000", "<signature, hex>"]]
+          }
+        }
+      },
+      "Result_das_store": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "dataHash": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$"
+              },
+              "timeout": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]+$"
+              },
+              "signersMask": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]+$"
+              },
+              "keysetHash": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$"
+              },
+              "sig": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]*$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^0x[0-9a-fA-F]+$"
+              }
+            },
+            "description": "nitro v3.13.0 `daprovider/anytrust/rpc_server.go:117-124`."
           }
         }
       }

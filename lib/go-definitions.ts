@@ -3,9 +3,13 @@
  * JSON-RPC reference. Throws when a declaration is missing, so a renamed method fails the run.
  */
 
-/** The signature of method `name` on `receiver`, without its body. */
+/**
+ * The signature of method `name` on `receiver`, without its body. The parameters are on the
+ * `func` line, or one per line when gofmt split them.
+ */
 export function goMethodSignature(source: string, receiver: string, name: string): string {
-  const pattern = new RegExp(`^func \\(\\w+ \\*?${receiver}\\) ${name}\\(.*\\{$`, 'm');
+  const params = '(?:.*|\\n(?:\\t.*\\n)+\\).*)';
+  const pattern = new RegExp(`^func \\(\\w+ \\*?${receiver}\\) ${name}\\(${params}\\{$`, 'm');
   const match = pattern.exec(source);
   if (!match) throw new Error(`no method ${receiver}.${name} in the Go source`);
   return match[0].replace(/ \{$/, '');

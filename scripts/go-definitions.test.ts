@@ -42,6 +42,20 @@ test('matches the receiver, not only the method name', () => {
   assert.match(goMethodSignature(SOURCE, 'RPCServer', 'Store'), /^func \(s \*RPCServer\) Store\(/);
 });
 
+test('returns a signature whose parameters gofmt put one per line', () => {
+  const source = `func (s *ReaderServer) RecoverPayload(
+\tctx context.Context,
+\tbatchNum hexutil.Uint64,
+) (*daprovider.PayloadResult, error) {
+\treturn nil, nil
+}
+`;
+  assert.equal(
+    goMethodSignature(source, 'ReaderServer', 'RecoverPayload'),
+    source.slice(0, source.indexOf(' {\n\treturn')),
+  );
+});
+
 test('returns the whole struct declaration', () => {
   assert.equal(
     goStructType(SOURCE, 'TimeoutQueue'),

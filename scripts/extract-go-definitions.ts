@@ -60,6 +60,9 @@ const STREAM = {
   name: 'StartStreamingResult',
 } as const;
 const TXOPTIONS = { repo: 'geth', file: 'arbitrum_types/txoptions.go' } as const;
+const SERVER_API = { repo: 'nitro', file: 'daprovider/server_api/types.go' } as const;
+const DA_READER = { repo: 'nitro', file: 'daprovider/reader.go' } as const;
+const VERSION_ALERTER = { repo: 'nitro', file: 'arbnode/nitro-version-alerter/server.go' } as const;
 
 const METHODS: Record<string, Method> = {
   arb_getRawBlockMetadata: {
@@ -69,6 +72,12 @@ const METHODS: Record<string, Method> = {
     structs: [{ ...API, name: 'NumberAndBlockMetadata' }],
   },
   arb_checkPublisherHealth: { ...API, receiver: 'ArbAPI', name: 'CheckPublisherHealth' },
+  arb_getMinRequiredNitroVersion: {
+    ...VERSION_ALERTER,
+    receiver: 'Server',
+    name: 'GetMinRequiredNitroVersion',
+    structs: [{ ...VERSION_ALERTER, name: 'MinRequiredNitroVersionResult' }],
+  },
   arbdebug_pricingModel: {
     ...API,
     receiver: 'ArbDebugAPI',
@@ -87,6 +96,7 @@ const METHODS: Record<string, Method> = {
     name: 'TimeoutQueue',
     structs: [{ ...API, name: 'TimeoutQueue' }],
   },
+  arbtrace_call: { ...API, receiver: 'ArbTraceForwarderAPI', name: 'Call' },
   eth_sendRawTransactionSync: {
     repo: 'geth',
     file: 'internal/ethapi/api.go',
@@ -117,6 +127,54 @@ const METHODS: Record<string, Method> = {
     name: 'CommitChunkedStore',
     structs: [DA_CERT],
   },
+  daprovider_getMaxMessageSize: {
+    ...PROVIDER,
+    receiver: 'WriterServer',
+    name: 'GetMaxMessageSize',
+    structs: [{ ...SERVER_API, name: 'MaxMessageSizeResult' }],
+  },
+  daprovider_getSupportedHeaderBytes: {
+    ...PROVIDER,
+    receiver: 'ReaderServer',
+    name: 'GetSupportedHeaderBytes',
+    structs: [{ ...SERVER_API, name: 'SupportedHeaderBytesResult' }],
+  },
+  daprovider_recoverPayload: {
+    ...PROVIDER,
+    receiver: 'ReaderServer',
+    name: 'RecoverPayload',
+    structs: [{ ...DA_READER, name: 'PayloadResult' }],
+  },
+  daprovider_collectPreimages: {
+    ...PROVIDER,
+    receiver: 'ReaderServer',
+    name: 'CollectPreimages',
+    structs: [{ ...DA_READER, name: 'PreimagesResult' }],
+  },
+  daprovider_recoverPayloadAndPreimages: {
+    ...PROVIDER,
+    receiver: 'ReaderServer',
+    name: 'RecoverPayloadAndPreimages',
+    structs: [{ ...DA_READER, name: 'PayloadAndPreimagesResult' }],
+  },
+  daprovider_generateReadPreimageProof: {
+    ...PROVIDER,
+    receiver: 'ValidatorServer',
+    name: 'GenerateReadPreimageProof',
+    structs: [{ ...SERVER_API, name: 'GenerateReadPreimageProofResult' }],
+  },
+  daprovider_generateCertificateValidityProof: {
+    ...PROVIDER,
+    receiver: 'ValidatorServer',
+    name: 'GenerateCertificateValidityProof',
+    structs: [{ ...SERVER_API, name: 'GenerateCertificateValidityProofResult' }],
+  },
+  das_store: {
+    ...ANYTRUST,
+    receiver: 'RPCServer',
+    name: 'Store',
+    structs: [{ ...ANYTRUST, name: 'StoreResult' }],
+  },
   das_startChunkedStore: {
     ...ANYTRUST,
     receiver: 'RPCServer',
@@ -136,8 +194,13 @@ const METHODS: Record<string, Method> = {
 /** Exported methods on a documented receiver that the reference does not cover yet. */
 const UNDOCUMENTED = new Set([
   'arb_maintenanceStatus',
-  'daprovider_getMaxMessageSize',
-  'das_store',
+  'arbtrace_callMany',
+  'arbtrace_replayBlockTransactions',
+  'arbtrace_replayTransaction',
+  'arbtrace_transaction',
+  'arbtrace_get',
+  'arbtrace_block',
+  'arbtrace_filter',
   'das_expirationPolicy',
 ]);
 

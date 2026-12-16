@@ -41,6 +41,34 @@
     ],
     "example": null
   },
+  "arb_getMinRequiredNitroVersion": {
+    "go": "// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:48\nfunc (s *Server) GetMinRequiredNitroVersion(ctx context.Context) MinRequiredNitroVersionResult\n\n// nitro v3.13.0 arbnode/nitro-version-alerter/server.go:42\ntype MinRequiredNitroVersionResult struct {\n\tNodeVersion     string `json:\"nodeVersion\"`\n\tNodeVersionDate string `json:\"nodeVersionDate\"`\n\tUpgradeDeadline string `json:\"upgradeDeadline\"`\n}",
+    "result": [
+      {
+        "name": "nodeVersion",
+        "type": "string",
+        "required": true,
+        "description": "Minimum required Nitro version, from `--node.version-alerter-server.min-required-nitro-by-version`."
+      },
+      {
+        "name": "nodeVersionDate",
+        "type": "string",
+        "required": true,
+        "description": "Minimum required Nitro version by date, from `--node.version-alerter-server.min-required-nitro-by-date`."
+      },
+      {
+        "name": "upgradeDeadline",
+        "type": "string",
+        "required": true,
+        "description": "Deadline to upgrade Nitro, from `--node.version-alerter-server.upgrade-deadline`."
+      }
+    ],
+    "example": {
+      "nodeVersion": "v3.13.0",
+      "nodeVersionDate": "2026-11-01T00:00:00Z",
+      "upgradeDeadline": "2026-12-31T00:00:00Z"
+    }
+  },
   "arbdebug_pricingModel": {
     "go": "// nitro v3.13.0 execution/gethexec/api.go:176\nfunc (api *ArbDebugAPI) PricingModel(ctx context.Context, start, end rpc.BlockNumber) (PricingModelHistory, error)\n\n// nitro v3.13.0 execution/gethexec/api.go:121\ntype PricingModelHistory struct {\n\tStart            uint64     `json:\"start\"`\n\tEnd              uint64     `json:\"end\"`\n\tStep             uint64     `json:\"step\"`\n\tTimestamp        []uint64   `json:\"timestamp\"`\n\tBaseFee          []*big.Int `json:\"baseFee\"`\n\tGasBacklog       []uint64   `json:\"gasBacklog\"`\n\tGasUsed          []uint64   `json:\"gasUsed\"`\n\tMinBaseFee       *big.Int   `json:\"minBaseFee\"`\n\tSpeedLimit       uint64     `json:\"speedLimit\"`\n\tPerBlockGasLimit uint64     `json:\"perBlockGasLimit\"`\n\tPerTxGasLimit    uint64     `json:\"perTxGasLimit\"`\n\tPricingInertia   uint64     `json:\"pricingInertia\"`\n\tBacklogTolerance uint64     `json:\"backlogTolerance\"`\n\n\tL1BaseFeeEstimate      []*big.Int `json:\"l1BaseFeeEstimate\"`\n\tL1LastSurplus          []*big.Int `json:\"l1LastSurplus\"`\n\tL1FundsDue             []*big.Int `json:\"l1FundsDue\"`\n\tL1FundsDueForRewards   []*big.Int `json:\"l1FundsDueForRewards\"`\n\tL1UnitsSinceUpdate     []uint64   `json:\"l1UnitsSinceUpdate\"`\n\tL1LastUpdateTime       []uint64   `json:\"l1LastUpdateTime\"`\n\tL1EquilibrationUnits   *big.Int   `json:\"l1EquilibrationUnits\"`\n\tL1PerBatchCost         int64      `json:\"l1PerBatchCost\"`\n\tL1AmortizedCostCapBips uint64     `json:\"l1AmortizedCostCapBips\"`\n\tL1PricingInertia       uint64     `json:\"l1PricingInertia\"`\n\tL1PerUnitReward        uint64     `json:\"l1PerUnitReward\"`\n\tL1PayRewardTo          string     `json:\"l1PayRewardTo\"`\n}",
     "result": [
@@ -286,6 +314,18 @@
       "timeouts": [0]
     }
   },
+  "arbtrace_call": {
+    "go": "// nitro v3.13.0 execution/gethexec/api.go:438\nfunc (api *ArbTraceForwarderAPI) Call(ctx context.Context, callArgs json.RawMessage, traceTypes json.RawMessage, blockNumOrHash json.RawMessage) (*json.RawMessage, error)",
+    "result": [
+      {
+        "name": "result",
+        "type": "Record<string, unknown>",
+        "required": true,
+        "description": "The response of the Classic node, unchanged."
+      }
+    ],
+    "example": {}
+  },
   "eth_sendRawTransactionSync": {
     "go": "// go-ethereum 282af63 internal/ethapi/api.go:2088\nfunc (api *TransactionAPI) SendRawTransactionSync(ctx context.Context, input hexutil.Bytes, timeoutMs *uint64) (map[string]interface{}, error)",
     "result": [
@@ -366,6 +406,177 @@
     ],
     "example": {
       "serialized-da-cert": "0x00"
+    }
+  },
+  "daprovider_getSupportedHeaderBytes": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:182\nfunc (s *ReaderServer) GetSupportedHeaderBytes(ctx context.Context) (*server_api.SupportedHeaderBytesResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:11\ntype SupportedHeaderBytesResult struct {\n\tHeaderBytes hexutil.Bytes `json:\"headerBytes,omitempty\"`\n}",
+    "result": [
+      {
+        "name": "headerBytes",
+        "type": "string",
+        "required": false,
+        "description": "Supported header bytes, one per byte.",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      }
+    ],
+    "example": {
+      "headerBytes": "0x00"
+    }
+  },
+  "daprovider_recoverPayload": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:188\nfunc (s *ReaderServer) RecoverPayload(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:115\ntype PayloadResult struct {\n\tPayload []byte\n}",
+    "result": [
+      {
+        "name": "Payload",
+        "type": "string | null",
+        "required": true,
+        "description": "Batch payload, base64 encoded."
+      }
+    ],
+    "example": {
+      "Payload": "AAEC"
+    }
+  },
+  "daprovider_collectPreimages": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:202\nfunc (s *ReaderServer) CollectPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:120\ntype PreimagesResult struct {\n\tPreimages PreimagesMap\n}",
+    "result": [
+      {
+        "name": "Preimages",
+        "type": "Preimages | null",
+        "required": true,
+        "description": "Preimages by preimage type."
+      }
+    ],
+    "example": {
+      "Preimages": {
+        "3": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
+        }
+      }
+    }
+  },
+  "daprovider_recoverPayloadAndPreimages": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:216\nfunc (s *ReaderServer) RecoverPayloadAndPreimages(\n\tctx context.Context,\n\tbatchNum hexutil.Uint64,\n\tbatchBlockHash common.Hash,\n\tsequencerMsg hexutil.Bytes,\n) (*daprovider.PayloadAndPreimagesResult, error)\n\n// nitro v3.13.0 daprovider/reader.go:125\ntype PayloadAndPreimagesResult struct {\n\tPayload   []byte\n\tPreimages PreimagesMap\n}",
+    "result": [
+      {
+        "name": "Payload",
+        "type": "string | null",
+        "required": true,
+        "description": "Batch payload, base64 encoded."
+      },
+      {
+        "name": "Preimages",
+        "type": "Preimages | null",
+        "required": true,
+        "description": "Preimages by preimage type."
+      }
+    ],
+    "example": {
+      "Payload": "AAEC",
+      "Preimages": {
+        "3": {
+          "0x0000000000000000000000000000000000000000000000000000000000000000": "AAEC"
+        }
+      }
+    }
+  },
+  "daprovider_generateReadPreimageProof": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:232\nfunc (s *ValidatorServer) GenerateReadPreimageProof(ctx context.Context, offset hexutil.Uint64, certificate hexutil.Bytes) (*server_api.GenerateReadPreimageProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:27\ntype GenerateReadPreimageProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}",
+    "result": [
+      {
+        "name": "proof",
+        "type": "string",
+        "required": false,
+        "description": "Proof bytes.",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      }
+    ],
+    "example": {
+      "proof": "0x00"
+    }
+  },
+  "daprovider_generateCertificateValidityProof": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:242\nfunc (s *ValidatorServer) GenerateCertificateValidityProof(ctx context.Context, certificate hexutil.Bytes) (*server_api.GenerateCertificateValidityProofResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:32\ntype GenerateCertificateValidityProofResult struct {\n\tProof hexutil.Bytes `json:\"proof,omitempty\"`\n}",
+    "result": [
+      {
+        "name": "proof",
+        "type": "string",
+        "required": false,
+        "description": "Proof bytes.",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      }
+    ],
+    "example": {
+      "proof": "0x0101"
+    }
+  },
+  "daprovider_getMaxMessageSize": {
+    "go": "// nitro v3.13.0 daprovider/server/provider_server.go:290\nfunc (s *WriterServer) GetMaxMessageSize(ctx context.Context) (*server_api.MaxMessageSizeResult, error)\n\n// nitro v3.13.0 daprovider/server_api/types.go:16\ntype MaxMessageSizeResult struct {\n\tMaxSize int `json:\"maxSize\"`\n}",
+    "result": [
+      {
+        "name": "maxSize",
+        "type": "Integer",
+        "required": true,
+        "description": "Largest message size, in bytes."
+      }
+    ],
+    "example": {
+      "maxSize": 1000000
+    }
+  },
+  "das_store": {
+    "go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:127\nfunc (s *RPCServer) Store(ctx context.Context, message hexutil.Bytes, timeout hexutil.Uint64, sig hexutil.Bytes) (*StoreResult, error)\n\n// nitro v3.13.0 daprovider/anytrust/rpc_server.go:117\ntype StoreResult struct {\n\tDataHash    hexutil.Bytes  `json:\"dataHash,omitempty\"`\n\tTimeout     hexutil.Uint64 `json:\"timeout,omitempty\"`\n\tSignersMask hexutil.Uint64 `json:\"signersMask,omitempty\"`\n\tKeysetHash  hexutil.Bytes  `json:\"keysetHash,omitempty\"`\n\tSig         hexutil.Bytes  `json:\"sig,omitempty\"`\n\tVersion     hexutil.Uint64 `json:\"version,omitempty\"`\n}",
+    "result": [
+      {
+        "name": "dataHash",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      },
+      {
+        "name": "timeout",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]+$"
+      },
+      {
+        "name": "signersMask",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]+$"
+      },
+      {
+        "name": "keysetHash",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      },
+      {
+        "name": "sig",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "pattern": "^0x[0-9a-fA-F]+$"
+      }
+    ],
+    "example": {
+      "dataHash": "0x00",
+      "timeout": "0x00",
+      "signersMask": "0x00",
+      "keysetHash": "0x00",
+      "sig": "0x00",
+      "version": "0x00"
     }
   },
   "das_startChunkedStore": {
