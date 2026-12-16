@@ -160,11 +160,11 @@ The <Term id="parent-chain">parent chain</Term> connection settings (`parent-cha
 
 ### `node.da.anytrust.rpc-aggregator.rpc-client.data-stream.rpc-methods`
 
-| Key               | Default                  | Description                                    |
-| ----------------- | ------------------------ | ---------------------------------------------- |
-| `finalize-stream` | `das_commitChunkedStore` | RPC method to finalize a chunked store session |
-| `start-stream`    | `das_startChunkedStore`  | RPC method to initiate a chunked store session |
-| `stream-chunk`    | `das_sendChunk`          | RPC method to send a data chunk                |
+| Key               | Default                                                            | Description                                    |
+| ----------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
+| `finalize-stream` | [`das_commitChunkedStore`](/json-rpc-spike/das_commitChunkedStore) | RPC method to finalize a chunked store session |
+| `start-stream`    | [`das_startChunkedStore`](/json-rpc-spike/das_startChunkedStore)   | RPC method to initiate a chunked store session |
+| `stream-chunk`    | [`das_sendChunk`](/json-rpc-spike/das_sendChunk)                   | RPC method to send a data chunk                |
 
 ### `node.batch-poster` (DAC-relevant settings)
 
@@ -187,12 +187,12 @@ The <Term id="parent-chain">parent chain</Term> connection settings (`parent-cha
 
 ### `node.da.external-provider` (newer DAProvider interface)
 
-| Key                  | Default            | Description                                       |
-| -------------------- | ------------------ | ------------------------------------------------- |
-| `enable`             | `false`            | Enable DAProvider <Term id="client">client</Term> |
-| `store-rpc-method`   | `daprovider_store` | Single-shot store RPC method name                 |
-| `use-data-streaming` | `false`            | Use chunked streaming protocol for large payloads |
-| `with-writer`        | `false`            | DAProvider server supports writer interface       |
+| Key                  | Default                                                | Description                                       |
+| -------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| `enable`             | `false`                                                | Enable DAProvider <Term id="client">client</Term> |
+| `store-rpc-method`   | [`daprovider_store`](/json-rpc-spike/daprovider_store) | Single-shot store RPC method name                 |
+| `use-data-streaming` | `false`                                                | Use chunked streaming protocol for large payloads |
+| `with-writer`        | `false`                                                | DAProvider server supports writer interface       |
 
 ### `node.da.external-provider.data-stream`
 
@@ -202,11 +202,11 @@ The <Term id="parent-chain">parent chain</Term> connection settings (`parent-cha
 
 ### `node.da.external-provider.data-stream.rpc-methods`
 
-| Key               | Default                         | Description                                    |
-| ----------------- | ------------------------------- | ---------------------------------------------- |
-| `finalize-stream` | `daprovider_commitChunkedStore` | RPC method to finalize a chunked store session |
-| `start-stream`    | `daprovider_startChunkedStore`  | RPC method to initiate a chunked store session |
-| `stream-chunk`    | `daprovider_sendChunk`          | RPC method to send a data chunk                |
+| Key               | Default                                                                          | Description                                    |
+| ----------------- | -------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `finalize-stream` | [`daprovider_commitChunkedStore`](/json-rpc-spike/daprovider_commitChunkedStore) | RPC method to finalize a chunked store session |
+| `start-stream`    | [`daprovider_startChunkedStore`](/json-rpc-spike/daprovider_startChunkedStore)   | RPC method to initiate a chunked store session |
+| `stream-chunk`    | [`daprovider_sendChunk`](/json-rpc-spike/daprovider_sendChunk)                   | RPC method to send a data chunk                |
 
 ### `node.da.external-provider.rpc`
 

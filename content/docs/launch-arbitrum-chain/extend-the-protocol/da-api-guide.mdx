@@ -68,21 +68,21 @@ Your DA provider exposes JSON-RPC methods that Nitro nodes call to store and ret
 
 **Reader methods** (data retrieval):
 
-- `daprovider_getSupportedHeaderBytes`: Returns header bytes identifying your provider
-- `daprovider_recoverPayload`: Recovers batch data from certificate (normal execution)
-- `daprovider_collectPreimages`: Collects preimages for validation and fraud-proof replay (validation)
-- `daprovider_recoverPayloadAndPreimages`: Recovers batch data from certificate and also collects preimages for validation
+- [`daprovider_getSupportedHeaderBytes`](/json-rpc-spike/daprovider_getSupportedHeaderBytes): Returns header bytes identifying your provider
+- [`daprovider_recoverPayload`](/json-rpc-spike/daprovider_recoverPayload): Recovers batch data from certificate (normal execution)
+- [`daprovider_collectPreimages`](/json-rpc-spike/daprovider_collectPreimages): Collects preimages for validation and fraud-proof replay (validation)
+- [`daprovider_recoverPayloadAndPreimages`](/json-rpc-spike/daprovider_recoverPayloadAndPreimages): Recovers batch data from certificate and also collects preimages for validation
 
 **Writer methods** (for batch posting):
 
-- `daprovider_getMaxMessageSize`: Returns your provider's current maximum batch size
-- `daprovider_store`: Stores batch data and returns certificate
-- `daprovider_startChunkedStore`, `daprovider_sendChunk`, `daprovider_commitChunkedStore` - Optional streaming protocol for large batches (see [Appendix A](#appendix-a-streaming-protocol))
+- [`daprovider_getMaxMessageSize`](/json-rpc-spike/daprovider_getMaxMessageSize): Returns your provider's current maximum batch size
+- [`daprovider_store`](/json-rpc-spike/daprovider_store): Stores batch data and returns certificate
+- [`daprovider_startChunkedStore`](/json-rpc-spike/daprovider_startChunkedStore), [`daprovider_sendChunk`](/json-rpc-spike/daprovider_sendChunk), [`daprovider_commitChunkedStore`](/json-rpc-spike/daprovider_commitChunkedStore) - Optional streaming protocol for large batches (see [Appendix A](#appendix-a-streaming-protocol))
 
 **Validator methods** (fraud-proof generation):
 
-- `daprovider_generateReadPreimageProof`: Generates a proof for reading preimage data
-- `daprovider_generateCertificateValidityProof`: Generates proof of certificate validity
+- [`daprovider_generateReadPreimageProof`](/json-rpc-spike/daprovider_generateReadPreimageProof): Generates a proof for reading preimage data
+- [`daprovider_generateCertificateValidityProof`](/json-rpc-spike/daprovider_generateCertificateValidityProof): Generates proof of certificate validity
 
 #### 2. Onchain validator contract (Solidity)
 
@@ -278,7 +278,7 @@ The DA provider is a **trusted component**. Nitro cannot validate what you retur
 
 Collects preimage mappings needed for fraud-proof replay (called during validation).
 
-**Parameters**: Same as `daprovider_recoverPayload`
+**Parameters**: Same as [`daprovider_recoverPayload`](/json-rpc-spike/daprovider_recoverPayload)
 
 ```json
 {
@@ -350,7 +350,7 @@ This separation avoids unnecessary work in each context.
 
 Recovers payload and also collects preimage mappings needed for fraud-proof replay (called during validation).
 
-**Parameters**: Same as `daprovider_recoverPayload`
+**Parameters**: Same as [`daprovider_recoverPayload`](/json-rpc-spike/daprovider_recoverPayload)
 
 ```json
 {
@@ -498,7 +498,7 @@ The `timeout` parameter specifies when the stored data should expire:
 
 2. **Generate a certificate**:
 
-   - Must start with bytes `0x01` (DA API header) + your optional provider type byte(s). Refer to the description in the section on `daprovider_getSupportedHeaderBytes`
+   - Must start with bytes `0x01` (DA API header) + your optional provider type byte(s). Refer to the description in the section on [`daprovider_getSupportedHeaderBytes`](/json-rpc-spike/daprovider_getSupportedHeaderBytes)
    - Must contain enough information to retrieve the data later
    - Should include a data commitment (hash, Merkle root, etc.)
    - Should include proof of authenticity (signature, <Term id="bls-signature">BLS Signature</Term>, etc.)
@@ -564,7 +564,7 @@ If a batch exceeds your current size limit, you can signal this by returning an 
 
 When the batch poster receives this error, it will:
 
-1. Call `daprovider_getMaxMessageSize` again (which may return a smaller value)
+1. Call [`daprovider_getMaxMessageSize`](/json-rpc-spike/daprovider_getMaxMessageSize) again (which may return a smaller value)
 2. Rebuild the batch with the new size constraints
 3. Retry the store with the same writer
 
@@ -664,7 +664,7 @@ return StoreResult{
 }
 ```
 
-While `ReferenceDA` uses Go, you can implement `daprovider_store` in any language. You need to be able to:
+While `ReferenceDA` uses Go, you can implement [`daprovider_store`](/json-rpc-spike/daprovider_store) in any language. You need to be able to:
 
 - Accept JSON-RPC requests
 - Store data persistently
@@ -1469,7 +1469,7 @@ Nitro nodes connect to DA providers via JSON-RPC. Configure your provider with t
 
 <Callout type="info">
 
-The maximum batch size is determined dynamically by querying your DA provider's `daprovider_getMaxMessageSize` method before each batch is built. There is no static configuration for maximum batch size.
+The maximum batch size is determined dynamically by querying your DA provider's [`daprovider_getMaxMessageSize`](/json-rpc-spike/daprovider_getMaxMessageSize) method before each batch is built. There is no static configuration for maximum batch size.
 
 </Callout>
 
@@ -1500,20 +1500,20 @@ Your DA provider server exposes JSON-RPC methods that Nitro nodes call. You can 
 
 **Reader Methods**:
 
-- `daprovider_getSupportedHeaderBytes`: Returns header byte strings
-- `daprovider_recoverPayload`: Recovers batch payload
-- `daprovider_collectPreimages`: Collects preimages for validation
-- `daprovider_recoverPayloadAndPreimages`: Recovers batch data and also collects preimages for validation
+- [`daprovider_getSupportedHeaderBytes`](/json-rpc-spike/daprovider_getSupportedHeaderBytes): Returns header byte strings
+- [`daprovider_recoverPayload`](/json-rpc-spike/daprovider_recoverPayload): Recovers batch payload
+- [`daprovider_collectPreimages`](/json-rpc-spike/daprovider_collectPreimages): Collects preimages for validation
+- [`daprovider_recoverPayloadAndPreimages`](/json-rpc-spike/daprovider_recoverPayloadAndPreimages): Recovers batch data and also collects preimages for validation
 
 **Writer Methods** (optional, for batch posting):
 
-- `daprovider_getMaxMessageSize`: Returns maximum batch size
-- `daprovider_store`: Stores batch and returns certificate
+- [`daprovider_getMaxMessageSize`](/json-rpc-spike/daprovider_getMaxMessageSize): Returns maximum batch size
+- [`daprovider_store`](/json-rpc-spike/daprovider_store): Stores batch and returns certificate
 
 **Validator Methods**:
 
-- `daprovider_generateReadPreimageProof`: Generates preimage read proof
-- `daprovider_generateCertificateValidityProof`: Generates validity proof
+- [`daprovider_generateReadPreimageProof`](/json-rpc-spike/daprovider_generateReadPreimageProof): Generates preimage read proof
+- [`daprovider_generateCertificateValidityProof`](/json-rpc-spike/daprovider_generateCertificateValidityProof): Generates validity proof
 
 **Example: cmd/daprovider Server (Go)**
 
@@ -1862,10 +1862,10 @@ To enable data streaming on your Nitro node, use the following command-line flag
 
 When configuring the Nitro node with the streaming flag (`--node.da.external-provider.use-data-streaming`), it utilizes an internal sender implementation that relies on a server-side JSON-RPC API exposed by the DA provider. Integrators must implement the following three endpoints to enable the streaming protocol.
 
-| `daprovider_startChunkedStore`  | Initiates the streaming and allocates a batch identifier.   |
+| [`daprovider_startChunkedStore`](/json-rpc-spike/daprovider_startChunkedStore)  | Initiates the streaming and allocates a batch identifier.   |
 | ------------------------------- | ----------------------------------------------------------- |
-| `daprovider_sendChunk`          | Transmits a single data segment (chunk).                    |
-| `daprovider_commitChunkedStore` | Concludes the stream and requests the final DA Certificate. |
+| [`daprovider_sendChunk`](/json-rpc-spike/daprovider_sendChunk)          | Transmits a single data segment (chunk).                    |
+| [`daprovider_commitChunkedStore`](/json-rpc-spike/daprovider_commitChunkedStore) | Concludes the stream and requests the final DA Certificate. |
 
 Integrators can customize these names using the following CLI flags on the Nitro node:
 
