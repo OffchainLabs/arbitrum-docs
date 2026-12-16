@@ -63,6 +63,18 @@ const TXOPTIONS = { repo: 'geth', file: 'arbitrum_types/txoptions.go' } as const
 const SERVER_API = { repo: 'nitro', file: 'daprovider/server_api/types.go' } as const;
 const DA_READER = { repo: 'nitro', file: 'daprovider/reader.go' } as const;
 const VERSION_ALERTER = { repo: 'nitro', file: 'arbnode/nitro-version-alerter/server.go' } as const;
+const VALIDATION = { repo: 'nitro', file: 'validator/valnode/validation_api.go' } as const;
+const VALIDATION_JSON = { repo: 'nitro', file: 'validator/server_api/json.go' } as const;
+const GLOBAL_STATE = {
+  repo: 'nitro',
+  file: 'validator/execution_state.go',
+  name: 'GoGlobalState',
+} as const;
+const VALIDATION_INPUT = [
+  { ...VALIDATION_JSON, name: 'InputJSON' },
+  { ...VALIDATION_JSON, name: 'BatchInfoJson' },
+  GLOBAL_STATE,
+];
 
 const METHODS: Record<string, Method> = {
   arb_getRawBlockMetadata: {
@@ -189,6 +201,39 @@ const METHODS: Record<string, Method> = {
     structs: [{ ...ANYTRUST, name: 'StoreResult' }],
   },
   das_healthCheck: { ...ANYTRUST, receiver: 'RPCServer', name: 'HealthCheck' },
+  validation_name: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'Name' },
+  validation_capacity: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'Capacity' },
+  validation_room: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'Room' },
+  validation_validate: {
+    ...VALIDATION,
+    receiver: 'ExecServerAPI',
+    name: 'Validate',
+    structs: VALIDATION_INPUT,
+  },
+  validation_wasmModuleRoots: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'WasmModuleRoots' },
+  validation_stylusArchs: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'StylusArchs' },
+  validation_createExecutionRun: {
+    ...VALIDATION,
+    receiver: 'ExecServerAPI',
+    name: 'CreateExecutionRun',
+    structs: VALIDATION_INPUT,
+  },
+  validation_getStepAt: {
+    ...VALIDATION,
+    receiver: 'ExecServerAPI',
+    name: 'GetStepAt',
+    structs: [{ ...VALIDATION_JSON, name: 'MachineStepResultJson' }, GLOBAL_STATE],
+  },
+  validation_getMachineHashesWithStepSize: {
+    ...VALIDATION,
+    receiver: 'ExecServerAPI',
+    name: 'GetMachineHashesWithStepSize',
+  },
+  validation_getProofAt: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'GetProofAt' },
+  validation_prepareRange: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'PrepareRange' },
+  validation_execKeepAlive: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'ExecKeepAlive' },
+  validation_checkAlive: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'CheckAlive' },
+  validation_closeExec: { ...VALIDATION, receiver: 'ExecServerAPI', name: 'CloseExec' },
 };
 
 /** Exported methods on a documented receiver that the reference does not cover yet. */

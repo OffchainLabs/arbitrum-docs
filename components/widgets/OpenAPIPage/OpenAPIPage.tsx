@@ -177,6 +177,7 @@ codeUsages.add('jsonrpc-go', {
 const PLACEHOLDERS: Record<string, string> = {
   $NITRO_RPC_URL: 'the RPC URL of your Nitro node',
   $DA_SERVER_URL: 'the URL of your data availability server',
+  $VALIDATION_SERVER_URL: 'the URL of your validation server',
 };
 
 /**

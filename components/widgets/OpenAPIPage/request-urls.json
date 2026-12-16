@@ -23,5 +23,19 @@
   "das_startChunkedStore": "$DA_SERVER_URL",
   "das_sendChunk": "$DA_SERVER_URL",
   "das_commitChunkedStore": "$DA_SERVER_URL",
-  "das_healthCheck": "$DA_SERVER_URL"
+  "das_healthCheck": "$DA_SERVER_URL",
+  "validation_name": "$VALIDATION_SERVER_URL",
+  "validation_capacity": "$VALIDATION_SERVER_URL",
+  "validation_room": "$VALIDATION_SERVER_URL",
+  "validation_validate": "$VALIDATION_SERVER_URL",
+  "validation_wasmModuleRoots": "$VALIDATION_SERVER_URL",
+  "validation_stylusArchs": "$VALIDATION_SERVER_URL",
+  "validation_createExecutionRun": "$VALIDATION_SERVER_URL",
+  "validation_getStepAt": "$VALIDATION_SERVER_URL",
+  "validation_getMachineHashesWithStepSize": "$VALIDATION_SERVER_URL",
+  "validation_getProofAt": "$VALIDATION_SERVER_URL",
+  "validation_prepareRange": "$VALIDATION_SERVER_URL",
+  "validation_execKeepAlive": "$VALIDATION_SERVER_URL",
+  "validation_checkAlive": "$VALIDATION_SERVER_URL",
+  "validation_closeExec": "$VALIDATION_SERVER_URL"
 }

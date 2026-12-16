@@ -1453,6 +1453,742 @@
         },
         "x-arbitrum-go": "// nitro v3.13.0 daprovider/anytrust/rpc_server.go:246\nfunc (s *RPCServer) HealthCheck(ctx context.Context) error"
       }
+    },
+    "/validation_name": {
+      "post": {
+        "operationId": "validation_name",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request has params. The method takes none."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_name",
+        "description": "Returns the name of the validator that runs `validation_validate`: `jit` or `jit-cranelift` when the server uses the JIT validator, `arbitrator` otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_name"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_name"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:246`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L246"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:246\nfunc (a *ExecServerAPI) Name() string"
+      }
+    },
+    "/validation_capacity": {
+      "post": {
+        "operationId": "validation_capacity",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request has params. The method takes none."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_capacity",
+        "description": "Returns the number of validations the server runs at the same time: the configured worker count, or GOMAXPROCS when the worker count is 0.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_capacity"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_capacity"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:250`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L250"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:250\nfunc (a *ExecServerAPI) Capacity() int"
+      }
+    },
+    "/validation_room": {
+      "post": {
+        "operationId": "validation_room",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request has params. The method takes none."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_room",
+        "description": "Returns the same value as `validation_capacity`. A validation client calls this method when its `validation_capacity` call fails.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_room"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_room"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:254`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L254"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:254\nfunc (a *ExecServerAPI) Room() int"
+      }
+    },
+    "/validation_validate": {
+      "post": {
+        "operationId": "validation_validate",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "refusing maxWasmSize: 256010000",
+            "description": "`max-user-wasmSize` in the input plus 10000 is more than 256000000."
+          },
+          {
+            "code": -32000,
+            "message": "unable to get WASM machine: machine not found",
+            "description": "`moduleRoot` is the zero hash and the server has no latest module root. A server that does not use the JIT validator writes `unabled` for `unable`."
+          },
+          {
+            "code": -32000,
+            "message": "machine entered errored state during attempted validation",
+            "description": "The replay machine stopped with an error. Only a server that does not use the JIT validator returns this error."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_validate",
+        "description": "Runs the replay machine of the given <Term id=\"wasm-module-root\">WASM module root</Term> over the validation input and returns the global state at the end. If `moduleRoot` is the zero hash, the server uses its latest module root. The call returns when the run ends.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_validate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_validate"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:258`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L258"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:258\nfunc (a *ExecServerAPI) Validate(ctx context.Context, entry *server_api.InputJSON, moduleRoot common.Hash) (validator.GoGlobalState, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}"
+      }
+    },
+    "/validation_wasmModuleRoots": {
+      "post": {
+        "operationId": "validation_wasmModuleRoots",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request has params. The method takes none."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_wasmModuleRoots",
+        "description": "Returns the <Term id=\"wasm-module-root\">WASM module roots</Term> that the server has machines for, in no fixed order. Returns `null` if it has none.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_wasmModuleRoots"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_wasmModuleRoots"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:262`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L262"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:262\nfunc (a *ExecServerAPI) WasmModuleRoots() ([]common.Hash, error)"
+      }
+    },
+    "/validation_stylusArchs": {
+      "post": {
+        "operationId": "validation_stylusArchs",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "too many arguments, want at most 0",
+            "description": "The request has params. The method takes none."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_stylusArchs",
+        "description": "Returns the targets of the <Term id=\"stylus\">Stylus</Term> modules that the server reads from the `UserWasms` of a validation input: `wavm` for a server that does not use the JIT validator, else `arm64` or `amd64` on Linux and `host` on other systems.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_stylusArchs"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_stylusArchs"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:266`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L266"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:266\nfunc (a *ExecServerAPI) StylusArchs() ([]rawdb.WasmTarget, error)"
+      }
+    },
+    "/validation_createExecutionRun": {
+      "post": {
+        "operationId": "validation_createExecutionRun",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "ExecServer is stopped",
+            "description": "The server is stopping."
+          },
+          {
+            "code": -32000,
+            "message": "refusing maxWasmSize: 256010000",
+            "description": "`max-user-wasmSize` in the input plus 10000 is more than 256000000."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_createExecutionRun",
+        "description": "Creates an execution run: a replay machine of the given <Term id=\"wasm-module-root\">WASM module root</Term>, loaded with the validation input, that the other run methods step through. Returns the run ID. The server loads the machine in the background, so a load error comes back from the next call on the run. Execution runs do not use the JIT validator. The server closes a run that no call has used for the configured execution run timeout, 15 minutes by default.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_createExecutionRun"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_createExecutionRun"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:270`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L270"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:270\nfunc (a *ExecServerAPI) CreateExecutionRun(ctx context.Context, wasmModuleRoot common.Hash, jsonInput *server_api.InputJSON, useBoldMachineOptional *bool) (uint64, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}"
+      }
+    },
+    "/validation_getStepAt": {
+      "post": {
+        "operationId": "validation_getStepAt",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          },
+          {
+            "code": -32000,
+            "message": "machine is in wrong position want: 100, got: 120",
+            "description": "The machine is at another step than `position` and is still running, or is past `position`."
+          },
+          {
+            "code": -32000,
+            "message": "<error from loading or stepping the machine>",
+            "description": "The machine of the run could not be loaded with the validation input, or failed to step. The message says why."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_getStepAt",
+        "description": "Returns the machine hash, step, status and global state of the run at the given step. If the machine stops before `position`, returns its state at the step where it stopped. A `position` of 18446744073709551615, the largest uint64, returns the final state.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_getStepAt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_getStepAt"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:274`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L274"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:274\nfunc (a *ExecServerAPI) GetStepAt(ctx context.Context, execid uint64, position uint64) (*server_api.MachineStepResultJson, error)\n\n// nitro v3.13.0 validator/server_api/json.go:23\ntype MachineStepResultJson struct {\n\tHash        common.Hash\n\tPosition    uint64\n\tStatus      uint8\n\tGlobalState validator.GoGlobalState\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}"
+      }
+    },
+    "/validation_getMachineHashesWithStepSize": {
+      "post": {
+        "operationId": "validation_getMachineHashesWithStepSize",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          },
+          {
+            "code": -32000,
+            "message": "step size cannot be 0",
+            "description": "`stepSize` is 0."
+          },
+          {
+            "code": -32000,
+            "message": "max number of iterations cannot be 0",
+            "description": "`maxIterations` is 0."
+          },
+          {
+            "code": -32000,
+            "message": "failed to step machine to position 300: <error from the machine>",
+            "description": "The machine failed to step. The message says why."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_getMachineHashesWithStepSize",
+        "description": "Returns the machine hash of the run at `fromStep`, then the hash after each further `stepSize` steps, up to `maxIterations` hashes in all. Stops early when the machine stops running.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_getMachineHashesWithStepSize"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_getMachineHashesWithStepSize"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:278`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L278"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:278\nfunc (a *ExecServerAPI) GetMachineHashesWithStepSize(ctx context.Context, execid, fromStep, stepSize, maxIterations uint64) ([]common.Hash, error)"
+      }
+    },
+    "/validation_getProofAt": {
+      "post": {
+        "operationId": "validation_getProofAt",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          },
+          {
+            "code": -32000,
+            "message": "<error from loading or stepping the machine>",
+            "description": "The machine of the run could not be loaded with the validation input, or failed to step. The message says why."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_getProofAt",
+        "description": "Returns the <Term id=\"one-step-proof\">one-step proof</Term> of the next step that the machine of the run executes from the given step, base64 encoded.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_getProofAt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_getProofAt"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:282`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L282"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:282\nfunc (a *ExecServerAPI) GetProofAt(ctx context.Context, execid uint64, position uint64) (string, error)"
+      }
+    },
+    "/validation_prepareRange": {
+      "post": {
+        "operationId": "validation_prepareRange",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          },
+          {
+            "code": -32000,
+            "message": "<error from loading or stepping the machine>",
+            "description": "The machine of the run could not be loaded with the validation input, or failed to step. The message says why."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_prepareRange",
+        "description": "Rebuilds the machine cache of the run to hold machines spread between `start` and `end`, so later calls in that range step from a nearby machine. Returns `null`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_prepareRange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_prepareRange"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:286`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L286"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:286\nfunc (a *ExecServerAPI) PrepareRange(ctx context.Context, execid uint64, start, end uint64) error"
+      }
+    },
+    "/validation_execKeepAlive": {
+      "post": {
+        "operationId": "validation_execKeepAlive",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_execKeepAlive",
+        "description": "Marks the run as used, so the server does not close it for the execution run timeout. Returns `null`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_execKeepAlive"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_execKeepAlive"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:290`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L290"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:290\nfunc (a *ExecServerAPI) ExecKeepAlive(ctx context.Context, execid uint64) error"
+      }
+    },
+    "/validation_checkAlive": {
+      "post": {
+        "operationId": "validation_checkAlive",
+        "x-arbitrum-errors": [
+          {
+            "code": -32000,
+            "message": "run not found",
+            "description": "The server has no run with the given ID: the run was closed, timed out, or never existed, or the server is stopping."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_checkAlive",
+        "description": "Returns an error if the server has no run with the given ID. Returns `null` otherwise. Like `validation_execKeepAlive`, marks the run as used.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_checkAlive"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_checkAlive"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:294`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L294"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:294\nfunc (a *ExecServerAPI) CheckAlive(ctx context.Context, execid uint64) error"
+      }
+    },
+    "/validation_closeExec": {
+      "post": {
+        "operationId": "validation_closeExec",
+        "x-arbitrum-errors": [
+          {
+            "code": -32602,
+            "message": "missing value for required argument 0",
+            "description": "The request has no run ID."
+          }
+        ],
+        "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
+        "summary": "validation_closeExec",
+        "description": "Closes the run with the given ID and frees its machines. Returns `null`, also when the server has no run with that ID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request_validation_closeExec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response. HTTP status is 200 for both a result and an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Result_validation_closeExec"
+                    },
+                    {
+                      "$ref": "#/components/schemas/JsonRpcError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "externalDocs": {
+          "description": "nitro v3.13.0 `validator/valnode/validation_api.go:298`",
+          "url": "https://github.com/OffchainLabs/nitro/blob/v3.13.0/validator/valnode/validation_api.go#L298"
+        },
+        "x-arbitrum-go": "// nitro v3.13.0 validator/valnode/validation_api.go:298\nfunc (a *ExecServerAPI) CloseExec(execid uint64)"
+      }
     }
   },
   "components": {
@@ -3828,6 +4564,1128 @@
               }
             },
             "description": "nitro v3.13.0 `daprovider/anytrust/rpc_server.go:117-124`."
+          }
+        }
+      },
+      "GlobalState": {
+        "type": "object",
+        "title": "GlobalState",
+        "description": "Global state of the replay machine.",
+        "required": ["BlockHash", "SendRoot", "Batch", "PosInBatch"],
+        "properties": {
+          "BlockHash": {
+            "$ref": "#/components/schemas/Hash",
+            "description": "Block hash."
+          },
+          "SendRoot": {
+            "$ref": "#/components/schemas/Hash",
+            "description": "Send root."
+          },
+          "Batch": {
+            "$ref": "#/components/schemas/Integer",
+            "description": "Batch number."
+          },
+          "PosInBatch": {
+            "$ref": "#/components/schemas/Integer",
+            "description": "Position in the batch."
+          }
+        }
+      },
+      "ValidationInput": {
+        "type": "object",
+        "title": "ValidationInput",
+        "description": "Input of one validation: the start state, the batches and the delayed message to read, and the preimages and Stylus modules the machine needs.",
+        "properties": {
+          "Id": {
+            "$ref": "#/components/schemas/Integer",
+            "description": "ID of the validation."
+          },
+          "HasDelayedMsg": {
+            "type": "boolean",
+            "description": "Whether the input has a delayed message."
+          },
+          "DelayedMsgNr": {
+            "$ref": "#/components/schemas/Integer",
+            "description": "Number of the delayed message."
+          },
+          "PreimagesB64": {
+            "type": "object",
+            "description": "Preimages by preimage type: `0` Keccak256, `1` SHA2-256, `2` Ethereum versioned hash, `3` DA certificate. Each value maps the base64 hash to the base64 preimage.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "BatchInfo": {
+            "type": "array",
+            "description": "Sequencer batches the machine reads.",
+            "items": {
+              "type": "object",
+              "required": ["Number", "DataB64"],
+              "properties": {
+                "Number": {
+                  "$ref": "#/components/schemas/Integer",
+                  "description": "Batch number."
+                },
+                "DataB64": {
+                  "type": "string",
+                  "description": "Batch data, base64 encoded."
+                }
+              }
+            }
+          },
+          "DelayedMsgB64": {
+            "type": "string",
+            "description": "Delayed message, base64 encoded."
+          },
+          "StartState": {
+            "$ref": "#/components/schemas/GlobalState",
+            "description": "Global state to start from."
+          },
+          "TargetParentChainBlockHash": {
+            "$ref": "#/components/schemas/Hash",
+            "description": "Target parent chain block hash."
+          },
+          "MelConfigAddress": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "description": "MEL config address."
+          },
+          "UserWasms": {
+            "type": "object",
+            "description": "Stylus modules by target, as `validation_stylusArchs` names them. Each value maps the module hash to the compressed module, base64 encoded.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "DebugChain": {
+            "type": "boolean",
+            "description": "Whether the chain is a debug chain."
+          },
+          "max-user-wasmSize": {
+            "$ref": "#/components/schemas/Integer",
+            "description": "Size in bytes of the largest uncompressed Stylus module. The server decompresses each module up to this size plus 10000 bytes, and at least 2000000 bytes."
+          },
+          "ExpectedEndState": {
+            "$ref": "#/components/schemas/GlobalState",
+            "description": "Expected end state. This method does not read it."
+          }
+        }
+      },
+      "Request_validation_name": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_name"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_validation_name": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "string",
+            "examples": ["jit"]
+          }
+        }
+      },
+      "Request_validation_capacity": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_capacity"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_validation_capacity": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/Integer"
+          }
+        }
+      },
+      "Request_validation_room": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_room"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_validation_room": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/Integer"
+          }
+        }
+      },
+      "Request_validation_validate": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_validate"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/ValidationInput",
+                "title": "entry",
+                "description": "Validation input."
+              },
+              {
+                "$ref": "#/components/schemas/Hash",
+                "title": "moduleRoot",
+                "description": "WASM module root of the machine to run, or the zero hash for the latest."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                {
+                  "Id": 1,
+                  "HasDelayedMsg": false,
+                  "DelayedMsgNr": 0,
+                  "PreimagesB64": {},
+                  "BatchInfo": [
+                    {
+                      "Number": 1,
+                      "DataB64": "<batch data, base64>"
+                    }
+                  ],
+                  "DelayedMsgB64": "",
+                  "StartState": {
+                    "BlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    "SendRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    "Batch": 1,
+                    "PosInBatch": 0
+                  },
+                  "TargetParentChainBlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "MelConfigAddress": "0x0000000000000000000000000000000000000000",
+                  "UserWasms": {},
+                  "DebugChain": false
+                },
+                "<WASM module root, hex>"
+              ]
+            ]
+          }
+        }
+      },
+      "Result_validation_validate": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/GlobalState"
+          }
+        }
+      },
+      "Request_validation_wasmModuleRoots": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_wasmModuleRoots"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_validation_wasmModuleRoots": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hash"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Request_validation_stylusArchs": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_stylusArchs"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "prefixItems": [],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[]]
+          }
+        }
+      },
+      "Result_validation_stylusArchs": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "examples": [["amd64"]]
+          }
+        }
+      },
+      "Request_validation_createExecutionRun": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_createExecutionRun"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Hash",
+                "title": "wasmModuleRoot",
+                "description": "WASM module root of the machine, or the zero hash for the latest."
+              },
+              {
+                "$ref": "#/components/schemas/ValidationInput",
+                "title": "jsonInput",
+                "description": "Validation input."
+              },
+              {
+                "type": "boolean",
+                "title": "useBoldMachineOptional",
+                "description": "Optional. Whether to wrap the machine for BoLD. The default is `false`.",
+                "default": false
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [
+              [
+                "<WASM module root, hex>",
+                {
+                  "Id": 1,
+                  "HasDelayedMsg": false,
+                  "DelayedMsgNr": 0,
+                  "PreimagesB64": {},
+                  "BatchInfo": [
+                    {
+                      "Number": 1,
+                      "DataB64": "<batch data, base64>"
+                    }
+                  ],
+                  "DelayedMsgB64": "",
+                  "StartState": {
+                    "BlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    "SendRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                    "Batch": 1,
+                    "PosInBatch": 0
+                  },
+                  "TargetParentChainBlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                  "MelConfigAddress": "0x0000000000000000000000000000000000000000",
+                  "UserWasms": {},
+                  "DebugChain": false
+                },
+                true
+              ]
+            ]
+          }
+        }
+      },
+      "Result_validation_createExecutionRun": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "$ref": "#/components/schemas/Integer",
+            "examples": [1]
+          }
+        }
+      },
+      "Request_validation_getStepAt": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_getStepAt"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "position",
+                "description": "Machine step."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1, 100]]
+          }
+        }
+      },
+      "Result_validation_getStepAt": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "required": ["Hash", "Position", "Status", "GlobalState"],
+            "properties": {
+              "Hash": {
+                "$ref": "#/components/schemas/Hash",
+                "description": "Machine hash."
+              },
+              "Position": {
+                "$ref": "#/components/schemas/Integer",
+                "description": "Step of the machine."
+              },
+              "Status": {
+                "type": "integer",
+                "enum": [0, 1, 2, 3, 4],
+                "description": "Machine status: 0 running, 1 finished, 2 errored, 3 too far, 4 yielded."
+              },
+              "GlobalState": {
+                "$ref": "#/components/schemas/GlobalState",
+                "description": "Global state of the machine."
+              }
+            }
+          }
+        }
+      },
+      "Request_validation_getMachineHashesWithStepSize": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_getMachineHashesWithStepSize"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "fromStep",
+                "description": "Machine step of the first hash."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "stepSize",
+                "description": "Number of steps between hashes."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "maxIterations",
+                "description": "Largest number of hashes to return."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1, 0, 100, 3]]
+          }
+        }
+      },
+      "Result_validation_getMachineHashesWithStepSize": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hash"
+            }
+          }
+        }
+      },
+      "Request_validation_getProofAt": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_getProofAt"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "position",
+                "description": "Machine step."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1, 100]]
+          }
+        }
+      },
+      "Result_validation_getProofAt": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "string",
+            "description": "One-step proof, base64 encoded."
+          }
+        }
+      },
+      "Request_validation_prepareRange": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_prepareRange"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "start",
+                "description": "First machine step of the range."
+              },
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "end",
+                "description": "Last machine step of the range."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1, 0, 1000000]]
+          }
+        }
+      },
+      "Result_validation_prepareRange": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "null"
+          }
+        }
+      },
+      "Request_validation_execKeepAlive": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_execKeepAlive"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1]]
+          }
+        }
+      },
+      "Result_validation_execKeepAlive": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "null"
+          }
+        }
+      },
+      "Request_validation_checkAlive": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_checkAlive"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1]]
+          }
+        }
+      },
+      "Result_validation_checkAlive": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "null"
+          }
+        }
+      },
+      "Request_validation_closeExec": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "method", "params"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "examples": [1]
+          },
+          "method": {
+            "type": "string",
+            "const": "validation_closeExec"
+          },
+          "params": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Integer",
+                "title": "execid",
+                "description": "Run ID returned by `validation_createExecutionRun`."
+              }
+            ],
+            "description": "Positional parameters. Each position is listed under Params.",
+            "items": false,
+            "examples": [[1]]
+          }
+        }
+      },
+      "Result_validation_closeExec": {
+        "title": "Result",
+        "type": "object",
+        "required": ["jsonrpc", "id", "result"],
+        "properties": {
+          "jsonrpc": {
+            "type": "string",
+            "const": "2.0"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "result": {
+            "type": "null"
           }
         }
       }

@@ -672,5 +672,227 @@
       }
     ],
     "example": null
+  },
+  "validation_name": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:246\nfunc (a *ExecServerAPI) Name() string",
+    "result": [
+      {
+        "name": "result",
+        "type": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": "jit"
+  },
+  "validation_capacity": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:250\nfunc (a *ExecServerAPI) Capacity() int",
+    "result": [
+      {
+        "name": "result",
+        "type": "Integer",
+        "required": true,
+        "description": "Unsigned integer, as a JSON number."
+      }
+    ],
+    "example": 0
+  },
+  "validation_room": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:254\nfunc (a *ExecServerAPI) Room() int",
+    "result": [
+      {
+        "name": "result",
+        "type": "Integer",
+        "required": true,
+        "description": "Unsigned integer, as a JSON number."
+      }
+    ],
+    "example": 0
+  },
+  "validation_validate": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:258\nfunc (a *ExecServerAPI) Validate(ctx context.Context, entry *server_api.InputJSON, moduleRoot common.Hash) (validator.GoGlobalState, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "result": [
+      {
+        "name": "BlockHash",
+        "type": "Hash",
+        "required": true,
+        "description": "Block hash.",
+        "pattern": "^0x[0-9a-fA-F]{64}$"
+      },
+      {
+        "name": "SendRoot",
+        "type": "Hash",
+        "required": true,
+        "description": "Send root.",
+        "pattern": "^0x[0-9a-fA-F]{64}$"
+      },
+      {
+        "name": "Batch",
+        "type": "Integer",
+        "required": true,
+        "description": "Batch number."
+      },
+      {
+        "name": "PosInBatch",
+        "type": "Integer",
+        "required": true,
+        "description": "Position in the batch."
+      }
+    ],
+    "example": {
+      "BlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "SendRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "Batch": 0,
+      "PosInBatch": 0
+    }
+  },
+  "validation_wasmModuleRoots": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:262\nfunc (a *ExecServerAPI) WasmModuleRoots() ([]common.Hash, error)",
+    "result": [
+      {
+        "name": "result",
+        "type": "Hash[] | null",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"]
+  },
+  "validation_stylusArchs": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:266\nfunc (a *ExecServerAPI) StylusArchs() ([]rawdb.WasmTarget, error)",
+    "result": [
+      {
+        "name": "result",
+        "type": "string[]",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": ["amd64"]
+  },
+  "validation_createExecutionRun": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:270\nfunc (a *ExecServerAPI) CreateExecutionRun(ctx context.Context, wasmModuleRoot common.Hash, jsonInput *server_api.InputJSON, useBoldMachineOptional *bool) (uint64, error)\n\n// nitro v3.13.0 validator/server_api/json.go:62\ntype InputJSON struct {\n\tId                         uint64\n\tHasDelayedMsg              bool\n\tDelayedMsgNr               uint64\n\tPreimagesB64               map[arbutil.PreimageType]*jsonapi.PreimagesMapJson\n\tBatchInfo                  []BatchInfoJson\n\tDelayedMsgB64              string\n\tStartState                 validator.GoGlobalState\n\tTargetParentChainBlockHash common.Hash\n\tMelConfigAddress           common.Address\n\tUserWasms                  map[rawdb.WasmTarget]map[common.Hash]string\n\tDebugChain                 bool\n\tMaxUserWasmSize            uint64                   `json:\"max-user-wasmSize,omitempty\"`\n\tExpectedEndState           *validator.GoGlobalState `json:\",omitempty\"`\n}\n\n// nitro v3.13.0 validator/server_api/json.go:83\ntype BatchInfoJson struct {\n\tNumber  uint64\n\tDataB64 string\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "result": [
+      {
+        "name": "result",
+        "type": "Integer",
+        "required": true,
+        "description": "Unsigned integer, as a JSON number."
+      }
+    ],
+    "example": 1
+  },
+  "validation_getStepAt": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:274\nfunc (a *ExecServerAPI) GetStepAt(ctx context.Context, execid uint64, position uint64) (*server_api.MachineStepResultJson, error)\n\n// nitro v3.13.0 validator/server_api/json.go:23\ntype MachineStepResultJson struct {\n\tHash        common.Hash\n\tPosition    uint64\n\tStatus      uint8\n\tGlobalState validator.GoGlobalState\n}\n\n// nitro v3.13.0 validator/execution_state.go:17\ntype GoGlobalState struct {\n\tBlockHash  common.Hash\n\tSendRoot   common.Hash\n\tBatch      uint64\n\tPosInBatch uint64\n}",
+    "result": [
+      {
+        "name": "Hash",
+        "type": "Hash",
+        "required": true,
+        "description": "Machine hash.",
+        "pattern": "^0x[0-9a-fA-F]{64}$"
+      },
+      {
+        "name": "Position",
+        "type": "Integer",
+        "required": true,
+        "description": "Step of the machine."
+      },
+      {
+        "name": "Status",
+        "type": "0 | 1 | 2 | 3 | 4",
+        "required": true,
+        "description": "Machine status: 0 running, 1 finished, 2 errored, 3 too far, 4 yielded."
+      },
+      {
+        "name": "GlobalState",
+        "type": "GlobalState",
+        "required": true,
+        "description": "Global state of the machine."
+      }
+    ],
+    "example": {
+      "Hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "Position": 0,
+      "Status": 0,
+      "GlobalState": {
+        "BlockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "SendRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "Batch": 0,
+        "PosInBatch": 0
+      }
+    }
+  },
+  "validation_getMachineHashesWithStepSize": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:278\nfunc (a *ExecServerAPI) GetMachineHashesWithStepSize(ctx context.Context, execid, fromStep, stepSize, maxIterations uint64) ([]common.Hash, error)",
+    "result": [
+      {
+        "name": "result",
+        "type": "Hash[]",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": ["0x0000000000000000000000000000000000000000000000000000000000000000"]
+  },
+  "validation_getProofAt": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:282\nfunc (a *ExecServerAPI) GetProofAt(ctx context.Context, execid uint64, position uint64) (string, error)",
+    "result": [
+      {
+        "name": "result",
+        "type": "string",
+        "required": true,
+        "description": "One-step proof, base64 encoded."
+      }
+    ],
+    "example": "string"
+  },
+  "validation_prepareRange": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:286\nfunc (a *ExecServerAPI) PrepareRange(ctx context.Context, execid uint64, start, end uint64) error",
+    "result": [
+      {
+        "name": "result",
+        "type": "null",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": null
+  },
+  "validation_execKeepAlive": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:290\nfunc (a *ExecServerAPI) ExecKeepAlive(ctx context.Context, execid uint64) error",
+    "result": [
+      {
+        "name": "result",
+        "type": "null",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": null
+  },
+  "validation_checkAlive": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:294\nfunc (a *ExecServerAPI) CheckAlive(ctx context.Context, execid uint64) error",
+    "result": [
+      {
+        "name": "result",
+        "type": "null",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": null
+  },
+  "validation_closeExec": {
+    "go": "// nitro v3.13.0 validator/valnode/validation_api.go:298\nfunc (a *ExecServerAPI) CloseExec(execid uint64)",
+    "result": [
+      {
+        "name": "result",
+        "type": "null",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "example": null
   }
 }
