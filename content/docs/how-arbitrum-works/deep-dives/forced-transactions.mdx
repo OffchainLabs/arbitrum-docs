@@ -289,7 +289,7 @@ For other message types, start from the same step 3 receipt. Wrap it with `new P
 
 ### Withdraw ETH while the sequencer is down
 
-To move ETH back to the parent chain without the sequencer, force-include a call to the `ArbSys` <Term id="precompile">precompile</Term>'s `withdrawEth` method. [`ArbSys`](/arbitrum-essentials/precompiles/reference#arbsys) lives at address `0x0000000000000000000000000000000000000064`.
+To move ETH back to the parent chain without the sequencer, force-include a call to the `ArbSys` <Term id="precompile">precompile</Term>'s `withdrawEth` method. [`ArbSys`](/arbitrum-essentials/precompiles#arbsys) lives at address `0x0000000000000000000000000000000000000064`.
 
 In step 2, sign this transaction instead:
 

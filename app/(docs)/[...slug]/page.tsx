@@ -9,11 +9,13 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { InlineCodeText } from '@/components/InlineCodeText';
 import { PageActionsPopover } from '@/components/PageActionsPopover';
 import { RequestUpdateLink } from '@/components/RequestUpdateLink';
 import { Feedback } from '@/components/feedback/client';
 import { getMDXComponents } from '@/components/mdx';
 import { faqJsonLd } from '@/lib/faq';
+import { stripInlineCode } from '@/lib/inline-code';
 import { onPageFeedbackAction } from '@/lib/posthog';
 import { appName, getSiteUrl, gitConfig, socialHandle } from '@/lib/shared';
 import { getPageImage, getPageMarkdownUrl, source } from '@/lib/source';
@@ -46,7 +48,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
         />
       ) : null}
       <DocsTitle className="font-medium">{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      <DocsDescription className="mb-0">
+        {page.data.description === undefined ? undefined : (
+          <InlineCodeText text={page.data.description} />
+        )}
+      </DocsDescription>
       {lastModified ? (
         <p className="text-fd-muted-foreground text-sm">
           Last updated on{' '}
@@ -95,7 +101,8 @@ export async function generateMetadata({
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const { title, description } = page.data;
+  const { title } = page.data;
+  const description = page.data.description && stripInlineCode(page.data.description);
   const { lastModified } = await page.data.load();
   const image = getPageImage(page).url;
   const canonical = new URL(page.url, getSiteUrl()).toString();

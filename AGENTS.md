@@ -20,6 +20,8 @@ MDX docs under `content/docs/`, served at `/<slug>`, deployed on Vercel.
    and the gates to run before you push.
 5. [STYLE-GUIDE.md](STYLE-GUIDE.md): the house prose rules. Read it before writing or editing any
    prose in `content/`.
+6. [diagrams/AUTHORING.md](diagrams/AUTHORING.md): for any diagram work, from a raster or a
+   description.
 
 Fumadocs information comes from https://www.fumadocs.dev/llms.txt. Do not guess its APIs.
 
@@ -39,9 +41,9 @@ These commands come from `package.json`; see CLAUDE.md and README.md for the wor
 pnpm install           # postinstall runs fumadocs-mdx, which regenerates .source/
 pnpm dev               # pnpm install, pnpm clean (.next/, .source/), next dev on :3000
 pnpm types:check       # fumadocs-mdx && next typegen && tsc --noEmit
-pnpm test              # node --test over scripts/**/*.test.ts and eslint/**/*.test.ts
+pnpm test              # node --test over scripts/**/*.test.ts and eslint/**/*.test.ts, then vitest over lib/**/*.test.ts
 pnpm test:browser      # Chromium interactions against a running production server; see README.md
-pnpm build             # check-links, then next build
+pnpm build             # format:check, check-links, then next build
 pnpm start             # serve the production build
 
 # The other CI gates
@@ -49,7 +51,8 @@ pnpm audit             # no advisory in the lockfile beyond auditConfig.ignoreGh
 pnpm lint              # ESLint over content/: MDX that renders wrong, every <Var> and <Term> resolving, the page frontmatter schema
 pnpm vars:check        # the announcement banner keys in content/vars.json are valid
 pnpm references:check  # glossary ids are present and unique; no partial holding a <Term> is ESM-imported
-pnpm contracts:check   # the contract-address partial is current
+pnpm contracts:check   # the two contract-address partials are current
+pnpm gas-target:check  # the gas-target partial matches scripts/data/gas-target.json
 pnpm faq:check         # the six FAQ partials match content/faq/*.json
 pnpm check-links       # internal links and #fragments resolve
 pnpm format:check      # prettier (pnpm format writes)
@@ -58,12 +61,15 @@ pnpm format:check      # prettier (pnpm format writes)
 pnpm move-doc <from> <to> [--dry-run]  # move a page, rewrite links, update meta.json, add a redirect
 pnpm nitro:check-release               # report a newer Nitro release and stale pins, verify paths; --to <tag> is the only writer
 pnpm precompiles:generate              # precompile tables (:check compares)
-pnpm contracts:generate                # contract-address partial
+pnpm contracts:fetch                   # contract-address snapshot from the parent chains and the Chain SDK repo; then contracts:generate
+pnpm contracts:generate                # the two contract-address partials from the snapshot (:check compares)
 pnpm cli:generate                      # Nitro CLI flags page (:check compares)
 pnpm stylus:generate                   # Stylus by Example pages (:check compares)
 pnpm edge-challenge:fetch              # BoLD challenge snapshot in public/data/
 pnpm faq:fetch                         # FAQ snapshots from Notion (NOTION_TOKEN); then faq:generate
 pnpm faq:generate                      # the six FAQ partials from the snapshots (:check compares)
+pnpm gas-target:fetch                  # gas-target snapshot from ArbGasInfo over three public RPCs; then gas-target:generate
+pnpm gas-target:generate               # the gas-target partial from the snapshot (:check compares)
 ```
 
 ## Skills

@@ -15,6 +15,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
+import { InlineCodeText } from '@/components/InlineCodeText';
 import type { LinkPreview as LinkPreviewData } from '@/lib/link-preview';
 
 // One request per target per session. A 404 or a failed fetch caches as null: no card.
@@ -155,7 +156,11 @@ function PreviewBody({ data, hash }: { data: LinkPreviewData; hash?: string | un
   return (
     <>
       <span className={`mb-2 block text-[1rem] ${titleClass}`}>{data.title}</span>
-      {data.description && <span className="mb-2 block">{data.description}</span>}
+      {data.description && (
+        <span className="mb-2 block">
+          <InlineCodeText text={data.description} />
+        </span>
+      )}
       {data.lead && data.lead !== data.description && (
         <span className="block text-fd-muted-foreground">{data.lead}</span>
       )}

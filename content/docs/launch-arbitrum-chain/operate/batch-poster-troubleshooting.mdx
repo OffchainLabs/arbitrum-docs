@@ -66,7 +66,7 @@ The exact mempool weight limits depend on the parent chain node's configuration,
 #### `ErrExceedsMaxMempoolSize` → "error posting batch" [#err-exceeds-max-mempool-size]
 
 - [DEBUG→WARN→ERROR over 5 min]—The next batch's nonce would exceed `unconfirmed nonce + max-mempool-transactions`, so it's held back.
-- [CAUSE]—<Term id="L1">L1</Term> is confirming the poster's transactions slowly, and the in-flight window (default: 18) is filled.
+- [CAUSE]—<Term id="layer-1-l1">L1</Term> is confirming the poster's transactions slowly, and the in-flight window (default: 18) is filled.
 - [MEANING]—Normal back-pressure short-term; sustained means posts are stuck.
 - [ACTION]—If persistent, check L1 confirmation/fees, consider raising `max-mempool-transactions`.
 

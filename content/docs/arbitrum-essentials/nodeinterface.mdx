@@ -1,0 +1,15 @@
+---
+title: 'NodeInterface'
+description: 'What NodeInterface is, and a reference for all its methods: a virtual contract at address 0xc8, available over RPC only, for gas estimation, retryable ticket helpers, and outbox proof construction.'
+content_type: 'reference'
+author: gblanchemain
+sme: gblanchemain
+---
+
+`NodeInterface` is a virtual contract at address `0xc8`, available only through [RPC calls](/arbitrum-essentials/arbitrum-vs-ethereum/rpc-methods). It isn't deployed onchain, so smart contracts can't call it. A node detects calls to `0xc8` with Geth's [`InterceptRPCMessage`](https://github.com/OffchainLabs/go-ethereum/blob/{var:goEthereumCommit}/internal/ethapi/api.go) hook, and swaps out the message before deriving a transaction from it.
+
+This page documents every method `NodeInterface` provides.
+
+## NodeInterface methods
+
+<include cwd>content/partials/precompile-tables/_NodeInterface.mdx</include>

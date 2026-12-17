@@ -35,7 +35,7 @@ The first two components are straightforward: <Term id="arbos">ArbOS</Term> cred
 
 ## Fee lifecycle
 
-<ImageZoom src="/img/arb-chain-fee-lifecycle.svg" alt="A user pays one gas fee on the child chain. ArbOS splits that fee into two paths. ArbOS credits the execution fee in the same transaction: the Arbitrum chain base fee to infraFeeAccount, and the surplus fee plus priority fees to networkFeeAccount. ArbOS credits the parent chain fee to the L1PricerFundsPoolAddress system pool (0xA4B0…00f6), where it accumulates. Separately, the batch poster posts a batch to SequencerInbox on the parent chain and pays that gas out of pocket. SequencerInbox then sends a batch posting report into the delayed inbox. When ArbOS processes that report, it pays out from the pool: first the parent chain surplus fee to L1RewardRecipient, then the amount due to the batch poster's fee collector." className="img-900px" />
+<ImageZoom src="/img/arb-chain-fee-lifecycle.svg" width={1600} height={900} alt="A user pays one gas fee on the child chain. ArbOS splits that fee into two paths. ArbOS credits the execution fee in the same transaction: the Arbitrum chain base fee to infraFeeAccount, and the surplus fee plus priority fees to networkFeeAccount. ArbOS credits the parent chain fee to the L1PricerFundsPoolAddress system pool (0xA4B0…00f6), where it accumulates. Separately, the batch poster posts a batch to SequencerInbox on the parent chain and pays that gas out of pocket. SequencerInbox then sends a batch posting report into the delayed inbox. When ArbOS processes that report, it pays out from the pool: first the parent chain surplus fee to L1RewardRecipient, then the amount due to the batch poster's fee collector." className="img-900px" />
 
 1. **A user pays the transaction fee.** ArbOS estimates the transaction's parent chain footprint by compressing it and multiplying the size by the current price per data unit (its running estimate of parent chain costs). This amount is charged as part of the transaction's gas.
 
@@ -63,7 +63,7 @@ Payouts to the fee collector and reward recipient are triggered **by batch posti
 
 ## Estimated versus actual fees
 
-Block explorers such as Blockscout display a per transaction "Gas used for <Term id="L1">L1</Term>" value (and a corresponding L1 fee). A common question is whether this is the **actual** cost of posting that transaction to the parent chain. **It is an estimate**, and it is never retroactively corrected. Here is why:
+Block explorers such as Blockscout display a per transaction "Gas used for <Term id="layer-1-l1">L1</Term>" value (and a corresponding L1 fee). A common question is whether this is the **actual** cost of posting that transaction to the parent chain. **It is an estimate**, and it is never retroactively corrected. Here is why:
 
 - When a transaction executes, its batch doesn't exist yet, meaning the transaction has yet to be posted to the parent chain. Therefore ArbOS estimates the parent chain costs by using the price per data unit from the previously posted batch as an estimate.
 - The charged amount is recorded in the transaction receipt as `gasUsedForL1`: the parent chain fee re-expressed in child chain gas units at the transaction's gas price. This receipt field is what explorers display.
@@ -75,7 +75,7 @@ Block explorers such as Blockscout display a per transaction "Gas used for <Term
 
 </Callout>
 
-You can read the parent chain fee charged to the current transaction from within a contract, or inspect a live chain's pricing state, using the [`ArbGasInfo`](/arbitrum-essentials/precompiles/reference#arbgasinfo) <Term id="precompile">precompile</Term> (`getCurrentTxL1GasFees()`, `getL1BaseFeeEstimate()`).
+You can read the parent chain fee charged to the current transaction from within a contract, or inspect a live chain's pricing state, using the [`ArbGasInfo`](/arbitrum-essentials/precompiles#arbgasinfo) <Term id="precompile">precompile</Term> (`getCurrentTxL1GasFees()`, `getL1BaseFeeEstimate()`).
 
 ## Funds are stagnant unless moved
 

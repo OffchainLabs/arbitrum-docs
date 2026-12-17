@@ -79,7 +79,7 @@
     {
       "id": "f1d9e35a-610e-4722-acf3-3650246cf977",
       "question": "Do Arbitrum chains support precompiles that are present on Ethereum?",
-      "answer": "Yes, all Arbitrum chains support all precompiles that Ethereum supports, as well as others that are not present on Ethereum. Check the [precompiles reference page](/arbitrum-essentials/precompiles/reference) for more information about Arbitrum specific precompiles."
+      "answer": "Yes, all Arbitrum chains support all precompiles that Ethereum supports, as well as others that are not present on Ethereum. Check the [precompiles reference page](/arbitrum-essentials/precompiles) for more information about Arbitrum specific precompiles."
     },
     {
       "id": "fc3e45fb-e037-4a82-ae79-c7a059a4e827",

@@ -1,7 +1,7 @@
 ---
 title: 'Compliance filtering'
 sidebar_label: 'Compliance filtering'
-description: 'How chain owners configure protocol-level transaction filtering to restrict sanctioned addresses on their Arbitrum chain.'
+description: 'How chain owners configure protocol-level transaction filtering to restrict designated addresses on their Arbitrum chain.'
 user_story: 'As a chain owner, I want to configure compliance rules so that transactions involving restricted addresses are filtered before execution.'
 content_type: how-to
 author: gmehta2
@@ -26,7 +26,7 @@ The Arbitrum platform must evolve to meet the needs of a new wave of teams looki
 This feature represents the first of many to ensure that the Arbitrum platform can serve the needs of enterprises and institutions looking to tap into internet-scale, blockchain technology to increase margins, reduce risk, and improve transparency across their businesses.
 
 While this feature is not intended or proposed to be used by Arbitrum One, its inclusion in ArbOS 61 Elara is intended to simplify the codebase and canonicalize this feature in the node software.
-This feature is instead intended to be used by Arbitrum chains who have compliance and regulatory obligations to restrict onchain activity from sanctioned entities or actors.
+This feature is instead intended to be used by Arbitrum chains who have compliance and regulatory obligations to restrict onchain activity from restricted entities or actors.
 
 ## How it works
 
@@ -123,7 +123,7 @@ Compliance Filtering is disabled by default. Chain owners must explicitly config
 
 - **Force inclusion protection:** Without STF-level enforcement via the Transaction Guardian, a restricted user could bypass Sequencer filtering by waiting for the force inclusion window. The sentinel + precompile combination closes this gap.
 - **Parent chain bridge deposits:** If a restricted address deposits **ETH** via `depositEth()` on the parent chain, the **ETH** enters the bridge contract on the parent chain before any filtering occurs on the child chain. If the corresponding credit is dropped on the child chain, the **ETH** may become locked in the bridge with no corresponding child chain asset. Chain owners should account for this in their compliance design and user communication strategy.
-- **Address privacy:** Restricted addresses are never stored in plaintext. Salted hashing ensures that the list cannot be trivially reversed to enumerate sanctioned addresses.
+- **Address privacy:** Restricted addresses are never stored in plaintext. Salted hashing ensures that the list cannot be trivially reversed to enumerate restricted addresses.
 
 ## Configuration
 

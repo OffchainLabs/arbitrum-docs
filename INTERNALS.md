@@ -18,6 +18,7 @@ see [README.md](README.md). For the path from a first edit to an open PR, see
 - [Global variables](#global-variables)
 - [Glossary and inline references](#glossary-and-inline-references)
 - [Custom MDX components](#custom-mdx-components)
+- [Diagram sources](#diagram-sources)
 - [Page weight and what loads late](#page-weight-and-what-loads-late)
 - [Theme](#theme)
 - [Redirects](#redirects)
@@ -265,6 +266,14 @@ The root's card is
 `app/(home)/opengraph-image.tsx`, Next's file convention. Both cards come from `renderOgImage` in
 `lib/og.tsx`, so they cannot drift.
 
+The shared card uses the homepage hero's FK Screamer heading and Aeonik body face. Its background
+is a 1200×630 capture of the actual hero gradient, color-dodge scan texture and navy slashes:
+Satori cannot render the blend itself. After changing the hero background, start the dev server
+and run `node scripts/generate-og-background.ts` (set `DOCS_BASE_URL` if it is not on port 3000).
+Commit the resulting `public/img/og-hero-background.jpg`. The OG renderer reads that image and
+the local fonts directly, without an HTTP request. `public/fonts/aeonik-regular.otf` is an
+uncompressed copy of the site's WOFF2 face, since Satori does not support WOFF2.
+
 **Do not add a `title.template` to `app/layout.tsx`.** Keep page titles as written in frontmatter,
 without an automatic suffix.
 
@@ -318,10 +327,12 @@ root-absolute. A missing include is reported as a finding with the including pag
 the `<include>`, and the other findings for that page still print. Writers find partials by
 browsing `content/partials/`; there is no catalog.
 
-Three partials are generated and carry a do-not-edit comment: `content/partials/precompile-tables/`
-(`pnpm precompiles:generate`), `_reference-arbitrum-contract-addresses-partial.mdx`
-(`pnpm contracts:generate`, from the `@arbitrum/sdk` network registry plus
-`scripts/data/contract-addresses.data.ts`) and `_reference-gas-target-partial.mdx`
+Four partials are generated and carry a do-not-edit comment: `content/partials/precompile-tables/`
+(`pnpm precompiles:generate`), `_reference-arbitrum-contract-addresses-partial.mdx` and
+`_reference-canonical-factory-contracts-partial.mdx` (`pnpm contracts:generate`, from the
+`@arbitrum/sdk` network registry, the snapshot `scripts/data/contract-addresses.json` that
+`pnpm contracts:fetch` writes, and `scripts/data/contract-addresses.data.ts`) and
+`_reference-gas-target-partial.mdx`
 (`pnpm gas-target:generate`, from the snapshot `scripts/data/gas-target.json` that
 `pnpm gas-target:fetch` reads from the `ArbGasInfo` precompile). Edit the generator or its data,
 never the output. Every address is EIP-55 checksummed, because `<AEL>` throws on a bad checksum.
@@ -399,6 +410,11 @@ Paths into the Nitro repository live as `nitroPathTo*` keys in `content/vars.jso
 what registers them: `nitro:check-release` verifies each one, plus every content link under
 `github.com/OffchainLabs/<nitroRepositorySlug>/blob/<nitroVersionTag>/`, against the GitHub
 contents API at the target tag before it writes anything (`scripts/lib/nitro-upstream-paths.ts`).
+It also verifies the code paths of every flow in `FLOWS` (`scripts/lib/nitro-flow-paths.ts`, which
+reads `components/widgets/FlowDiagram/flows.ts`, which re-exports `FLOWS` from the generated
+`flows.generated.ts`): `nitro`
+paths at the target tag, `nitro-contracts` paths at the `nitroContractsCommit` resolved for that
+tag.
 The NodeInterface pins for `nitro-contracts` stay in `scripts/generate-precompile-tables.ts`
 because they point at a fixed commit.
 
@@ -544,6 +560,290 @@ renders broken. Commit the file under `public/img/`, or wrap a plain `<img>`:
 ```
 
 Rule `docs/remote-image` blocks the markdown form.
+
+## Diagram sources
+
+Diagrams of Nitro parts and the messages between them live in `diagrams/` as text files. One source
+feeds two outputs, so the interactive widget and the static SVG cannot drift apart. To make a new
+diagram from a raster or a description with a coding assistant, follow
+[diagrams/AUTHORING.md](diagrams/AUTHORING.md).
+
+```text
+diagrams/
+  project.yaml              lanes, kinds, repos, finality, card and the SVG layout
+  theme.yaml                the colours and font that the widget and the SVG share
+  parts.yaml                every part, once
+  flows/<flow-id>.md        one flow: YAML header, then one section per step
+  assets/bg-frag.svg        background drawn under every static SVG
+  assets/offchain-logo.svg  the logo on the map's Offchain group outlines
+```
+
+`pnpm diagrams:generate` (`scripts/generate-diagrams.ts`) writes two kinds of output:
+
+- `components/widgets/FlowDiagram/flows.generated.ts`, the data the flow widget reads.
+  `FLOWS` holds every flow that has steps, keyed by its `widget:` value or, without one, by its
+  id. Each flow carries its resolved `map`: box centers, edge routes, label and badge positions.
+  `PROJECT` holds the part of `project.yaml` the widget reads: every lane, the kinds with
+  `widget:` colours, `finality`, the repos with a `code:` link, `card`, `groups` and the `map`
+  texts. `THEME` holds `theme.yaml` unchanged. A page renders a flow with `<FlowDiagram flow="<key>" />`, from
+  `components/widgets/FlowDiagram/index.tsx`.
+
+The widget code holds no project content and no colour. Labels, per-lane and per-kind colours,
+repos and card text come from `PROJECT`. The form values (gradient, connector, focus ring, chip,
+badge, font, opacity) come from `THEME`. Another project reuses the widget with its own `diagrams/`
+folder, and changes the look by changing `diagrams/theme.yaml`. `pnpm test` fails when a file in
+`components/widgets/FlowDiagram/` other than `flows.generated.ts` holds a hex or `rgb(` colour.
+
+The widget draws a flow as one fixed map, a plain SVG at the coordinates in the flow's `map:`
+header. Every part is always drawn. The browser runs no layout, so the server renders the map, and
+a reader without JavaScript sees the whole flow and its step list. The map opens on the whole flow
+of the first path, with every step of the path lit. A step lights only its own parts and edges, and
+the band of its lane. Each edge a path uses carries a badge with the numbers of every step that
+uses it, such as `4, 5`. A step that lights no edge puts its badge on the top right corner of its
+first part, so every step number shows on the map. A click on a badge opens its first step.
+
+The key is a strip along the bottom of the map, in the map's column. Under it sits the step strip:
+the counter, Whole flow, and the current step's text in full. The strip is a plain block: it never
+covers the map or the key, and on a short screen the reader scrolls down to it.
+Back and Next are two arrows in the map's frame, one against each side of the map (`StepArrow` in
+`FlowDiagram.tsx`). They carry `data-step-back` and `data-step-next`, as the panel buttons do in
+full screen, and only one pair renders at a time.
+Then come the finality track and every step of the path as one line (its `summary`, in two columns
+from a 720px widget). A part is a button. Clicking it, or Enter on it, opens a card over the map's
+top corner away from the part, with `runs`, `card.body`, `card.facts` and a docs link that
+`LinkPreview` previews on hover. Escape closes the card, then returns to the whole flow. ArrowLeft
+and ArrowRight step while focus is inside the widget.
+
+The map fills the width of its frame between the two arrows (`[data-map-svg]` in
+`app/global.css`; the frame is a flex row). The map never draws narrower than 820px, so its text never draws below
+about 10px. In a narrower widget the map scrolls sideways inside its frame, under the arrows, which
+stick to the frame's edges, and the page does not scroll.
+In a widget of 1080px or more on a screen under 920px tall, the strip is a 290px column beside the
+map instead, and the map's floor is 720px. After each step change the widget scrolls the step's lit
+parts into view: sideways in the frame, and up or down into the space under the site header.
+
+A step also zooms the map to what it uses: its parts, the routes and labels of its edges, and its
+badge, plus a 40-unit margin (`components/widgets/FlowDiagram/zoom.ts`). The zoom is a CSS
+`transform` on one `<g data-map-zoom>` inside the SVG, so the SVG keeps its size and `viewBox`, and
+the sizing above still holds. It goes to at most 1.8x, never past the map's edges, and moves over
+500ms, or at once under `prefers-reduced-motion`. When the frame scrolls sideways, the step must fit
+the part of the map the frame shows, so a phone page barely zooms and keeps its sideways scroll.
+The whole flow, the server render and the detail dialog show the whole map. A button below full
+screen turns the zoom off, for a reader who wants every part in view at every step; it starts on.
+
+The button at the top of the controls column, on the map's right, turns full screen on and off, and
+the button below it turns the zoom on and off. The
+column is 44px wide and also holds Next, so the buttons never cover the map; in a widget too narrow
+for the map's floor, the column sticks to the frame's right edge over the scrolling map. The top stays in
+view where a short screen cuts off the bottom of the map. A part card that opens on
+the right starts below the buttons, and picks its side from where the part is drawn, zoom included. Escape also leaves it,
+after closing an open card, and the page returns to where it was. Full screen fixes the widget over
+the page and fits the screen, so nothing scrolls but the map frame (sideways, on a phone) and the
+panel's one scroll area. It keeps every part of the widget: the path tabs, a caption over the map
+with the current step's number, `summary` and time, the map, and a panel. The panel has the
+counter and Whole flow, then Back and Next as two equal buttons, then one scroll area: the step
+text, an "All steps" heading, the finality track and the step list. A step change scrolls that area
+back to the step text. The key stays along the bottom of the map. From a 900px widget the panel is
+a column beside the map, 26% of the widget between 340px and 440px, and the map scales to fit what
+is left. A landscape phone gets a 240px column and no caption, which repeats the panel. Narrower,
+the panel sits under the map and key, and the map takes three fifths of the height with a 720px
+floor.
+
+A step hash is `#<path>-step-<n>`, or `#step-<n>` for a flow with one unnamed path. `#<path>-all`
+opens the whole flow of a path. The whole flow of the first path has no hash.
+
+A step with a `detail` flow shows a "Look inside" button in the step strip, which opens the detail
+dialog. While that step is current, the map also draws a "Look inside" pill on the bottom edge of
+the detail's part. The pill is for mouse and touch only, and it pulses until the reader opens a
+detail once. While the dialog is open the step hash ends in `-detail`, and loading such a hash
+opens the dialog.
+
+From 1280px (`xl`), a page with a flow diagram shows no "On this page" column, and the diagram
+takes that column's width. The page text keeps its width. `FlowDiagram` in `index.tsx` wraps the
+widget in a server-rendered `<div data-flow-diagram>`, and one rule in `app/global.css` matches
+it with `:has()`, so the first paint already has this layout and scrolling changes nothing. While
+the AI chat panel is open in that column, the diagram is as wide as the page text. Below 1280px
+nothing changes.
+
+- `public/img/<svg>.svg` for every flow with `static:` and `svg:`, for example
+  `public/img/haw-transaction-lifecycle.svg`.
+
+Edit `diagrams/project.yaml`, `diagrams/theme.yaml`, `diagrams/parts.yaml` and
+`diagrams/flows/*.md`. Never edit
+`flows.generated.ts` or a generated SVG, because the next run overwrites them. `pnpm diagrams:check`
+is a CI gate. It fails when either output differs from what the sources produce.
+
+A part in `parts.yaml` takes `label`, `kind` and `lane`, and optional `tech`, `docs`, `runs`,
+`card` and `optional`. `tech` is the sub-line on the box; for a contract, write its Solidity name.
+`docs` is the path of a docs page, such as `/how-arbitrum-works/deep-dives/sequencer`, linked from
+the part's card. `pnpm diagrams:generate` fails when `docs` is not the URL of a page under
+`content/docs/`. `runs` says who runs the part. `card: { body, facts }` is what the part does, and
+a list of short facts; both take `{var:name}` and inline code in backticks. `optional: true` draws
+the box dashed, for a part the chain works without.
+
+### A flow file
+
+The file name without `.md` is the flow id. The YAML header takes these keys, and an unknown key
+fails.
+
+| Key         | Meaning                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`     | Required. The diagram title.                                                                                                                                     |
+| `parts`     | Required. Part ids from `parts.yaml`. `{ seq: { label: 'Sequencer', tech: 'Go' } }` overrides the label or tech for this flow only.                              |
+| `edges`     | A mapping of edge id to `<source> -> <target> "label" [dashed\|dotted]`. `<->` draws a double-headed arrow and takes an optional second label, for the way back. |
+| `widget`    | The key in `FLOWS`. Defaults to the flow id.                                                                                                                     |
+| `showLanes` | `false` hides the lane bands. Defaults to `true`.                                                                                                                |
+| `paths`     | A list of `id`, `label` and `steps`, the ordered paths the widget offers. Each step id must be a step of the flow, once per path.                                |
+| `card`      | Overrides the `card` from `project.yaml`. Needs all six keys: `overviewTab`, `failureTab`, `symptoms`, `impact`, `recovery` (strings) and `showFlag` (boolean).  |
+| `static`    | A mapping of part id to `[column, row]`, the part's grid cell in the static SVG. Needs `svg`, and every part needs a cell.                                       |
+| `svg`       | The output file name, lowercase with dashes, without `.svg`. Needs `alt` and `static`.                                                                           |
+| `alt`       | The alt text, written to the SVG `<desc>`.                                                                                                                       |
+| `scene`     | A picture of chips that move between the parts, one stage per step. In the detail dialog it replaces the map. See below.                                         |
+| `map`       | The fixed positions the widget draws. Required for a widget flow; a detail flow needs `map` or `scene`. See below.                                               |
+
+`tech: ~` drops the sublabel of a part in that flow. Every part and every edge end must be in the
+flow's `parts` list.
+
+Both ends of every edge a step uses must be parts of that path's steps. `pnpm test` fails
+otherwise.
+
+`map` takes these keys, in map units. A unit is one pixel when the map is drawn at its full width.
+
+- `size: [width, height]`, the canvas.
+- `box: [width, height]` overrides `map.box` from `project.yaml` for this flow.
+- `bands` maps a lane id to `[x, y, width, height]`. Only a lane with `widget:` colours can have a
+  band. The first two bands get a dashed line midway between them, labelled with
+  `map.boundary` from `project.yaml`.
+- `parts` maps every part id of the flow to the `[x, y]` center of its box.
+- `edges` maps an edge id to how it runs; an edge left out runs between the facing sides of its two
+  boxes. `from` and `to` pick a side, `n`, `e`, `s` or `w`, or `[side, offset]` along it. `points`
+  gives the whole route instead: the first point on the source box border, the last on the target
+  box border. `label` and `anchor` place the label, `back` and `backAnchor` the second label of a
+  `<->` edge, and `mark` the step badge. On a `<->` edge each label starts with an arrow (↓, ↑, →
+  or ←) for the way it runs, from the route's start and end points; screen readers skip it, and the
+  chip widths count it. By default the label sits above the longest horizontal
+  segment, or right of the longest vertical one, and the badge sits halfway along the route.
+- `groups` lists `{ group, parts, label?, at? }`. It draws a dashed outline 8 units around the
+  parts, labelled with the group's `short` from `project.yaml`, or `label`. When the group has a
+  `logo`, the chip shows the logo instead of `short`, after `label` when there is one (such as
+  `incl.`). `at` moves the label.
+
+`pnpm diagrams:generate` checks the map and fails with the flow file when a part has no position,
+lies outside the canvas or outside its lane's band, or sits less than 12 units from another box;
+when a title or sub-line is wider than its box; when an edge segment is neither horizontal nor
+vertical, a route does not start and end on its boxes' borders, an edge runs through a box, or two
+edges cross or overlap; when a label is off the canvas, on a box, on another label or on an edge;
+and when, on any path, a step badge sits on a label, a box other than its own, or another badge.
+The widget draws with the same text sizes (`components/widgets/FlowDiagram/mapMetrics.ts`), so a
+map that passes draws without collisions.
+
+`scene` takes three keys, and an unknown key fails. `diagrams/flows/pga-round.md` has one.
+
+- `legend` is one line of visible text that says what the text on a chip means.
+- `chips` maps a chip id to the text on the chip.
+- `stages` maps a step id to `alt` and `places`. `alt` is one sentence that describes the picture
+  at that step, for a screen reader. `places` maps a part id to the chip ids it holds, in slot
+  order.
+
+The loader fails when a stage key is not a step id, a step has no stage, a `places` key is not in
+the flow's `parts`, a chip id is not in `chips`, or a stage leaves out a chip or places it twice.
+The dialog draws one container per part, stacked in `parts` order,
+with the part's `label` and `tech`. It highlights the parts of the current step. A chip moves when
+its place changes between two steps, or changes at once when the reader asks for reduced motion.
+A detail flow without `scene` draws its `map` in the dialog, where a part is not a button and
+opens no card. A flow with a `map` cannot use `dotted` edges: the generator fails on one, and only
+the static SVG draws them.
+
+A step is a `## Title {#id}` section. A step id must be unique in the file and use lowercase letters
+and digits joined by single dashes. The first paragraph can
+be metadata, one `key: value` pair per line or several joined with `·`. The other paragraphs are
+the step text, which is required. Lists, code blocks and other headings do not parse.
+
+| Key        | Meaning                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lane`     | Required. A lane id from `project.yaml`.                                                                                                                                                                                                                                                           |
+| `parts`    | Part ids the step uses, comma separated, from the flow's `parts`.                                                                                                                                                                                                                                  |
+| `edges`    | Edge ids the step uses, comma separated, from the flow's `edges`.                                                                                                                                                                                                                                  |
+| `flag`     | A flag name the step shows.                                                                                                                                                                                                                                                                        |
+| `code`     | The main code path, `<repo>/<path>[:<line>]`. The repo is a key under `repos` in `project.yaml`.                                                                                                                                                                                                   |
+| `cites`    | More code references, separated by `,` or `;`. See below.                                                                                                                                                                                                                                          |
+| `finality` | A finality id from `finality` in `project.yaml`.                                                                                                                                                                                                                                                   |
+| `docs`     | A link to a docs page, `[label](href)`.                                                                                                                                                                                                                                                            |
+| `summary`  | One sentence for the step list. Required in a widget flow. Plain text: no quotes around it.                                                                                                                                                                                                        |
+| `time`     | A short duration chip, such as `About 12 to 15 minutes` or `{var:arbOneDisputeWindowDays} days`. Plain text: no quotes around it.                                                                                                                                                                  |
+| `detail`   | `<part> -> <flow-id>` links the step to another flow from that part. A detail cycle fails. An optional `-> <step-id>` names the step that Next on the detail flow's last step goes to; without it, Next goes to the next step. That step must come after this one on every path that has this one. |
+
+A `cites` entry takes one of three forms. A full `<repo>/<path>[:<line>]` stands alone. A bare
+`<file>[:<line>]` resolves against the directory of the step's `code:` path, so the step needs a
+`code:` entry. A bare number reuses the file of the previous entry.
+
+A `### Failure` heading ends the step text. It holds exactly three paragraphs that start with
+`**Symptoms.**`, `**Impact.**` and `**Recovery.**`.
+
+`diagrams/flows/transaction-lifecycle.md` is a complete widget example, and
+`diagrams/flows/tx-lifecycle-overview.md` is a complete static SVG example.
+
+### Project config
+
+`diagrams/project.yaml` holds what every flow shares.
+
+- `lanes` maps a lane id to a `label`. A lane with `svg: { fill, stroke, label }` also draws a
+  band behind its parts in the SVG. A lane with `widget: { accent, fill, border }` can be a band
+  on a map, named by `label`; `fill` and `border` are `[inactive, active]` pairs. `short` is
+  optional and no output reads it.
+- `kinds` maps a part kind to a `label` and to `svg` colours: `fill`, `title`, `sub`, and optional
+  `stroke`. The optional `svg.key` replaces `label` in the SVG key. `widget: { fill, title, sub,
+shape }` holds the widget colours, and puts the kind in the widget key. `shape` is `rounded`
+  (the default), `pill` or `double`, an inner border for contracts. A precompile has its own
+  `precompile` kind, a white `rounded` box: it answers at a fixed address like a contract, but it
+  is built into ArbOS, not deployed, so it is not drawn as one. With
+  `widget.offLane: { lane, label }`, the widget key reads `offLane.label` when a part of that kind
+  in the flow is not on `offLane.lane`.
+- `repos` maps a repo name to its GitHub `url`. `code` is the base of a widget code link, such as
+  `https://github.com/OffchainLabs/{var:nitroRepositorySlug}/blob/{var:nitroVersionTag}`. The
+  widget fills each `{var:name}` from `content/vars.json`, then appends `/<path>` and `#L<line>`.
+- `finality` maps a finality id to a `label` and an optional glossary `term` id. The step card
+  badge links to `/glossary#<term>`.
+- `card` holds the default step card labels, with the six keys of a flow's `card`.
+- `groups` maps a group id to `label`, the legend text, and `short`, the label on the map, for a
+  set of parts one operator runs. The optional `logo` is a one-colour SVG under `diagrams/`, such as
+  `assets/offchain-logo.svg`. The loader keeps its `viewBox` size and each path's `d`, and fails on
+  any element other than `<svg>` and `<path>`. The map draws the logo 14 units tall in the theme
+  ink.
+- `map` holds `box`, the default box size, `boundary`, the label on the line between the two chain
+  bands, and `optional`, the legend text for optional parts. Required.
+- `svg` sets the static layout. Loading the project needs `canvas`, the `cols` and `rows`
+  coordinates of the grid, the `box` size, `scale` and `offset`. The optional `reserve` is an area no
+  box may overlap. Rendering an SVG also needs `background`, a fragment file under `diagrams/`.
+
+`diagrams/theme.yaml` holds the colours and font that the widget and the static SVG share, one
+key per role. A comment above each key names what it colours. Every key is required, and a
+missing or unknown key fails `pnpm diagrams:generate` with the file, line and key. The SVG reads
+`ink`, `chip` and `font`; the widget reads every key. A Tailwind class cannot read a runtime
+value, so each widget canvas sets `focus` as the `--flow-focus` CSS variable, and the focus ring
+classes read `focus-visible:outline-(--flow-focus)`.
+
+The widget accepts a smaller set than the loader. `scripts/generate-diagrams.ts` checks every widget
+flow against `project.yaml`. It rejects a part whose kind has no `widget:` colours, a step lane
+without `widget:` band colours, a finality id that `finality` does not declare, a repo without
+`code`, a widget flow without `map`, a detail flow without `map` or `scene`, and a widget flow step
+without `summary`. It also fails when `project.yaml` has no `card` or no `map`. Dashed, dotted and
+double-headed edges draw as written.
+
+### Limits of the static renderer
+
+`renderSvg` in `scripts/diagrams/render-svg.ts` throws an error that names the flow file when:
+
+- a part has no `static` pin, or the pin is outside `svg.cols` or `svg.rows`.
+- two parts share one grid cell.
+- a part sits in the top-right cell (last column, row 0), which holds the key, or overlaps
+  `svg.reserve`.
+- a lane band would start above the canvas, so a banded lane cannot sit in row 0.
+- an edge starts and ends on one part, or a straight edge passes through another box.
+- text is too wide. The renderer estimates 0.52 em per character. A title line must fit the box
+  width minus 32. A sublabel must fit the box width. An edge label must fit the edge.
+
+Parts sit on grid cells only. The renderer has no free placement.
 
 ## Page weight and what loads late
 
@@ -701,7 +1001,7 @@ That test asserts that every internal destination names a page under `content/do
 (case-sensitively), a file under `public/` or a markdown mirror, that no source is a live page, that
 nothing chains or loops, and that no source is listed twice; it runs over the hand-written list and
 the derived `.md` twins together, and every pattern entry (today, the audit-report PDFs) needs a
-dedicated test of its own. Never hand-write a `.md` entry: the twin is derived. The 19 legacy
+dedicated test of its own. Never hand-write a `.md` entry: the twin is derived. The 18 legacy
 `features/` sources point at the `chain-config/**` and `extend-the-protocol/**` pages that replaced
 the retired decision pages; two point at the Arbitrum Foundation's AEP fee calculator, as master's
 own redirects did.
@@ -755,7 +1055,9 @@ one exists. The list comes from the September 2026 review's sweep of 1,609 maste
 - **234 partial routes** such as `/arbitrum-essentials/bridging/partials/_token-compatibility`.
   Docusaurus routed every partial because master's `exclude` replaced the default underscore
   exclusion, and master itself classed them as non-canonical and kept them out of its sitemap and
-  `llms.txt`. Partials live outside the docs collection here and cannot be routed. No redirect.
+  `llms.txt`. Partials live outside the docs collection here and cannot be routed. No redirect,
+  except for the former Docusaurus modal pages under `/launch-arbitrum-chain/partials/` that still
+  get inbound links. They are grouped under one comment in `redirects.config.ts`.
 - **The three `.otf` and `.woff` fonts** under `/fonts/`. Renamed to the `.woff2` files in
   `public/fonts/`; no page links a font file.
 - **`/.nojekyll`** (a GitHub Pages artefact) and **`/img/devdocs.png`** (only ever the
@@ -778,8 +1080,24 @@ with a path that already starts with `/`, which would create a protocol-relative
 
 **Markdown mirrors.** `app/llms.mdx/docs/[[...slug]]/route.ts` serves every page as markdown at
 `/llms.mdx/docs/<slug>/content.md`, as `text/markdown; charset=utf-8`. `next.config.ts` rewrites
-`/<slug>.md` (and `/index.md`) onto it after checking static routes and public files. There is no
-`Accept` header negotiation: an article URL always serves HTML. `content/docs/index.mdx` provides
+`/<slug>.md` (and `/index.md`) onto it after checking static routes and public files.
+
+**`Accept` negotiation.** A page URL, `/` included, serves its mirror when the `Accept` header
+prefers `text/markdown` or `text/x-markdown` over HTML; `text/plain` and `*/*` get HTML. `proxy.ts`
+decides with `isMarkdownPreferred` from `fumadocs-core/negotiation`, which compares q-values, and
+rewrites to the page's `/<slug>.md` twin (`/index.md` for `/`, `lib/markdown-negotiation.ts`), which
+the rewrites above take on to the mirror; Next runs `next.config.ts` rewrites after the proxy's. Its
+matcher lets any
+path in when `Accept` names markdown, so a browser's page request never runs the proxy. The proxy
+rewrites only a page URL: `next.config.ts` inlines every page URL from `buildIndex` as `DOCS_PAGE_PATHS`.
+Any other path, such as an unknown slug or the home page's `/opengraph-image-<hash>`, keeps its own
+response and is not tracked. Redirects run before the proxy, so an alias redirects first. In
+`next dev`, a page added after startup is not negotiated until a restart. The mirror route sends
+`Vary: Accept`; the HTML page cannot, because Next replaces `Vary` on an app page and a `Vary` set
+in the proxy is dropped. So a shared cache past Vercel that stored the HTML can hand HTML to a
+markdown request, and never the markdown to a browser.
+
+`content/docs/index.mdx` provides
 the root markdown overview; it is excluded from the sidebar and the article route's static
 parameters. The sitemap lists `/` only once. `/og/docs` and `/llms.mdx/docs` remain machine
 endpoints. `/llms.txt` lists every page with its title, summary and `.md` link, and
@@ -818,6 +1136,9 @@ is off.
 - `/llms.txt`, `/llms-full.txt` and the markdown routes: `Access-Control-Allow-Origin: *`, so a
   browser-side agent can fetch them, as it could from the Docusaurus site.
 
+The mirror route also sets `Access-Control-Allow-Origin: *` and `Vary: Accept` itself: `headers()`
+matches the request path, and a page path negotiated to markdown is not on the list above.
+
 **`/.well-known/`** holds the MCP discovery card, `public/.well-known/mcp/server-card.json`. It
 advertises the Inkeep MCP server over these docs, the same service behind search. Nothing
 regenerates it; the HTTP smoke suite checks that it is served.
@@ -825,12 +1146,12 @@ regenerates it; the HTTP smoke suite checks that it is served.
 ### Request tracking
 
 `proxy.ts` records a PostHog `llms_file_fetched` event for `/llms.txt`, `/llms-full.txt`,
-`/<slug>.md`, `/index.md` and the `/llms.mdx/` mirror. Its `config.matcher` selects markdown and
-LLM requests; HTML navigation does not run the proxy.
+`/<slug>.md`, `/index.md`, the `/llms.mdx/` mirror, and a page URL negotiated to markdown. Its
+`config.matcher` selects markdown and LLM requests; HTML navigation does not run the proxy.
 
 - **Production only**: it checks `VERCEL_ENV === 'production'`, so nothing fires locally or on a
   preview, and no key is needed to run the app.
-- **Both markdown shapes count as `/<slug>.md`** (or `/index.md` for the root), so one page is one
+- **Every markdown shape counts as `/<slug>.md`** (or `/index.md` for the root), so one page is one
   series. The matcher sees
   the request before the rewrite, and a rewrite does not re-enter the proxy, so each request counts
   once.
@@ -845,8 +1166,10 @@ LLM requests; HTML navigation does not run the proxy.
   Next 16 does not set and drops the promise silently. A non-OK PostHog response is logged, since
   `fetch` resolves on HTTP errors.
 
-Classification lives in `lib/llms-tracking.ts`, which imports only `lib/shared.ts`, so
-`scripts/lib/llms-tracking.test.ts` tests the real module.
+Classification lives in `lib/llms-tracking.ts`, which imports only `lib/shared.ts`, and the
+`Accept` negotiation in `lib/markdown-negotiation.ts`, which imports nothing, so
+`scripts/lib/llms-tracking.test.ts` and `scripts/lib/markdown-negotiation.test.ts` test the real
+modules.
 
 ## Static routing at the site root
 
@@ -884,34 +1207,131 @@ flight payload. `scripts/static-docs-http.test.ts` asserts this against a runnin
 ## Analytics
 
 Five paths send events to one PostHog project. They share only the project token and the ingest
-host.
+host. A sixth integration, HubSpot tracking, reports to the Offchain HubSpot portal.
 
-| Path                                   | Where                                               | Runs            |
-| -------------------------------------- | --------------------------------------------------- | --------------- |
-| Page feedback (`docs_feedback`)        | `lib/posthog.ts`, a server action                   | everywhere      |
-| Web analytics (`$pageview`)            | `components/analytics/posthog-provider.tsx`, client | production only |
-| Inkeep search (`inkeep_*`)             | `lib/inkeep.ts`, through the same client            | production only |
-| AI chat panel (`inkeep_*`)             | `lib/ai/events.ts`, through the same client         | production only |
-| Markdown fetches (`llms_file_fetched`) | `proxy.ts`, server                                  | production only |
+| Path                                   | Where                                                   | Runs                                 |
+| -------------------------------------- | ------------------------------------------------------- | ------------------------------------ |
+| Page feedback (`docs_feedback`)        | `lib/posthog.ts`, a server action                       | everywhere                           |
+| Web analytics (`$pageview`)            | `lib/posthog-consent.ts`, client                        | production, under consent            |
+| Inkeep search (`inkeep_*`)             | `lib/inkeep.ts`, through `captureConsentedPosthogEvent` | production, consent only             |
+| AI chat panel (`inkeep_*`)             | `lib/ai/events.ts`, through the same helper             | production, consent only             |
+| 404 reports (`404_error`)              | `components/analytics/not-found-tracker.tsx`            | production, stripped without consent |
+| Markdown fetches (`llms_file_fetched`) | `proxy.ts`, server                                      | production only                      |
+| HubSpot tracking                       | `lib/hubspot.ts`, client                                | production, consent only             |
 
-The client gate is `NEXT_PUBLIC_VERCEL_ENV === 'production'` plus a key; Vercel sets that
-variable. The client runs cookieless and in memory, with no session recording or feature flags, and
-a pinned `defaults` date so an SDK upgrade cannot change what is captured. The 404 page reports `404_error` through
-`components/analytics/not-found-tracker.tsx`, which retries until the client is ready and snapshots
-the URL at mount. Those events show inbound URLs the redirect map misses.
+The two server paths carry no visitor identifier and are outside the consent banner. Everything in
+the browser goes through CookieYes.
 
-The AI chat panel sends `inkeep_user_message_submitted`, `inkeep_assistant_message_received` and
-`inkeep_assistant_source_item_clicked` from `lib/ai/events.ts`. The two message events set
-`component_type` to `ChatButton` or `SearchBar`. A source click always sets `ChatButton` and adds
-`source_link`. It never sends message text.
+### CookieYes
+
+`components/analytics/cookie-consent.tsx` loads the CookieYes banner after hydration (`next/script`
+`afterInteractive`). Loading it earlier lets CookieYes insert its banner before hydration finishes,
+and React's recovery can then remove the banner while CookieYes considers itself initialized,
+leaving the visitor unable to choose. The website key is `NEXT_PUBLIC_COOKIEYES_ID`, scoped per
+Vercel environment: the production key for Production, the staging key for Preview and Development.
+Without a key there is no banner, HubSpot never loads, and PostHog counts every visit cookieless
+after its timeout.
+
+CookieYes shows one of two banners by visitor location and reports which as `activeLaw`: `gdpr` (opt
+in: the EU/EEA, the UK and the other regions in its geo rules) or `ccpa` (opt out: everywhere else,
+and its fallback when geolocation fails). Regions are configured in the CookieYes dashboard.
+`lib/analytics-consent.ts` reads the `analytics` category by law. The opt-in banner needs an
+explicit acceptance. The opt-out banner counts as accepted until the visitor opts out. A missing
+or unknown law is read like the opt-in banner: only an explicit acceptance of the category counts,
+and missing CookieYes counts as no consent. CookieYes fires its update event for the opt-out banner's defaults too, and the
+payload carries neither the law nor whether the visitor acted, so the reader reads saved consent
+back from `getCkyConsent()` on every update.
+
+`app/global.css` restores the banner's paragraph margins (Tailwind's preflight zeroes them) and
+repaints it in dark mode from the `--color-fd-*` tokens.
+
+### PostHog
+
+`lib/posthog-consent.ts`, connected by `components/analytics/posthog-analytics.tsx`, is the same
+consent integration Offchain runs on its other sites. Keep a change to the consent rules in
+step with them. It starts only when
+`NEXT_PUBLIC_VERCEL_ENV` is `production` and `NEXT_PUBLIC_POSTHOG_KEY` is set.
+
+- PostHog runs with `cookieless_mode: 'on_reject'`. Without analytics consent it counts the visit
+  cookieless and stores nothing. Consent switches to cookie-backed analytics. Withdrawal removes the
+  cookie, the SDK's window id and its opt-out flag, and returns to cookieless.
+- Without consent only `$pageview`, `$pageleave` and `404_error` leave; `before_send` drops every
+  other event, whatever the project's remote config turns on. Those events lose the device, locale,
+  viewport and scroll-depth properties, the ad click ids (`gclid`, `fbclid` and the rest, also inside
+  the URL properties), `ph_keyword`, and every referrer path: `$referrer` and the 404 report's
+  `referrer` are reduced to their origin. The 404 report also drops `userAgent`. `$ip` and
+  `$raw_user_agent` stay for PostHog's server-side cookieless hash.
+- Autocapture runs only with consent. Session replay, heatmaps and dead clicks stay off for
+  everyone. Surveys, product tours and conversations stay off because they load remote scripts
+  configured outside code review. Feature flags never load: the site reads none, and the `/flags`
+  request skips `before_send` and sends the timezone. `advanced_disable_flags` is set straight
+  after `init`, not in it, because in `init` it would also turn off remote config.
+- PostHog waits up to 3 seconds (`COOKIEYES_LAW_TIMEOUT_MS`) for CookieYes to report its law, so
+  opt-out banner visitors start on cookies with their landing attribution. If CookieYes never
+  reports, it starts cookieless. A visitor who navigates during the wait still gets a landing
+  pageview with the original URL and its `utm_*` parameters (not the ad click ids).
+- Client-side navigations are captured by the SDK (`capture_pageview: { path: true, search: true }`). The
+  SDK's `'history_change'` shorthand tracks the path only and would miss a query-only navigation.
+- `defaults` stays pinned (`'2026-08-30'`) so an SDK upgrade cannot change what is captured. From
+  `'2026-05-30'` the SDK debounces persistence writes by 250ms; the tests flush that before reading
+  storage.
+
+`inkeep_*` events go through `captureConsentedPosthogEvent`. Events raised before CookieYes reports
+wait in memory (at most 100, with their original time and page). Once CookieYes reports a law
+without consent, the queue is emptied and later events are dropped, so a later acceptance sends
+nothing from the refused period. Inkeep's `search_query` is text the visitor typed, which is why
+these events need consent. `lib/ai/events.ts` never sends message text: `inkeep_user_message_submitted`,
+`inkeep_assistant_message_received` and `inkeep_assistant_source_item_clicked` set `component_type`
+to `ChatButton` or `SearchBar`, and a source click adds `source_link`.
+
+Autocapture must not read visitor input either. The chat panel's message list
+(`components/ai/chat/conversation.tsx`) carries `ph-no-capture`. The Inkeep modal renders inside an
+open shadow root, where PostHog follows a click through `composedPath()` but its `ph-no-capture`
+check stops at the shadow root. `lib/posthog-consent.ts` therefore marks DOM events whose path
+passes through an `inkeep-shadow*` host (a capture listener on `window`, which runs before PostHog's
+on `document`) and drops the autocapture events they produce in `before_send`. The listener is
+attached only while analytics consent turns autocapture on, and skips `pointermove` and
+`pointerup`, which PostHog only uses to track a press and never captures from. A pointer pressed
+inside the modal and released just outside it fires a click on `<body>`, which PostHog attributes
+back to the pressed element; the exclusion carries over from the Inkeep pointer-down to that click.
+
+The 404 page reports `404_error` through `captureNotFoundEvent`, which waits for PostHog to start
+and sends with or without consent (stripped as above without it). Those events show inbound URLs
+the redirect map misses.
+
+The PostHog project needs cookieless server hash mode turned on; without it, cookieless events are
+dropped.
+
+### HubSpot
+
+`lib/hubspot.ts`, connected by `components/analytics/hubspot-tracking.tsx`, inserts the HubSpot
+loader (`js.hs-scripts.com/50627473.js?businessUnitId=4314583`, the Offchain portal and the
+Arbitrum business unit, as arbitrum.io loads it) only once CookieYes reports analytics consent,
+and only in production. It is never a static tag or a React `<Script>`: React can hoist an async
+script ahead of CookieYes. Withdrawal pushes `doNotTrack` and `setHubSpotConsent`; HubSpot's own
+banner is disabled and only analytics is ever granted. The script stays in the page after
+withdrawal, since removing it would not unload code that already ran. HubSpot's automatic pageview
+covers the first view; client-side navigations are sent with `setPath` and `trackPageView`.
+Accepting again after a withdrawal, once HubSpot has loaded, counts the current page once. CookieYes must list `hubspotutk`, `__hstc`, `__hssc`
+and `__hssrc` under Analytics so it deletes them on opt-out.
+
+### Tests
+
+`lib/analytics-consent.test.ts`, `lib/hubspot.test.ts`, `lib/posthog-consent.test.ts` (mocked SDK)
+and `lib/posthog-consent.sdk.test.ts` (the real SDK in jsdom) run on vitest, the second half of
+`pnpm test`. They are the only vitest suites; `vitest.config.ts` pins the PostHog env to dummy
+values, and `vitest.setup.ts` fails any test that reaches `*.posthog.com`. The real-SDK suite runs
+on `https://docs.arbitrum.io/`: on `localhost` the SDK marks the visitor as a test user during init,
+which no production visit does.
 
 `NEXT_PUBLIC_POSTHOG_KEY` is the publishable, write-only `phc_` token. Page feedback posts
 server-side, so it works locally with the key set.
 
 ## Scripts are TypeScript, run by Node
 
-Every script, test, data table and root config is TypeScript that Node 22.18 or later runs
-directly (`node scripts/x.ts`). There is no tsx, ts-node, `.mjs` or `.js`.
+Every script, test, data table and root config is TypeScript that Node runs
+directly (`node scripts/x.ts`). There is no tsx, ts-node, `.mjs` or `.js`. The one exception is the
+analytics consent suites in `lib/*.test.ts`, which vitest runs (see [Analytics](#tests)).
 
 - `package.json` has `"type": "module"`.
 - `tsconfig.json` sets `erasableSyntaxOnly` (no enums, namespaces or parameter properties),
@@ -921,9 +1341,11 @@ directly (`node scripts/x.ts`). There is no tsx, ts-node, `.mjs` or `.js`.
 - PostCSS is configured in the `postcss` key of `package.json`. Next ignores a `postcss.config.ts`
   silently, and Tailwind would stop compiling.
 
-Node 22 is stated in three places that must agree: `engines.node`, the `node-version` key in each
-workflow that sets up Node (`ci.yml`, `upstream-refresh.yml` and `nitro-bump.yml`), and the Vercel
-project's Node.js Version setting, which is set by hand.
+Node 26 is stated in two places that must agree: `engines.node` and the `node-version` key in each
+workflow that sets up Node (`ci.yml`, `upstream-refresh.yml`, `nitro-bump.yml`, `faq-refresh.yml`
+and `gas-target-refresh.yml`). Vercel reads `engines.node`, which overrides the project's Node.js
+Version setting. pnpm only warns when Node is outside the range, so CI and Vercel are what hold
+the version.
 Never bypass `engines`.
 
 Dependencies in `package.json` take caret ranges; `pnpm-lock.yaml` decides what installs, and CI
@@ -936,19 +1358,20 @@ CSS depends on Fumadocs' header DOM (see [Theme](#theme)).
 
 **`Gates`**, in order:
 
-| Step               | What it proves                                                                                                                                                                                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `audit`            | No advisory in `pnpm-lock.yaml` beyond those listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`                                                                                                                                                                         |
-| `types:check`      | `.source/` regenerates, generated Next types, and `tsc` over the project. Not the frontmatter                                                                                                                                                                                        |
-| `test`             | Every `scripts/**/*.test.ts` and `eslint/**/*.test.ts` suite: the content rules on their fixtures, the sidebar and redirect tests, the frozen master-route fixture (`scripts/data/master-routes.json`), no `'use client'` module reaching `lib/source`, no `next/font/google` import |
-| `vars:check`       | The announcement banner keys in `content/vars.json` are valid                                                                                                                                                                                                                        |
-| `references:check` | Every glossary entry has an `id`, ids are unique, and no partial holding a `<Term>` is ESM-imported                                                                                                                                                                                  |
-| `contracts:check`  | The contract-address partial matches `@arbitrum/sdk` and its data file                                                                                                                                                                                                               |
-| `gas-target:check` | The gas-target partial matches its `scripts/data/gas-target.json` snapshot; offline, CI never calls an RPC                                                                                                                                                                           |
-| `faq:check`        | The six FAQ partials match their `content/faq/*.json` snapshots                                                                                                                                                                                                                      |
-| `check-links`      | Internal links and their `#fragments` resolve in pages, partials and glossary entries, using the real MDX transforms; a missing include is a finding with a line                                                                                                                     |
-| `lint`             | ESLint over `content/`: MDX that compiles but renders wrong, every `<Var>` and `<Term>` resolving, every page under `content/docs` satisfying the page schema in `lib/page-schema.ts` (below)                                                                                        |
-| `format:check`     | Prettier                                                                                                                                                                                                                                                                             |
+| Step               | What it proves                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `audit`            | No advisory in `pnpm-lock.yaml` beyond those listed under `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`                                                                                                                                                                                                                                           |
+| `types:check`      | `.source/` regenerates, generated Next types, and `tsc` over the project. Not the frontmatter                                                                                                                                                                                                                                                          |
+| `test`             | Every `scripts/**/*.test.ts` and `eslint/**/*.test.ts` suite: the content rules on their fixtures, the sidebar and redirect tests, the frozen master-route fixture (`scripts/data/master-routes.json`), no `'use client'` module reaching `lib/source`, no `next/font/google` import; then vitest over the analytics consent suites in `lib/*.test.ts` |
+| `vars:check`       | The announcement banner keys in `content/vars.json` are valid                                                                                                                                                                                                                                                                                          |
+| `references:check` | Every glossary entry has an `id`, ids are unique, and no partial holding a `<Term>` is ESM-imported                                                                                                                                                                                                                                                    |
+| `contracts:check`  | The two contract-address partials match `@arbitrum/sdk`, the snapshot and the data file                                                                                                                                                                                                                                                                |
+| `gas-target:check` | The gas-target partial matches its `scripts/data/gas-target.json` snapshot; offline, CI never calls an RPC                                                                                                                                                                                                                                             |
+| `diagrams:check`   | `flows.generated.ts` and the generated SVGs match the sources in `diagrams/`; offline                                                                                                                                                                                                                                                                  |
+| `faq:check`        | The six FAQ partials match their `content/faq/*.json` snapshots                                                                                                                                                                                                                                                                                        |
+| `check-links`      | Internal links and their `#fragments` resolve in pages, partials and glossary entries, using the real MDX transforms; a missing include is a finding with a line                                                                                                                                                                                       |
+| `lint`             | ESLint over `content/`: MDX that compiles but renders wrong, every `<Var>` and `<Term>` resolving, every page under `content/docs` satisfying the page schema in `lib/page-schema.ts` (below)                                                                                                                                                          |
+| `format:check`     | Prettier                                                                                                                                                                                                                                                                                                                                               |
 
 `audit` asks the npm registry, so an advisory published today fails every PR, including one that
 touched no dependency. First bump the direct dependency that brings the package in. If a parent
@@ -1024,21 +1447,23 @@ time, and the anchor check compiles every page.
 
 ### Hand-run tools
 
-Only `faq:check` and `gas-target:check` are also CI gates. Four workflows run some of them (below):
+Only `faq:check`, `gas-target:check` and `diagrams:check` are also CI gates. Four workflows run some of them (below):
 
-| Command                                 | Does                                                                                                                                                                                                                                                                                                                               |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm move-doc <from> <to>`             | Moves a page, see [Redirects](#redirects)                                                                                                                                                                                                                                                                                          |
-| `pnpm nitro:check-release [--to <tag>]` | Reports a newer Nitro release and a stale go-ethereum submodule pin, verifies every `nitroPathTo*` pin and Nitro source link at the pinned tag, writes nothing; `--to <tag>` is the only writer: it bumps the pinned release, the node image and the marked image tags to that tag, or repairs the submodule pin at the pinned tag |
-| `pnpm precompiles:generate` / `:check`  | Precompile tables from the pinned Nitro refs (fetches from GitHub); upstream doc comments, signatures and event names are escaped, never interpolated as MDX                                                                                                                                                                       |
-| `pnpm contracts:generate`               | The contract-address partial                                                                                                                                                                                                                                                                                                       |
-| `pnpm cli:generate` / `:check`          | The Nitro CLI flags page from the pinned tag's Go source                                                                                                                                                                                                                                                                           |
-| `pnpm stylus:generate` / `:check`       | The Stylus by Example pages from `offchainlabs/stylus-by-example` at the commit pinned as `repoRef` in `scripts/data/stylus-examples.data.ts` (fetches from GitHub, or reads `--source-path`)                                                                                                                                      |
-| `pnpm edge-challenge:fetch`             | The BoLD challenge snapshot from Arbitrum Sepolia                                                                                                                                                                                                                                                                                  |
-| `pnpm faq:fetch`                        | The FAQ snapshots in `content/faq/` from the Notion "FAQ CMS" database (needs `NOTION_TOKEN`)                                                                                                                                                                                                                                      |
-| `pnpm faq:generate` / `:check`          | The six `_troubleshooting-*-partial.mdx` partials from the snapshots; offline                                                                                                                                                                                                                                                      |
-| `pnpm gas-target:fetch`                 | The gas-target snapshot `scripts/data/gas-target.json` from the `ArbGasInfo` precompile on Arbitrum One, Nova and Sepolia (three public RPCs, no credentials)                                                                                                                                                                      |
-| `pnpm gas-target:generate` / `:check`   | The `_reference-gas-target-partial.mdx` partial from the snapshot; offline                                                                                                                                                                                                                                                         |
+| Command                                 | Does                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm move-doc <from> <to>`             | Moves a page, see [Redirects](#redirects)                                                                                                                                                                                                                                                                                                                                                                                            |
+| `pnpm nitro:check-release [--to <tag>]` | Reports a newer Nitro release and a stale go-ethereum or nitro-contracts submodule pin, verifies every `nitroPathTo*` pin, Nitro source link and code path of the Nitro flow widget at the pinned tag (contracts paths at the contracts commit), writes nothing; `--to <tag>` is the only writer: it bumps the pinned release, the node image and the marked image tags to that tag, or repairs the submodule pins at the pinned tag |
+| `pnpm precompiles:generate` / `:check`  | Precompile tables from the pinned Nitro refs (fetches from GitHub); upstream doc comments, signatures and event names are escaped, never interpolated as MDX                                                                                                                                                                                                                                                                         |
+| `pnpm contracts:fetch`                  | The snapshot `scripts/data/contract-addresses.json`: rollup, core proxy admin and fraud-proof contracts from the parent chains (public RPCs), factory addresses from the Chain SDK repository (no credentials)                                                                                                                                                                                                                       |
+| `pnpm contracts:generate`               | The two contract-address partials from `@arbitrum/sdk`, the snapshot and the data file; offline                                                                                                                                                                                                                                                                                                                                      |
+| `pnpm cli:generate` / `:check`          | The Nitro CLI flags page from the pinned tag's Go source                                                                                                                                                                                                                                                                                                                                                                             |
+| `pnpm stylus:generate` / `:check`       | The Stylus by Example pages from `offchainlabs/stylus-by-example` at the commit pinned as `repoRef` in `scripts/data/stylus-examples.data.ts` (fetches from GitHub, or reads `--source-path`)                                                                                                                                                                                                                                        |
+| `pnpm edge-challenge:fetch`             | The BoLD challenge snapshot from Arbitrum Sepolia                                                                                                                                                                                                                                                                                                                                                                                    |
+| `pnpm faq:fetch`                        | The FAQ snapshots in `content/faq/` from the Notion "FAQ CMS" database (needs `NOTION_TOKEN`)                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm faq:generate` / `:check`          | The six `_troubleshooting-*-partial.mdx` partials from the snapshots; offline                                                                                                                                                                                                                                                                                                                                                        |
+| `pnpm gas-target:fetch`                 | The gas-target snapshot `scripts/data/gas-target.json` from the `ArbGasInfo` precompile on Arbitrum One, Nova and Sepolia (three public RPCs, no credentials)                                                                                                                                                                                                                                                                        |
+| `pnpm diagrams:generate` / `:check`     | `flows.generated.ts` and the static SVGs from `diagrams/`, see [Diagram sources](#diagram-sources); offline                                                                                                                                                                                                                                                                                                                          |
+| `pnpm gas-target:generate` / `:check`   | The `_reference-gas-target-partial.mdx` partial from the snapshot; offline                                                                                                                                                                                                                                                                                                                                                           |
 
 `upstream-refresh.yml` runs `nitro:check-release` and `precompiles:generate` every Monday at 08:00
 UTC. It never writes `content/vars.json`. It opens `automated/upstream-refresh` as a maintenance
@@ -1057,6 +1482,14 @@ partial changed. It is the only place the token is used; `faq:check` in CI is of
 08:00 UTC against the three public RPCs, and opens `automated/gas-target-refresh` as a PR when the
 snapshot or the partial changed. It is the only place an RPC is called; `gas-target:check` in CI
 is offline.
+
+`contract-addresses-refresh.yml` runs `contracts:fetch` and `contracts:generate` every Monday at
+08:00 UTC, and opens `automated/contract-addresses-refresh` as a PR when the snapshot or a partial
+changed. The fetch reads the rollup from the Bridge, the core proxy admin from the Bridge's
+EIP-1967 admin slot, and the fraud-proof contracts from the rollup, on each parent chain. It reads
+the canonical factory addresses from the latest version file under `src/contracts/` in
+`OffchainLabs/arbitrum-chain-sdk`, because no contract points to them. `contracts:check` in CI is
+offline.
 
 ### Generated pages
 
@@ -1106,6 +1539,9 @@ publishing`, routed by `Target document slugs` and ordered by `FAQ order index`.
   `<Callout type="info">` elements with that single literal attribute. Rejected content leaves
   the destination partial untouched; fix the answer in Notion or put the example in code. The same
   snapshots feed the `FAQPage` JSON-LD that `lib/faq.ts` emits on those six pages.
+- **`components/widgets/FlowDiagram/flows.generated.ts`** and the SVGs under `public/img/` named by
+  a flow's `svg:` key are written by `pnpm diagrams:generate` from `diagrams/`. Edit the sources,
+  see [Diagram sources](#diagram-sources). `diagrams:check` fails on a hand edit.
 
 Generated `meta.json` files are not formatted: `.prettierignore` excludes `content/**/meta.json`,
 and the generators write them with `format: false`.

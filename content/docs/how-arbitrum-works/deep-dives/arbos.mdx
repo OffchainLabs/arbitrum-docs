@@ -38,7 +38,7 @@ ArbOS keeps its books in the same Geth state trie that holds account balances, u
 
 Most of this state is reachable from contracts through <Term id="precompile">precompiles</Term>. Two components deserve special mention because they back headline features:
 
-- `sendMerkle` is the accumulator that records every <Term id="L2">L2</Term> → L1 message; its root is what the parent-chain <Term id="outbox">Outbox</Term> verifies against when a withdrawal is finalized. See [child-to-parent messaging](/how-arbitrum-works/deep-dives/l2-to-l1-messaging) for how a withdrawal proves against that root.
+- `sendMerkle` is the accumulator that records every <Term id="layer-2-l2">L2</Term> → L1 message; its root is what the parent-chain <Term id="outbox">Outbox</Term> verifies against when a withdrawal is finalized. See [child-to-parent messaging](/how-arbitrum-works/deep-dives/l2-to-l1-messaging) for how a withdrawal proves against that root.
 - `programs` hold Stylus <Term id="activation">activation</Term> state, which is why WASM contracts can be priced and executed deterministically.
 
 For the subspace-by-subspace breakdown, including `blockhashes`, `l1PricingState`, and `l2PricingState`, see the [ArbOS state reference](/how-arbitrum-works/reference/arbos-reference#arbos-state).
@@ -64,7 +64,7 @@ ArbOS exposes system functionality to contracts through <Term id="precompile">pr
 
 This lets an EVM CALL reach native operating-system code without breaking the EVM’s type and ABI guarantees. Some precompiles (or specific methods) are gated to a minimum ArbOS version.
 
-For the reflection and dispatch mechanics, see the [precompile architecture reference](/how-arbitrum-works/reference/arbos-reference#how-precompiles-work). For every precompile, its address, and its methods, see the [precompiles reference](/arbitrum-essentials/precompiles/reference).
+For the reflection and dispatch mechanics, see the [precompile architecture reference](/how-arbitrum-works/reference/arbos-reference#how-precompiles-work). For every precompile, its address, and its methods, see the [precompiles reference](/arbitrum-essentials/precompiles).
 
 ## Retryables
 

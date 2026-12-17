@@ -31,7 +31,8 @@ page shows on the next request. An edit to a partial, or to a `{var:…}` placeh
 `content/vars.json`, does not reach a page that is already compiled: save any page under
 `content/docs/` with a change, or restart `pnpm dev`. `<Var>` text in prose updates on its own.
 
-Node 22 (`>=22.18 <23`) · pnpm 10. Other Node majors are rejected by `engines`.
+Node 26 (`>=26.13 <27`) · pnpm 10. On another Node major, pnpm prints an `Unsupported engine`
+warning and continues.
 
 Python 3.9 or newer must be available as `python3` for `pnpm test`, which runs the brand-helper
 security tests alongside the TypeScript suites. Those Python tests use only the standard library.
@@ -101,6 +102,7 @@ or a documented fallback.
 | `NEXT_PUBLIC_SITE_URL`        | `metadataBase`, `app/sitemap.ts`, `app/robots.ts`, request tracking                 | `http://localhost:3000` locally; a **production build fails**                                                                                                           |
 | `NEXT_PUBLIC_POSTHOG_KEY`     | page feedback (`lib/posthog.ts`), web analytics, and request tracking in `proxy.ts` | feedback submissions and tracking events are dropped with a server-side log                                                                                             |
 | `NEXT_PUBLIC_VERCEL_ENV`      | the production gate on web analytics and the Inkeep event bridge                    | neither fires; Vercel sets this one, you never do                                                                                                                       |
+| `NEXT_PUBLIC_COOKIEYES_ID`    | the CookieYes consent banner (`components/analytics/cookie-consent.tsx`)            | no banner and no HubSpot; PostHog counts every visit cookieless. Scope the production website key to Production and the staging key to Preview and Development          |
 | `VERCEL_DEEP_CLONE`           | `hasFullGitHistory()` in `source.config.ts`, which gates the last-modified dates    | a shallow Vercel clone resolves no dates: no "Last updated" line, no `<lastmod>`, no `article:modified_time`, and nothing warns. Set it to `true` on the Vercel project |
 
 Set the PostHog token the same way as the Inkeep key, in a local `.env` (gitignored):
@@ -114,9 +116,11 @@ NEXT_PUBLIC_POSTHOG_KEY=phc_<posthog-project-token>
 though two of its three consumers read it on the server. Set it on Vercel for Preview and
 Production.
 
-Page feedback needs the key locally. Web analytics does not fire locally or on a preview deployment
-no matter what you set, because `components/analytics/posthog-provider.tsx` also requires
-`NEXT_PUBLIC_VERCEL_ENV` to be `production` and only Vercel sets that. Request tracking is gated the
+Page feedback needs the key locally. Web analytics and HubSpot do not run locally or on a preview
+deployment no matter what you set, because `lib/posthog-consent.ts` and `lib/hubspot.ts` also
+require `NEXT_PUBLIC_VERCEL_ENV` to be
+`production` and only Vercel sets that. The CookieYes banner does show wherever
+`NEXT_PUBLIC_COOKIEYES_ID` is set. Request tracking is gated the
 same way, on the server-side `VERCEL_ENV`, so nothing is sent locally or from a preview and no key
 is needed for either. See [Analytics](INTERNALS.md#analytics).
 
@@ -145,20 +149,20 @@ proves the render. Type checking passes on a page that serves literal `:::` or
 
 ## Layout
 
-| Path                    | Purpose                                                    |
-| ----------------------- | ---------------------------------------------------------- |
-| `content/docs/`         | MDX pages and the `meta.json` files that order the sidebar |
-| `content/partials/`     | Reusable `_`-prefixed fragments, included into pages       |
-| `content/glossary/`     | Glossary terms for `<Term>` (hand-written)                 |
-| `content/vars.json`     | Global variables                                           |
-| `app/(docs)/[...slug]/` | Docs route                                                 |
-| `components/mdx.tsx`    | The MDX component registry                                 |
-| `app/preview/`          | Static JSON behind the hover link previews                 |
-| `components/widgets/`   | The four interactive widgets, each used by one page        |
-| `lib/source.ts`         | Fumadocs source adapter                                    |
-| `proxy.ts`              | PostHog tracking for markdown and `llms*.txt` fetches      |
-| `source.config.ts`      | Fumadocs MDX config: the two collections                   |
-| `lib/page-schema.ts`    | The frontmatter schema every page must satisfy             |
+| Path                    | Purpose                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `content/docs/`         | MDX pages and the `meta.json` files that order the sidebar  |
+| `content/partials/`     | Reusable `_`-prefixed fragments, included into pages        |
+| `content/glossary/`     | Glossary terms for `<Term>` (hand-written)                  |
+| `content/vars.json`     | Global variables                                            |
+| `app/(docs)/[...slug]/` | Docs route                                                  |
+| `components/mdx.tsx`    | The MDX component registry                                  |
+| `app/preview/`          | Static JSON behind the hover link previews                  |
+| `components/widgets/`   | The four interactive widgets, each used by one page         |
+| `lib/source.ts`         | Fumadocs source adapter                                     |
+| `proxy.ts`              | `Accept: text/markdown` negotiation; PostHog fetch tracking |
+| `source.config.ts`      | Fumadocs MDX config: the two collections                    |
+| `lib/page-schema.ts`    | The frontmatter schema every page must satisfy              |
 
 ## Write a page
 
@@ -334,7 +338,7 @@ pnpm check-links         # broken internal doc links and MDX fragments
 pnpm lint                # ESLint over content/: MDX structural defects, <Var> and <Term> names, frontmatter
 pnpm vars:check          # the announcement banner keys in content/vars.json are valid
 pnpm references:check    # glossary ids present and unique; no partial with a <Term> is ESM-imported
-pnpm contracts:check     # the contract-address partial is current
+pnpm contracts:check     # the two contract-address partials are current
 pnpm gas-target:check   # the gas-target partial matches scripts/data/gas-target.json
 pnpm faq:check           # the six FAQ partials match content/faq/*.json
 pnpm format:check        # prettier (pnpm format writes)
@@ -356,7 +360,7 @@ manual selection.
 - Theme tokens are `--color-fd-*` (Fumadocs). Never `--ifm-*` (legacy Docusaurus).
 - Route constants live in `lib/shared.ts`. Reference these rather than hardcoding paths.
 - Never hand-edit generated files: `.source/`, the `AUTO-GENERATED` block in
-  `redirects.config.ts`, the precompile tables and contract-address partial, the generated region
+  `redirects.config.ts`, the precompile tables and contract-address partials, the generated region
   of the Nitro CLI flags page, and every page under `content/docs/stylus/stylus-by-example/`
   (republished from
   [`offchainlabs/stylus-by-example`](https://github.com/offchainlabs/stylus-by-example) by

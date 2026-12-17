@@ -1,6 +1,6 @@
 ---
 id: one-step-proof
-title: 'One Step Proof'
+title: 'One-step proof'
 ---
 
-Final step in a challenge; a single operation of the Arbitrum VM ([WASM](/glossary#wasm)) is executed on the underlying chain, and the validity of its state transition is verified.
+Final step in a [challenge](/glossary#challenge): the [parent chain](/glossary#parent-chain) executes a single instruction of [WAVM](/glossary#wavm), Arbitrum's variant of [WASM](/glossary#wasm), and verifies its state transition. The parent chain contracts that execute it are the One Step Prover (OSP), a miniature [WAVM](/glossary#wavm) machine written in Solidity. [BoLD](/glossary#bold) needs no changes to these contracts.

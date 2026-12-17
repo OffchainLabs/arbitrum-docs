@@ -2,7 +2,7 @@
  * Tripwire for `sidebarResourceLinks` in `lib/shared.ts`, the three cross-section links pinned in
  * the sidebar footer on every docs page (`components/sidebar-resource-links.tsx`).
  *
- * `lib/shared.ts` is imported as `.ts` directly: Node 22 strips types natively, and this module
+ * `lib/shared.ts` is imported as `.ts` directly: Node strips types natively, and this module
  * imports only `./site-url.ts` (itself TypeScript that Node strips the same way), so it loads
  * under `node --test` the same way `lib/llms-tracking.ts` does for `llms-tracking.test.ts`. That
  * means this test exercises the exact object the component renders, not a copy that can drift from
