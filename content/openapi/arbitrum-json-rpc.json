@@ -818,11 +818,16 @@
             "code": -32000,
             "message": "result does not match expected hash",
             "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "execution reverted: custom error 0x00f20c5d: 0000000000000000000000000000000000000000000000000000000000000000: NoSuchKeyset(0x0000000000000000000000000000000000000000000000000000000000000000)",
+            "description": "AnyTrust mode: the SequencerInbox contract on the parent chain has no keyset with the hash in the certificate."
           }
         ],
         "x-arbitrum-request-url": "$DA_SERVER_URL",
         "summary": "daprovider_recoverPayload",
-        "description": "Returns the payload of the batch that the sequencer message points to. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "description": "Returns the payload of the batch that the sequencer message points to. In AnyTrust mode, the result fields are `null`, not an error, when the sequencer message is shorter than 40 bytes, the certificate cannot be read, the certificate version is 2 or later, the signature does not verify, or the certificate expires too soon after the batch. The call returns an error when the node cannot get the keyset or the batch data.",
         "requestBody": {
           "required": true,
           "content": {
@@ -882,11 +887,16 @@
             "code": -32000,
             "message": "result does not match expected hash",
             "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "execution reverted: custom error 0x00f20c5d: 0000000000000000000000000000000000000000000000000000000000000000: NoSuchKeyset(0x0000000000000000000000000000000000000000000000000000000000000000)",
+            "description": "AnyTrust mode: the SequencerInbox contract on the parent chain has no keyset with the hash in the certificate."
           }
         ],
         "x-arbitrum-request-url": "$DA_SERVER_URL",
         "summary": "daprovider_collectPreimages",
-        "description": "Returns the preimages that validation needs to read the batch that the sequencer message points to. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "description": "Returns the preimages that validation needs to read the batch that the sequencer message points to. In AnyTrust mode, the result fields are `null`, not an error, when the sequencer message is shorter than 40 bytes, the certificate cannot be read, the certificate version is 2 or later, the signature does not verify, or the certificate expires too soon after the batch. The call returns an error when the node cannot get the keyset or the batch data.",
         "requestBody": {
           "required": true,
           "content": {
@@ -946,11 +956,16 @@
             "code": -32000,
             "message": "result does not match expected hash",
             "description": "AnyTrust mode: the data the provider returned does not match the hash in the certificate."
+          },
+          {
+            "code": -32000,
+            "message": "execution reverted: custom error 0x00f20c5d: 0000000000000000000000000000000000000000000000000000000000000000: NoSuchKeyset(0x0000000000000000000000000000000000000000000000000000000000000000)",
+            "description": "AnyTrust mode: the SequencerInbox contract on the parent chain has no keyset with the hash in the certificate."
           }
         ],
         "x-arbitrum-request-url": "$DA_SERVER_URL",
         "summary": "daprovider_recoverPayloadAndPreimages",
-        "description": "Returns the payload of the batch that the sequencer message points to, and the preimages that validation needs to read it. In AnyTrust mode, a certificate that the reader rejects returns `null` fields, not an error.",
+        "description": "Returns the payload of the batch that the sequencer message points to, and the preimages that validation needs to read it. In AnyTrust mode, the result fields are `null`, not an error, when the sequencer message is shorter than 40 bytes, the certificate cannot be read, the certificate version is 2 or later, the signature does not verify, or the certificate expires too soon after the batch. The call returns an error when the node cannot get the keyset or the batch data.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1619,6 +1634,11 @@
             "code": -32000,
             "message": "machine entered errored state during attempted validation",
             "description": "The replay machine stopped with an error. Only a server that does not use the JIT validator returns this error."
+          },
+          {
+            "code": -32000,
+            "message": "Failed in 4ms with exit code 2.",
+            "description": "The replay machine exited with a nonzero code, for example on input that it cannot run. The time and the code change from call to call. Only a server that uses the JIT validator returns this error."
           }
         ],
         "x-arbitrum-request-url": "$VALIDATION_SERVER_URL",
