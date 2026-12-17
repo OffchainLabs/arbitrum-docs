@@ -48,10 +48,6 @@ The nominal block time on Arbitrum One remains 250ms, with PGA rounds added at 1
 
 Bidding happens per transaction, just-in-time, using a standard <Term id="eip-1559">EIP-1559</Term> field. There is no separate auction to register for, no ahead-of-time forecast to make. Searchers and applications can participate through tips.
 
-#### PGA protects low-fee transactions from starvation
-
-On Ethereum, a transaction that pays no priority fee has no guarantee of inclusion and can wait for as long as congestion lasts. Under PGA, an anti-starvation boost raises the effective ordering position of transactions left waiting after each round, so these transactions are included within a small number of blocks. The boost changes position in the queue, never the fee actually charged.
-
 #### PGA maintains a value accrual path for chain owners
 
 <Term id="chain-owner">Chain owners</Term> may use PGA to capture a portion of the available MEV on their chain that would have otherwise gone entirely to searchers. Priority fees are collected by the chain owner rather than accruing entirely to whoever captures MEV.
@@ -68,15 +64,14 @@ As with FCFS and Timeboost, the <Term id="sequencer">Sequencer</Term>'s job is u
 
 With PGA, the priority fee determines transactions' order, evaluated in short ordering rounds that run multiple times per block. This ordering model should be familiar to users of other EVM chains (Base, OP Mainnet, and Unichain).
 
-PGA uses three components that work together:
+PGA uses two components that work together:
 
 - **A two-stage mempool:** an unordered waiting list that includes arriving transactions, and a priority queue keyed on each transaction's priority fee.
   - **PGA rounds:** short, fixed-length ordering rounds that can run multiple times per block. Each round promotes the waiting list into the priority queue and transfers the queue into the block being built.
-  - **An anti-starvation priority boost:** a position increase applied at the end of each round to transactions that are still waiting, so low-fee and zero-fee transactions rise over time.
 
   On Arbitrum One, the block time `B` is 250ms and the proposed number of rounds per block `K` is 2, giving a nominal round length of **125ms**. Let's look at each component.
 
-![PGA uses three components that work together. A two-stage mempool holds an unordered waiting list and a priority queue keyed on the priority fee. PGA rounds promote the waiting list into the queue every 125ms, then transfer the queue into the block. An anti-starvation boost raises the queue position of transactions still waiting after each round, never the fee charged, and that feeds the next round. On Arbitrum One the block time is 250ms with 2 rounds per block.](/img/haw-pga-three-components.svg)
+![PGA uses two components that work together. A two-stage mempool holds an unordered waiting list and a priority queue keyed on the priority fee. PGA rounds promote the waiting list into the queue every 125ms, then transfer the queue into the block. Transactions still in the queue wait for the next round. On Arbitrum One the block time is 250ms with 2 rounds per block.](/img/haw-pga-two-components.svg)
 
 ### The two-stage mempool
 
@@ -127,21 +122,12 @@ Blocks fill until they reach one of the following:
 
 The block hard limit is 64 Mgas, and an individual transaction is capped at 32 Mgas.
 
-If a block fills before its last round, the Sequencer finalizes it immediately and starts the first round of the next block rather than idling for the remainder of the window. This is what allows the chain to exceed its nominal block rate under load. Block production is capped at 8 blocks per second; keeping the spacing between rounds consistent makes the anti-starvation policy behave predictably, since building faster would give older transactions an unfair advantage over newer ones.
+If a block fills before its last round, the Sequencer finalizes it immediately and starts the first round of the next block rather than idling for the remainder of the window. This is what allows the chain to exceed its nominal block rate under load. Block production is capped at 8 blocks per second.
 
 <video controls width="900" preload="metadata" style={{ maxWidth: '100%' }}>
   <source src="/img/pga-rounds-animation-brand.mp4" type="video/mp4" />
   Your browser does not support the video tag.
 </video>
-
-### The anti-starvation priority boost
-
-At the end of every round in which the priority queue is not empty, each transaction still waiting receives a priority boost of `p / (2K)`, where `p` is the priority of the last transaction included in the previous round (or zero if that round included none). `K` is the number of rounds per block.
-
-Two properties are worth emphasizing:
-
-- **The boost shifts a transaction's position in the queue and nothing else.** The fee charged on inclusion is unaffected.
-- **It compounds across rounds.** A transaction paying no priority fee accumulates boost each round until it outranks the marginal paying transaction, which is what bounds its wait to a small number of blocks. The exact wait depends on the round parameters and on the priority fee the transaction expressed.
 
 ## PGA on Arbitrum One
 
