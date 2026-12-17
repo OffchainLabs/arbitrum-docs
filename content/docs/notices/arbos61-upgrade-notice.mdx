@@ -69,6 +69,12 @@ Offchain Labs proposed the same update for Arbitrum One and Arbitrum Nova in the
 | `parentGasFloorPerToken` | `10`          | `16`              |
 | `perBatchGasCharge`      | `210,000`     | `480,000`         |
 
+<Callout type="warn" title="Only for chains on ArbOS 61 or earlier">
+
+These values apply only to chains that run ArbOS 61 or an earlier ArbOS version. ArbOS 70 changes both parameters when your chain upgrades to it. It lowers `perBatchGasCharge` by 175,840, so `480,000` becomes `304,160`. It also changes a `parentGasFloorPerToken` of `10` to `16`. Do not set `perBatchGasCharge` to `480,000` on a chain that runs ArbOS 70. If you do, your chain charges the Glamsterdam storage cost twice.
+
+</Callout>
+
 After Glamsterdam is live on Ethereum, call the `ArbOwner` precompile from a <Term id="chain-owner">chain owner</Term> account:
 
 ```shell
