@@ -183,6 +183,31 @@ test('the failure message covers both kinds once', () => {
   assert.ok(message.includes('For a removed method'));
 });
 
+test('the failure message deletes the page of a published method only', () => {
+  const published = inventoryFailureMessage(
+    { added: [], removed: [{ id: 'das_gone', published: true }] },
+    'v9.9.9',
+  );
+  assert.ok(published.includes('`content/docs/json-rpc-spike/das_gone.mdx`'));
+  assert.ok(published.includes('`redirects.config.ts`'));
+  const unpublished = inventoryFailureMessage(
+    { added: [], removed: [{ id: 'das_old', published: false }] },
+    'v9.9.9',
+  );
+  assert.ok(!unpublished.includes('.mdx'));
+  assert.ok(!unpublished.includes('redirects.config.ts'));
+});
+
+test('the local test needs a token and leaves no generated change behind', () => {
+  const message = inventoryFailureMessage(
+    { added: [{ id: 'das_newThing', ...NEW_THING }], removed: [] },
+    'v9.9.9',
+  );
+  assert.ok(message.includes('GITHUB_TOKEN=$(gh auth token) pnpm nitro:check-release --to v9.9.9'));
+  assert.ok(message.includes('git restore .'));
+  assert.ok(!message.includes('Commit only your edits'));
+});
+
 test('every method in the OpenAPI document has a Go definition at the pinned release', () => {
   const vars = JSON.parse(readFileSync('content/vars.json', 'utf8'));
   const nitro = `nitro ${vars.nitroVersionTag}`;

@@ -78,6 +78,32 @@ function changedMethodLines({ added, removed }: InventoryChanges, tag: string): 
   return lines;
 }
 
+const PAGES_DIR = 'content/docs/json-rpc-spike';
+
+function removedStepLines(removed: InventoryChanges['removed']): string[] {
+  const pages = removed.filter((m) => m.published).map((m) => `\`${PAGES_DIR}/${m.id}.mdx\``);
+  const lines: string[] = [];
+  if (pages.length > 0) {
+    lines.push(
+      '',
+      '**For a removed method that has a page:**',
+      '',
+      `1. Remove it from ${SPEC_PATH} and from \`METHODS\` in ${SCRIPT_PATH}.`,
+      `2. Delete its page: ${pages.join(', ')}. The generator never deletes a page.`,
+      '3. Add a redirect for the page URL in `redirects.config.ts`, after the `AUTO-GENERATED` ' +
+        'block (see INTERNALS.md#redirects).',
+      '4. Run `pnpm check-links` and remove the links it reports to the deleted page.',
+    );
+  }
+  if (removed.some((m) => !m.published)) {
+    lines.push(
+      '',
+      `**For a removed method that had no page:** remove it from \`UNDOCUMENTED\` in ${SCRIPT_PATH}.`,
+    );
+  }
+  return lines;
+}
+
 function whatToDoLines({ added, removed }: InventoryChanges): string[] {
   const lines = ['', '### What to do'];
   if (added.length > 0) {
@@ -92,17 +118,7 @@ function whatToDoLines({ added, removed }: InventoryChanges): string[] {
         `${SCRIPT_PATH}, with a comment that says why.`,
     );
   }
-  if (removed.length > 0) {
-    lines.push(
-      '',
-      '**For a removed method:**',
-      '',
-      `1. Remove it from ${SPEC_PATH}, if it is there.`,
-      `2. Remove it from \`METHODS\` or \`UNDOCUMENTED\` in ${SCRIPT_PATH}.`,
-      '3. Run `pnpm check-links` and remove the links it reports to the deleted page.',
-    );
-  }
-  return lines;
+  return [...lines, ...removedStepLines(removed)];
 }
 
 /**
@@ -125,13 +141,16 @@ export function inventoryFailureMessage(changes: InventoryChanges, tag: string):
     '',
     '### Test locally first (optional)',
     '',
+    'Commit your edits first. Both commands rewrite generated files, and the first one calls the ' +
+      'GitHub API more often than it allows without a token.',
+    '',
     '```bash',
-    `pnpm nitro:check-release --to ${tag}`,
+    `GITHUB_TOKEN=$(gh auth token) pnpm nitro:check-release --to ${tag}`,
     'pnpm json-rpc:generate',
+    'git restore .',
     '```',
     '',
-    `Commit only your edits to the spec and to ${SCRIPT_PATH}. The workflow commits the ` +
-      'version change.',
+    'The last command discards what the test changed. The workflow makes those changes itself.',
   ].join('\n');
 }
 
