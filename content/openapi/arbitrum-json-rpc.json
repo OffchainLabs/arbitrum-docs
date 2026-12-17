@@ -181,12 +181,12 @@
           {
             "code": -32000,
             "message": "invalid block range: 200 to 100",
-            "description": "`start` is after `end`, or the range holds no block after the Nitro genesis."
+            "description": "After the node moves both blocks into its range, `start` is after `end`."
           }
         ],
         "x-arbitrum-request-url": "https://arb1.arbitrum.io/rpc",
         "summary": "arbdebug_pricingModel",
-        "description": "Returns the <Term id=\"parent-chain\">parent chain</Term> and <Term id=\"child-chain\">child chain</Term> pricing state at evenly spaced blocks between `start` and `end`, with at most the configured block range bound of samples.",
+        "description": "Returns the <Term id=\"parent-chain\">parent chain</Term> and <Term id=\"child-chain\">child chain</Term> pricing state at evenly spaced blocks between `start` and `end`, with at most the configured block range bound of samples. The node first moves `start` and `end` into the range from the Nitro genesis block to the current block. A block after the current block, `latest`, or `pending` becomes the current block. A block before the Nitro genesis block, `earliest`, `safe`, or `finalized` becomes the Nitro genesis block.",
         "requestBody": {
           "required": true,
           "content": {
@@ -230,12 +230,12 @@
           {
             "code": -32000,
             "message": "invalid block range: 200 to 100",
-            "description": "`start` is after `end`, or the range holds no block after the Nitro genesis."
+            "description": "After the node moves both blocks into its range, `start` is after `end`."
           }
         ],
         "x-arbitrum-request-url": "$NITRO_RPC_URL",
         "summary": "arbdebug_timeoutQueueHistory",
-        "description": "Returns the size of the <Term id=\"retryable-ticket\">retryable</Term> timeout queue at evenly spaced blocks between `start` and `end`, with at most the configured block range bound of samples.",
+        "description": "Returns the size of the <Term id=\"retryable-ticket\">retryable</Term> timeout queue at evenly spaced blocks between `start` and `end`, with at most the configured block range bound of samples. The node first moves `start` and `end` into the range from the Nitro genesis block to the current block. A block after the current block, `latest`, or `pending` becomes the current block. A block before the Nitro genesis block, `earliest`, `safe`, or `finalized` becomes the Nitro genesis block.",
         "requestBody": {
           "required": true,
           "content": {
@@ -284,7 +284,7 @@
         ],
         "x-arbitrum-request-url": "https://arb1.arbitrum.io/rpc",
         "summary": "arbdebug_timeoutQueue",
-        "description": "Returns the <Term id=\"retryable-ticket\">retryable tickets</Term> in the timeout queue at the given block, with the timeout of each queue entry in Unix seconds, or 0 if the retryable no longer exists. Returns at most one entry more than the configured timeout queue bound.",
+        "description": "Returns the <Term id=\"retryable-ticket\">retryable tickets</Term> in the timeout queue at the given block, with the timeout of each queue entry in Unix seconds, or 0 if the retryable no longer exists. Returns at most one entry more than the configured timeout queue bound. The node first moves the block into the range from the Nitro genesis block to the current block. A block after the current block, `latest`, or `pending` becomes the current block. A block before the Nitro genesis block, `earliest`, `safe`, or `finalized` becomes the Nitro genesis block. The result's `blockNumber` is the block the node read.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2255,7 +2255,7 @@
       },
       "NumberAndBlockMetadata": {
         "type": "object",
-        "description": "nitro v3.12.1 `execution/gethexec/api.go:46-49`.",
+        "description": "nitro v3.13.0 `execution/gethexec/api.go:46-49`.",
         "properties": {
           "blockNumber": {
             "type": "integer",
@@ -2385,7 +2385,7 @@
             "description": "Highest block timestamp, in Unix seconds."
           }
         },
-        "description": "go-ethereum 5eee8f5 (pinned by nitro v3.12.1) `arbitrum_types/txoptions.go:71-77`.",
+        "description": "go-ethereum 282af63 (pinned by nitro v3.13.0) `arbitrum_types/txoptions.go:71-77`.",
         "title": "ConditionalOptions"
       },
       "Bytes": {
@@ -2666,7 +2666,7 @@
                 "description": "Address, hex encoded."
               }
             },
-            "description": "nitro v3.12.1 `execution/gethexec/api.go:112-139`. Array fields have one entry per sampled block; the other fields are read at the last sampled block.",
+            "description": "nitro v3.13.0 `execution/gethexec/api.go:121-148`. Array fields have one entry per sampled block; the other fields are read at the last sampled block.",
             "required": [
               "start",
               "end",
@@ -2784,7 +2784,7 @@
                 }
               }
             },
-            "description": "nitro v3.12.1 `execution/gethexec/api.go:250-255`.",
+            "description": "nitro v3.13.0 `execution/gethexec/api.go:263-268`.",
             "required": ["start", "end", "step", "count"]
           }
         }
@@ -2870,7 +2870,7 @@
                 }
               }
             },
-            "description": "nitro v3.12.1 `execution/gethexec/api.go:284-288`.",
+            "description": "nitro v3.13.0 `execution/gethexec/api.go:299-303`.",
             "required": ["blockNumber", "tickets", "timeouts"]
           }
         }
@@ -2992,7 +2992,7 @@
                 "<signed transaction, hex>",
                 {
                   "knownAccounts": {},
-                  "timestampMax": "0x6718f2a0"
+                  "timestampMax": "<future Unix time, hex>"
                 }
               ]
             ]
@@ -3066,7 +3066,7 @@
             ],
             "description": "Positional parameters. Each position is listed under Params.",
             "items": false,
-            "examples": [["<message bytes, hex>", "0x67400000"]]
+            "examples": [["<message bytes, hex>", "<future Unix time, hex>"]]
           }
         }
       },
@@ -3098,7 +3098,7 @@
                 "description": "Serialized data availability certificate."
               }
             },
-            "description": "nitro v3.12.1 `daprovider/server_api/types.go:21-23`."
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:21-23`."
           }
         }
       },
@@ -3164,7 +3164,14 @@
             "description": "Positional parameters. Each position is listed under Params.",
             "items": false,
             "examples": [
-              ["0x6718f2a0", "0x2", "0x100000", "0x180000", "0x67400000", "<signature, hex>"]
+              [
+                "<current Unix time, hex>",
+                "0x2",
+                "0x100000",
+                "0x180000",
+                "<future Unix time, hex>",
+                "<signature, hex>"
+              ]
             ]
           }
         }
@@ -3197,7 +3204,7 @@
                 "description": "Message ID to pass to the chunk and commit calls. The JSON name is kept for compatibility."
               }
             },
-            "description": "nitro v3.12.1 `daprovider/data_streaming/receiver.go:88-90`."
+            "description": "nitro v3.13.0 `daprovider/data_streaming/receiver.go:88-90`."
           }
         }
       },
@@ -3353,7 +3360,7 @@
                 "description": "Serialized data availability certificate."
               }
             },
-            "description": "nitro v3.12.1 `daprovider/server_api/types.go:21-23`."
+            "description": "nitro v3.13.0 `daprovider/server_api/types.go:21-23`."
           }
         }
       },
@@ -3419,7 +3426,14 @@
             "description": "Positional parameters. Each position is listed under Params.",
             "items": false,
             "examples": [
-              ["0x6718f2a0", "0x2", "0x100000", "0x180000", "0x67400000", "<signature, hex>"]
+              [
+                "<current Unix time, hex>",
+                "0x2",
+                "0x100000",
+                "0x180000",
+                "<future Unix time, hex>",
+                "<signature, hex>"
+              ]
             ]
           }
         }
@@ -3452,7 +3466,7 @@
                 "description": "Message ID to pass to the chunk and commit calls. The JSON name is kept for compatibility."
               }
             },
-            "description": "nitro v3.12.1 `daprovider/data_streaming/receiver.go:88-90`."
+            "description": "nitro v3.13.0 `daprovider/data_streaming/receiver.go:88-90`."
           }
         }
       },
@@ -3627,7 +3641,7 @@
                 "pattern": "^0x[0-9a-fA-F]+$"
               }
             },
-            "description": "nitro v3.12.1 `daprovider/anytrust/rpc_server.go:117-124`."
+            "description": "nitro v3.13.0 `daprovider/anytrust/rpc_server.go:117-124`."
           }
         }
       },
@@ -4512,7 +4526,7 @@
             ],
             "description": "Positional parameters. Each position is listed under Params.",
             "items": false,
-            "examples": [["<message bytes, hex>", "0x67400000", "<signature, hex>"]]
+            "examples": [["<message bytes, hex>", "<future Unix time, hex>", "<signature, hex>"]]
           }
         }
       },
