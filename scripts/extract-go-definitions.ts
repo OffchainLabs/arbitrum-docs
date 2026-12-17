@@ -16,12 +16,15 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import {
+  type FoundMethod,
   goExportedMethods,
   goMethodSignature,
   goStructType,
+  inventoryFailureMessage,
   lineOf,
-  methodInventoryProblems,
+  methodInventoryChanges,
 } from '../lib/go-definitions.ts';
+import { appendStepSummary } from './lib/generated-partial.ts';
 
 const SPEC = './content/openapi/arbitrum-json-rpc.json';
 const NITRO_URL = 'https://github.com/OffchainLabs/nitro.git';
@@ -279,14 +282,18 @@ function header(decl: Decl, text: string): string {
   return `// ${version(decl)} ${decl.file}:${lineOf(source(decl), text)}\n${text}`;
 }
 
-/** The JSON-RPC name of every exported method on the receivers that METHODS documents. */
-function inventory(): Set<string> {
-  const found = new Set<string>();
+/** Every exported method on the receivers that METHODS documents, by JSON-RPC name. */
+function inventory(): Map<string, FoundMethod> {
+  const found = new Map<string, FoundMethod>();
   for (const [id, method] of Object.entries(METHODS)) {
     if (NOT_INVENTORIED.has(method.receiver)) continue;
     const namespace = id.slice(0, id.indexOf('_'));
-    for (const name of goExportedMethods(source(method), method.receiver)) {
-      found.add(`${namespace}_${name[0]?.toLowerCase()}${name.slice(1)}`);
+    for (const { name, line } of goExportedMethods(source(method), method.receiver)) {
+      found.set(`${namespace}_${name[0]?.toLowerCase()}${name.slice(1)}`, {
+        file: method.file,
+        line,
+        url: sourceUrl(method, line),
+      });
     }
   }
   return found;
@@ -301,12 +308,16 @@ function cloneNitro(): void {
   git('-C', nitro, 'submodule', 'update', '--init', '--depth', '1', '--quiet', 'go-ethereum');
 }
 
+function sourceUrl(decl: Decl, line: number): string {
+  const [repo, rev] = decl.repo === 'nitro' ? ['nitro', NITRO_TAG] : ['go-ethereum', GETH_COMMIT];
+  return `https://github.com/OffchainLabs/${repo}/blob/${rev}/${decl.file}#L${line}`;
+}
+
 function sourceLink(method: Method, signature: string): { description: string; url: string } {
   const line = lineOf(source(method), signature);
-  const [repo, rev] = method.repo === 'nitro' ? ['nitro', NITRO_TAG] : ['go-ethereum', GETH_COMMIT];
   return {
     description: `${version(method)} \`${method.file}:${line}\``,
-    url: `https://github.com/OffchainLabs/${repo}/blob/${rev}/${method.file}#L${line}`,
+    url: sourceUrl(method, line),
   };
 }
 
@@ -315,12 +326,11 @@ try {
   const documented = new Set(
     Object.keys(METHODS).filter((id) => !NOT_INVENTORIED.has(METHODS[id]?.receiver ?? '')),
   );
-  const problems = methodInventoryProblems(inventory(), documented, UNDOCUMENTED);
-  if (problems.length > 0) {
-    throw new Error(
-      `Nitro ${NITRO_TAG} changed the JSON-RPC methods of a documented receiver ` +
-        `(scripts/extract-go-definitions.ts):\n${problems.map((p) => `  - ${p}`).join('\n')}`,
-    );
+  const changes = methodInventoryChanges(inventory(), documented, UNDOCUMENTED);
+  if (changes.added.length > 0 || changes.removed.length > 0) {
+    const message = inventoryFailureMessage(changes, NITRO_TAG);
+    appendStepSummary(message);
+    throw new Error(message);
   }
 
   const doc = JSON.parse(readFileSync(SPEC, 'utf8'));

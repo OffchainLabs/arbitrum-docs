@@ -15,31 +15,124 @@ export function goMethodSignature(source: string, receiver: string, name: string
   return match[0].replace(/ \{$/, '');
 }
 
-/** The exported method names on `receiver`, in source order. go-ethereum's RPC server serves each. */
-export function goExportedMethods(source: string, receiver: string): string[] {
+export type GoMethod = { name: string; line: number };
+
+/**
+ * The exported methods on `receiver`, in source order, with the 1-based line of each `func`.
+ * go-ethereum's RPC server serves each.
+ */
+export function goExportedMethods(source: string, receiver: string): GoMethod[] {
   const pattern = new RegExp(`^func \\(\\w+ \\*?${receiver}\\) ([A-Z]\\w*)\\(`, 'gm');
-  return [...source.matchAll(pattern)].map((match) => match[1] as string);
+  return [...source.matchAll(pattern)].map((match) => ({
+    name: match[1] as string,
+    line: source.slice(0, match.index).split('\n').length,
+  }));
+}
+
+/** Where a JSON-RPC method found in the Go source is defined. */
+export type FoundMethod = { file: string; line: number; url: string };
+
+export type InventoryChanges = {
+  added: ({ id: string } & FoundMethod)[];
+  /** `published`: the reference has a page for it (METHODS); otherwise it was in UNDOCUMENTED. */
+  removed: { id: string; published: boolean }[];
+};
+
+/**
+ * Compares the JSON-RPC methods `found` in Nitro with the reference: the methods it neither
+ * documents nor leaves out on purpose, and the entries Nitro no longer has. Both sorted by id.
+ */
+export function methodInventoryChanges(
+  found: Map<string, FoundMethod>,
+  documented: Set<string>,
+  undocumented: Set<string>,
+): InventoryChanges {
+  const added = [...found]
+    .filter(([id]) => !documented.has(id) && !undocumented.has(id))
+    .map(([id, where]) => ({ id, ...where }));
+  const removed = [...documented, ...undocumented]
+    .filter((id) => !found.has(id))
+    .map((id) => ({ id, published: documented.has(id) }));
+  const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+  return { added: added.sort(byId), removed: removed.sort(byId) };
+}
+
+const SPEC_PATH = '`content/openapi/arbitrum-json-rpc.json`';
+const SCRIPT_PATH = '`scripts/extract-go-definitions.ts`';
+
+function changedMethodLines({ added, removed }: InventoryChanges, tag: string): string[] {
+  const lines: string[] = [];
+  if (added.length > 0) {
+    lines.push('', `### Added in Nitro ${tag} (${added.length})`, '');
+    for (const m of added) lines.push(`- \`${m.id}\`: [${m.file}:${m.line}](${m.url})`);
+  }
+  if (removed.length > 0) {
+    lines.push('', `### Removed in Nitro ${tag} (${removed.length})`, '');
+    for (const m of removed) {
+      const status = m.published
+        ? 'it has a page in the reference'
+        : 'it was listed as not documented';
+      lines.push(`- \`${m.id}\`: ${status}`);
+    }
+  }
+  return lines;
+}
+
+function whatToDoLines({ added, removed }: InventoryChanges): string[] {
+  const lines = ['', '### What to do'];
+  if (added.length > 0) {
+    lines.push(
+      '',
+      '**For an added method that needs a page:**',
+      '',
+      `1. Add the method to ${SPEC_PATH}. Copy a method in the same namespace as a starting point.`,
+      `2. Add its entry to \`METHODS\` in ${SCRIPT_PATH}.`,
+      '',
+      '**For an added method that the docs will not cover:** add it to `UNDOCUMENTED` in ' +
+        `${SCRIPT_PATH}, with a comment that says why.`,
+    );
+  }
+  if (removed.length > 0) {
+    lines.push(
+      '',
+      '**For a removed method:**',
+      '',
+      `1. Remove it from ${SPEC_PATH}, if it is there.`,
+      `2. Remove it from \`METHODS\` or \`UNDOCUMENTED\` in ${SCRIPT_PATH}.`,
+      '3. Run `pnpm check-links` and remove the links it reports to the deleted page.',
+    );
+  }
+  return lines;
 }
 
 /**
- * Compares the JSON-RPC methods `found` in Nitro with the reference. One line per method that the
- * reference neither documents nor leaves out on purpose, and per entry that Nitro no longer has.
+ * The message for a content editor when Nitro `tag` adds or removes JSON-RPC methods: what
+ * changed, where, and how to finish the bump. Markdown, for both the log and the run summary.
  */
-export function methodInventoryProblems(
-  found: Set<string>,
-  documented: Set<string>,
-  undocumented: Set<string>,
-): string[] {
-  const problems: string[] = [];
-  for (const id of found) {
-    if (!documented.has(id) && !undocumented.has(id)) {
-      problems.push(`${id} is new: document it in the spec, or add it to UNDOCUMENTED`);
-    }
-  }
-  for (const id of [...documented, ...undocumented]) {
-    if (!found.has(id)) problems.push(`${id} is gone: remove it from METHODS or UNDOCUMENTED`);
-  }
-  return problems;
+export function inventoryFailureMessage(changes: InventoryChanges, tag: string): string {
+  return [
+    `## The Nitro ${tag} bump stopped: the JSON-RPC methods changed`,
+    '',
+    `Nitro ${tag} has JSON-RPC methods that the docs do not list, or no longer has methods that ` +
+      'the docs list. The bump PR was not opened, and no generated page was updated.',
+    ...changedMethodLines(changes, tag),
+    ...whatToDoLines(changes),
+    '',
+    '### Finish the bump',
+    '',
+    '1. Merge those changes into `master`.',
+    `2. Run the **Nitro bump** workflow again with version \`${tag}\`.`,
+    '',
+    '### Test locally first (optional)',
+    '',
+    '```bash',
+    `pnpm nitro:check-release --to ${tag}`,
+    'pnpm json-rpc:generate',
+    '```',
+    '',
+    `Commit only your edits to the spec and to ${SCRIPT_PATH}. The workflow commits the ` +
+      'version change.',
+  ].join('\n');
 }
 
 /** The full `type <name> struct { … }` declaration. */

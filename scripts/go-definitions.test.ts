@@ -10,8 +10,9 @@ import {
   goExportedMethods,
   goMethodSignature,
   goStructType,
+  inventoryFailureMessage,
   lineOf,
-  methodInventoryProblems,
+  methodInventoryChanges,
 } from '../lib/go-definitions.ts';
 
 const SOURCE = `package gethexec
@@ -80,26 +81,106 @@ func (s *RPCServer) HealthCheck(ctx context.Context) error {
 
 func (s *RPCServer) internal() {}
 `;
-  assert.deepEqual(goExportedMethods(source, 'RPCServer'), ['Store', 'HealthCheck']);
+  assert.deepEqual(goExportedMethods(source, 'RPCServer'), [
+    { name: 'Store', line: lineOf(source, 'RPCServer) Store(') },
+    { name: 'HealthCheck', line: lineOf(source, 'RPCServer) HealthCheck(') },
+  ]);
   assert.deepEqual(goExportedMethods(source, 'WriterServer'), []);
 });
 
-test('reports a method Nitro added and an entry Nitro removed', () => {
-  const found = new Set(['das_store', 'das_healthCheck', 'das_newThing']);
-  const documented = new Set(['das_healthCheck', 'das_gone']);
-  const undocumented = new Set(['das_store']);
-  const problems = methodInventoryProblems(found, documented, undocumented);
-  assert.equal(problems.length, 2);
-  assert.match(problems[0] ?? '', /das_newThing/);
-  assert.match(problems[1] ?? '', /das_gone/);
+const NEW_THING = {
+  file: 'daprovider/anytrust/rpc_server.go',
+  line: 88,
+  url: 'https://example.test/L88',
+};
+
+test('reports added and removed methods with their source', () => {
+  const found = new Map([
+    ['das_store', NEW_THING],
+    ['das_healthCheck', NEW_THING],
+    ['das_newThing', NEW_THING],
+  ]);
+  const changes = methodInventoryChanges(
+    found,
+    new Set(['das_healthCheck', 'das_gone']),
+    new Set(['das_store', 'das_old']),
+  );
+  assert.deepEqual(changes.added, [{ id: 'das_newThing', ...NEW_THING }]);
+  assert.deepEqual(changes.removed, [
+    { id: 'das_gone', published: true },
+    { id: 'das_old', published: false },
+  ]);
 });
 
 test('reports nothing when every method is documented or left out on purpose', () => {
-  const found = new Set(['das_store', 'das_healthCheck']);
+  const found = new Map([
+    ['das_store', NEW_THING],
+    ['das_healthCheck', NEW_THING],
+  ]);
   assert.deepEqual(
-    methodInventoryProblems(found, new Set(['das_healthCheck']), new Set(['das_store'])),
-    [],
+    methodInventoryChanges(found, new Set(['das_healthCheck']), new Set(['das_store'])),
+    { added: [], removed: [] },
   );
+});
+
+const count = (text: string, part: string) => text.split(part).length - 1;
+
+test('the failure message lists added methods with links and their steps', () => {
+  const message = inventoryFailureMessage(
+    { added: [{ id: 'das_newThing', ...NEW_THING }], removed: [] },
+    'v9.9.9',
+  );
+  assert.ok(
+    message.includes(
+      '`das_newThing`: [daprovider/anytrust/rpc_server.go:88](https://example.test/L88)',
+    ),
+  );
+  for (const part of [
+    'Added in Nitro v9.9.9 (1)',
+    'content/openapi/arbitrum-json-rpc.json',
+    'UNDOCUMENTED',
+    'Run the **Nitro bump** workflow again with version `v9.9.9`',
+  ]) {
+    assert.ok(message.includes(part), part);
+  }
+  assert.ok(!message.includes('Removed in'));
+  assert.ok(!message.includes('For a removed method'));
+});
+
+test('the failure message tells a published page from an undocumented entry', () => {
+  const message = inventoryFailureMessage(
+    {
+      added: [],
+      removed: [
+        { id: 'das_gone', published: true },
+        { id: 'das_old', published: false },
+      ],
+    },
+    'v9.9.9',
+  );
+  for (const part of [
+    '`das_gone`: it has a page in the reference',
+    '`das_old`: it was listed as not documented',
+    'Removed in Nitro v9.9.9 (2)',
+    'pnpm check-links',
+  ]) {
+    assert.ok(message.includes(part), part);
+  }
+  assert.ok(!message.includes('Added in'));
+});
+
+test('the failure message covers both kinds once', () => {
+  const message = inventoryFailureMessage(
+    {
+      added: [{ id: 'das_newThing', ...NEW_THING }],
+      removed: [{ id: 'das_gone', published: true }],
+    },
+    'v9.9.9',
+  );
+  assert.equal(count(message, '### What to do'), 1);
+  assert.equal(count(message, '### Finish the bump'), 1);
+  assert.ok(message.includes('For an added method that needs a page'));
+  assert.ok(message.includes('For a removed method'));
 });
 
 test('every method in the OpenAPI document has a Go definition at the pinned release', () => {

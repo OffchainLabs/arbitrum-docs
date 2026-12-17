@@ -160,6 +160,16 @@ export function setOutput(name: string, value: string): void {
   fs.appendFileSync(outputFile, `${name}=${value}\n`);
 }
 
+/**
+ * Append Markdown to the GitHub Actions job summary, shown on the run page. No-op outside
+ * Actions, where GITHUB_STEP_SUMMARY is unset.
+ */
+export function appendStepSummary(markdown: string): void {
+  const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryFile) return;
+  fs.appendFileSync(summaryFile, `${markdown}\n`);
+}
+
 /** Options for {@link assertInertMdx}. */
 export interface InertMdxOptions {
   /** The file the text becomes, for the error message. */
