@@ -15,6 +15,7 @@ const BLOCK_COMPONENTS = new Set([
   'Tab',
   'Cards',
   'Card',
+  'SectionCards',
   'Steps',
   'Step',
 ]);
