@@ -155,14 +155,11 @@ export interface SceneStage {
   alt: string;
   // Actor id to the ids of the chips it holds, in slot order.
   places: Record<string, string[]>;
-  boosted?: string[];
 }
 
 /** A picture of chips that move between the flow's actors, one stage per step. */
 export interface Scene {
   legend: string;
-  // The badge text on a boosted chip.
-  boost: string;
   // Chip id to the text on the chip.
   chips: Record<string, string>;
   // By step id, in step order.

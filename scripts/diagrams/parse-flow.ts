@@ -98,14 +98,12 @@ const partEntry = z.union(
 
 const sceneSchema = z.strictObject({
   legend: text,
-  boost: text,
   chips: z.record(z.string(), text),
   stages: z.record(
     z.string(),
     z.strictObject({
       alt: text,
       places: z.record(z.string(), z.array(text)),
-      boosted: z.array(text).optional(),
     }),
   ),
 });

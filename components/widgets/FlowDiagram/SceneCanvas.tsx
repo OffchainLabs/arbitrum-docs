@@ -15,9 +15,7 @@ const ROW_GAP = 10;
 const CHIP_HEIGHT = 28;
 const CHIP_GAP = 8;
 const CHIP_MAX_WIDTH = 72;
-const BADGE_GAP = 2;
-const BADGE_HEIGHT = 16;
-const ROW_HEIGHT = ROW_HEAD + CHIP_HEIGHT + BADGE_GAP + BADGE_HEIGHT + 8;
+const ROW_HEIGHT = ROW_HEAD + CHIP_HEIGHT + 8;
 const MOVE = 'motion-safe:transition-transform motion-safe:duration-600 motion-safe:ease-in-out';
 const FADE = 'motion-safe:transition-opacity motion-safe:duration-200';
 
@@ -115,7 +113,6 @@ export function SceneCanvas({ flow, scene, step }: SceneCanvasProps) {
           })}
           {ids.map((id) => {
             const { x, y } = slots.get(id)!;
-            const boosted = stage.boosted?.includes(id) ?? false;
             return (
               <g key={id} className={MOVE} style={{ transform: `translate(${x}px, ${y}px)` }}>
                 <rect width={chipWidth} height={CHIP_HEIGHT} rx={6} fill={THEME.badge} />
@@ -130,26 +127,6 @@ export function SceneCanvas({ flow, scene, step }: SceneCanvasProps) {
                 >
                   {scene.chips[id]}
                 </text>
-                <g className={FADE} style={{ opacity: boosted ? 1 : 0 }}>
-                  <rect
-                    y={CHIP_HEIGHT + BADGE_GAP}
-                    width={chipWidth}
-                    height={BADGE_HEIGHT}
-                    rx={4}
-                    fill={THEME.chip}
-                    stroke={THEME.connector}
-                  />
-                  <text
-                    x={chipWidth / 2}
-                    y={CHIP_HEIGHT + BADGE_GAP + BADGE_HEIGHT / 2}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fill={THEME.ink}
-                    fontSize={12}
-                  >
-                    {scene.boost}
-                  </text>
-                </g>
               </g>
             );
           })}

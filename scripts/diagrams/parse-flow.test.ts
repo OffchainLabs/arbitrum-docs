@@ -356,25 +356,24 @@ interface SceneLines {
   s2?: string;
 }
 
-// File lines: 5 the first scene key, 9 the s1 stage, 10 the s2 stage, 11 `extra`.
+// File lines: 5 the first scene key, 8 the s1 stage, 9 the s2 stage, 10 `extra`.
 const withScene = ({
   extra = '',
   s1 = 's1: { alt: One., places: { a: [y, x] } }',
-  s2 = 's2: { alt: Two., places: { a: [x], b: [y] }, boosted: [y] }',
+  s2 = 's2: { alt: Two., places: { a: [x], b: [y] } }',
 }: SceneLines = {}) =>
   '---\ntitle: Demo\nparts: [a, b]\nscene:\n  legend: The number is the fee.\n' +
-  `  boost: Boosted\n  chips: { x: '2', y: '1' }\n  stages:\n    ${s1}\n    ${s2}\n${extra}` +
+  `  chips: { x: '2', y: '1' }\n  stages:\n    ${s1}\n    ${s2}\n${extra}` +
   `---\n${TWO_STEPS}`;
 
 test('parses a scene, with its stages in step order', async () => {
   const { flows } = await loadProject(await project({ demo: withScene() }));
   assert.deepEqual(flows.get('demo')!.scene, {
     legend: 'The number is the fee.',
-    boost: 'Boosted',
     chips: { x: '2', y: '1' },
     stages: {
       s1: { alt: 'One.', places: { a: ['y', 'x'] } },
-      s2: { alt: 'Two.', places: { a: ['x'], b: ['y'] }, boosted: ['y'] },
+      s2: { alt: 'Two.', places: { a: ['x'], b: ['y'] } },
     },
   });
 });
@@ -390,40 +389,34 @@ test('rejects an unknown key in a scene', () =>
 test('rejects a scene stage that is not a step of the flow', () =>
   rejects(
     { demo: withScene({ extra: '    s3: { alt: Three., places: { a: [x, y] } }\n' }) },
-    /demo\.md:11: scene stage "s3" is not a step of the flow/,
+    /demo\.md:10: scene stage "s3" is not a step of the flow/,
   ));
 
 test('rejects a step without a scene stage', () =>
-  rejects({ demo: withScene({ s2: '' }) }, /demo\.md:9: step "s2" has no scene stage/));
+  rejects({ demo: withScene({ s2: '' }) }, /demo\.md:8: step "s2" has no scene stage/));
 
 test('rejects a scene place that is not a part of the flow', () =>
   rejects(
     { demo: withScene({ s1: 's1: { alt: One., places: { zz: [x, y] } }' }) },
-    /demo\.md:9: scene stage "s1" places chips in "zz", which is not in the flow's parts/,
+    /demo\.md:8: scene stage "s1" places chips in "zz", which is not in the flow's parts/,
   ));
 
 test('rejects an unknown chip in a scene stage', () =>
   rejects(
     { demo: withScene({ s1: 's1: { alt: One., places: { a: [x, y, q] } }' }) },
-    /demo\.md:9: scene stage "s1" places unknown chip "q"/,
+    /demo\.md:8: scene stage "s1" places unknown chip "q"/,
   ));
 
 test('rejects a scene stage that leaves out a chip', () =>
   rejects(
     { demo: withScene({ s1: 's1: { alt: One., places: { a: [x] } }' }) },
-    /demo\.md:9: scene stage "s1" does not place chip "y"/,
+    /demo\.md:8: scene stage "s1" does not place chip "y"/,
   ));
 
 test('rejects a scene stage that places a chip twice', () =>
   rejects(
     { demo: withScene({ s1: 's1: { alt: One., places: { a: [x, y], b: [x] } }' }) },
-    /demo\.md:9: scene stage "s1" places chip "x" twice/,
-  ));
-
-test('rejects a boosted id that is not a chip', () =>
-  rejects(
-    { demo: withScene({ s2: 's2: { alt: Two., places: { a: [x, y] }, boosted: [q] }' }) },
-    /demo\.md:10: scene stage "s2" boosts unknown chip "q"/,
+    /demo\.md:8: scene stage "s1" places chip "x" twice/,
   ));
 
 const SOURCE = new YamlSource('flows/demo.md', '');
