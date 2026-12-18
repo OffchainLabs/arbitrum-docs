@@ -94,16 +94,12 @@ function resolveScene(header: FlowHeader, flow: DiagramFlow): Scene {
     for (const chip of Object.keys(scene.chips)) {
       if (!placed.has(chip)) fail(`does not place chip "${chip}"`);
     }
-    for (const chip of stage.boosted ?? []) {
-      if (!(chip in scene.chips)) fail(`boosts unknown chip "${chip}"`);
-    }
   }
   const ordered: Scene['stages'] = {};
   for (const step of flow.steps) {
     const stage = stages[step.id];
     if (!stage) source.fail(['scene', 'stages'], `step "${step.id}" has no scene stage`);
-    const { boosted, ...rest } = stage;
-    ordered[step.id] = boosted === undefined ? rest : { ...rest, boosted };
+    ordered[step.id] = stage;
   }
   return { ...scene, stages: ordered };
 }
