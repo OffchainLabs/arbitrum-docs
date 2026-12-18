@@ -12,7 +12,7 @@ Nitro's batch poster (and staker) sign their parent chain transactions through t
 
 <Callout type="info">
 
-There is **no native AWS KMS integration** in the Nitro codebase. KMS support is achieved by running a _separate signer service_ that talks to KMS and exposes an Ethereum-style `eth_signTransaction` RPC endpoint. Nitro connects to that endpoint. In other words: "KMS support" = external signer pointed at a KMS-backed signing service.
+There is **no native AWS KMS integration** in the Nitro codebase. KMS support is achieved by running a _separate signer service_ that talks to KMS and exposes an Ethereum-style [`eth_signTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-signtransaction) RPC endpoint. Nitro connects to that endpoint. In other words: "KMS support" = external signer pointed at a KMS-backed signing service.
 
 </Callout>
 
@@ -30,15 +30,15 @@ There is **no native AWS KMS integration** in the Nitro codebase. KMS support is
 
 The config struct is `ExternalSignerCfg`:
 
-| Field                | koanf key              | Purpose                                                                                      |
-| -------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| `URL`                | `url`                  | RPC endpoint of the signer. **Setting this enables external signing** (overrides local key). |
-| `Address`            | `address`              | Hex Ethereum address the signer controls; used to verify returned signatures.                |
-| `Method`             | `method`               | RPC method name, e.g., `eth_signTransaction`.                                                |
-| `RootCA`             | `root-ca`              | (Optional) CA cert to trust — enables self-signed server certs.                              |
-| `ClientCert`         | `client-cert`          | (Optional) client cert for mTLS.                                                             |
-| `ClientPrivateKey`   | `client-private-key`   | (Optional) client key for mTLS (required if `client-cert` set).                              |
-| `InsecureSkipVerify` | `insecure-skip-verify` | Skip server TLS verification (not recommended).                                              |
+| Field                | koanf key              | Purpose                                                                                                                  |
+| -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `URL`                | `url`                  | RPC endpoint of the signer. **Setting this enables external signing** (overrides local key).                             |
+| `Address`            | `address`              | Hex Ethereum address the signer controls; used to verify returned signatures.                                            |
+| `Method`             | `method`               | RPC method name, e.g., [`eth_signTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-signtransaction). |
+| `RootCA`             | `root-ca`              | (Optional) CA cert to trust — enables self-signed server certs.                                                          |
+| `ClientCert`         | `client-cert`          | (Optional) client cert for mTLS.                                                                                         |
+| `ClientPrivateKey`   | `client-private-key`   | (Optional) client key for mTLS (required if `client-cert` set).                                                          |
+| `InsecureSkipVerify` | `insecure-skip-verify` | Skip server TLS verification (not recommended).                                                                          |
 
 This config is nested under both the batch poster and the staker, so the full CLI flag paths are:
 
@@ -62,7 +62,7 @@ When `external-signer.url` is empty, the batch poster requires a local key. **An
 
 Your signer (whether KMS-backed or otherwise) must expose an HTTPS RPC server with a method matching `Method` that:
 
-- Accepts an Ethereum transaction object (`apitypes.SendTxArgs`—the standard `eth_signTransaction` shape, including blob fields for EIP-4844),
+- Accepts an Ethereum transaction object (`apitypes.SendTxArgs`—the standard [`eth_signTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-signtransaction) shape, including blob fields for EIP-4844),
 - Returns the RLP-encoded **signed** transaction as a hex string,
 - Signs with the key for the address you configured as `address`.
 

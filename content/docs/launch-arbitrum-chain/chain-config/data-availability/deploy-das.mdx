@@ -39,7 +39,7 @@ There are two main interfaces that can be enabled in a DAS: an **RPC interface**
 
 DA servers listen on two primary interfaces:
 
-1.  Its **RPC interface** listens for `das_store` RPC messages coming from the sequencer. Messages are signed by the sequencer, and the DAS checks this signature upon receipt.
+1.  Its **RPC interface** listens for [`das_store`](/json-rpc-spike/das_store) RPC messages coming from the sequencer. Messages are signed by the sequencer, and the DAS checks this signature upon receipt.
 2.  Its **REST interface** respond to HTTP `GET` requests pointed at `/get-by-hash/<hex encoded data hash>`. This uses the hash of the data batch as a unique identifier, and will always return the same data for a given hash.
 
 ### Storage options
@@ -304,7 +304,7 @@ Once the DAS is running, we can test if everything is working correctly using th
 
 ### Test 1: RPC health check
 
-The RPC interface enabled in the DAS has a health check for the underlying storage that can be invoked by using the RPC method `das_healthCheck` that returns a status `200` if the DAS is active.
+The RPC interface of the DAS has a health check for the underlying storage. Call [`das_healthCheck`](/json-rpc-spike/das_healthCheck). It returns `null` if the storage is healthy and a JSON-RPC error if not.
 
 **Example**:
 
@@ -436,7 +436,7 @@ Finally, as explained in the previous section, if you're also running a mirror D
 
 ## External signer support
 
-By default the batch poster uses the same ECDSA key to sign `das_store` requests as it uses to sign the batch transactions sent to the <Term id="sequencer-inbox">Sequencer Inbox</Term> contract. Many installations use an external signer for securing the batch poster's key. While using an external signer is suported for signing batch transactions, it is not currently supported for signing the requests sent to the DA Committee. Currently, if you want to use an external signer for the batch transactions together with AnyTrust, you must generate a separate key for signing the requests sent to the DA Committee. If a <Term id="wallet">wallet</Term> file is used the account must be named "l1-batch-poster".
+By default the batch poster uses the same ECDSA key to sign [`das_store`](/json-rpc-spike/das_store) requests as it uses to sign the batch transactions sent to the <Term id="sequencer-inbox">Sequencer Inbox</Term> contract. Many installations use an external signer for securing the batch poster's key. While using an external signer is suported for signing batch transactions, it is not currently supported for signing the requests sent to the DA Committee. Currently, if you want to use an external signer for the batch transactions together with AnyTrust, you must generate a separate key for signing the requests sent to the DA Committee. If a <Term id="wallet">wallet</Term> file is used the account must be named "l1-batch-poster".
 
 The batch poster would need to have the configuration for the external signer
 
