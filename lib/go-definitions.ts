@@ -136,8 +136,11 @@ export function inventoryFailureMessage(changes: InventoryChanges, tag: string):
     '',
     '### Finish the bump',
     '',
-    '1. Merge those changes into `master`.',
-    `2. Run the **Nitro bump** workflow again with version \`${tag}\`.`,
+    '1. Run `node scripts/generate-openapi-spike.ts` and commit what it writes: the method ' +
+      'pages and `meta.json`. Do not use `pnpm json-rpc:generate` here. It reads Nitro at the ' +
+      'current release, so it stops on these changes.',
+    '2. Merge those changes into `master`.',
+    `3. Run the **Nitro bump** workflow again with version \`${tag}\`.`,
     '',
     '### Test locally first (optional)',
     '',

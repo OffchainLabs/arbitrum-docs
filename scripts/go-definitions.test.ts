@@ -179,6 +179,9 @@ test('the failure message covers both kinds once', () => {
   );
   assert.equal(count(message, '### What to do'), 1);
   assert.equal(count(message, '### Finish the bump'), 1);
+  const generate = message.indexOf('Run `node scripts/generate-openapi-spike.ts`');
+  assert.ok(generate > -1, 'the pages and meta.json must be regenerated before the merge');
+  assert.ok(generate < message.indexOf('Merge those changes into `master`'));
   assert.ok(message.includes('For an added method that needs a page'));
   assert.ok(message.includes('For a removed method'));
 });
