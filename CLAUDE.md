@@ -50,26 +50,12 @@ pnpm format:check      # prettier (pnpm format writes)
 
 # By hand only
 pnpm move-doc <from> <to> [--dry-run]  # move a page, rewrite links, update meta.json, add a redirect
-pnpm nitro:check-release               # report a newer Nitro release and stale pins, verify paths, incl. the Nitro flow widget's code links; --to <tag> is the only writer
-pnpm precompiles:generate              # precompile tables (:check compares)
-pnpm contracts:fetch                   # contract-address snapshot from the parent chains and the Chain SDK repo; then contracts:generate
-pnpm contracts:generate                # the two contract-address partials from the snapshot (:check compares)
-pnpm cli:generate                      # Nitro CLI flags page (:check compares)
-pnpm stylus:generate                   # Stylus by Example pages (:check compares)
-pnpm edge-challenge:fetch              # BoLD challenge snapshot in public/data/
-pnpm faq:fetch                         # FAQ snapshots from Notion (NOTION_TOKEN); then faq:generate
-pnpm faq:generate                      # the six FAQ partials from the snapshots (:check compares)
-pnpm gas-target:fetch                 # gas-target snapshot from ArbGasInfo over three public RPCs; then gas-target:generate
-pnpm gas-target:generate              # the gas-target partial from the snapshot (:check compares)
-pnpm diagrams:generate                # flows.generated.ts and public/img SVGs from diagrams/ (:check compares)
+pnpm <name>:fetch / <name>:generate    # snapshots and generated files; see INTERNALS.md#hand-run-tools
 ```
 
 CI (`.github/workflows/ci.yml`) runs the gates in one job, then `pnpm build` plus
 `scripts/static-docs-http.test.ts` against the running build in a second. There is no pre-commit
-hook. `upstream-refresh.yml` runs `nitro:check-release` and `precompiles:generate` on Mondays and
-opens a PR that gets no CI run of its own. `faq-refresh.yml` does the same on Mondays for the Notion FAQ snapshots,
-`gas-target-refresh.yml` for the gas-target snapshot, and `contract-addresses-refresh.yml` for the
-contract-address snapshot.
+hook. The Monday `*-refresh.yml` workflows open PRs that get no CI run of their own.
 
 ## Frontmatter contract
 
@@ -150,28 +136,15 @@ entries do not carry this contract.
   template links aimed at `master`, regardless of the current development branch.
 - **Components.** `components/mdx.tsx` is the registry. Its `a` override wraps resolvable internal links in
   `components/LinkPreview`, a mouse-only hover card fed by `/preview/<slug>/preview.json`.
-- **Redirects.** `redirects.config.ts`, hand-maintained. Never hand-edit between the
-  `AUTO-GENERATED` markers. `move-doc` appends one entry and touches no other; `pnpm test` names any
-  entry left chaining, and fails when a URL in `scripts/data/master-routes.json` is neither a page
-  nor a redirect source. `next.config.ts` derives a `.md` twin for every entry that lands on a
-  documentation page; never hand-write one. It then groups exact aliases with the same destination
-  and permanence through `lib/compact-redirects.ts` to reduce Next's custom route count. Keep editing
-  individual entries. Former canonical Docusaurus page routes, published files and this site's
-  moved URLs use `permanent: true`; `/welcome/get-started` keeps master's 308. Other legacy
-  aliases use `permanent: false`. See [INTERNALS.md](INTERNALS.md#redirects) for the full rule.
-- **Routing.** `next.config.ts` rewrites `/<slug>.md` and `/index.md` to the `/llms.mdx/` mirror
-  and sets the response headers from `lib/http-headers.ts` (security headers, report-only CSP,
-  `Link` on `/`, CORS on the markdown surface). The `og/` and `llms.mdx/` routes have
-  `dynamicParams = false`. `app/preview/` serves the static link-preview JSON, untracked and without
-  CORS. `proxy.ts` rewrites a page URL to its mirror when `Accept` prefers `text/markdown`
-  (`lib/markdown-negotiation.ts`), and records PostHog `llms_file_fetched` events, in production.
-- **Analytics consent.** CookieYes (`components/analytics/cookie-consent.tsx`, keyed by
-  `NEXT_PUBLIC_COOKIEYES_ID`) owns the banner. `lib/analytics-consent.ts` reads consent by banner
-  law; `lib/posthog-consent.ts` and `lib/hubspot.ts` gate PostHog and HubSpot on it, in production
-  only. Never import `posthog-js` elsewhere or call `posthog.capture` directly: send browser events
-  through `captureConsentedPosthogEvent` (or `captureNotFoundEvent` for the 404 report). Add
-  `ph-no-capture` to any element that renders visitor input. The suites in `lib/*.test.ts` run on
-  vitest with the real SDK. See [INTERNALS.md](INTERNALS.md#analytics).
+- **Redirects.** `redirects.config.ts`, hand-maintained, one entry per redirect. Never hand-edit
+  between the `AUTO-GENERATED` markers, and never hand-write a `.md` twin (`next.config.ts` derives
+  it). Permanence rules: [INTERNALS.md](INTERNALS.md#redirects).
+- **Routing.** `next.config.ts` (`.md` rewrites, headers from `lib/http-headers.ts`) and
+  `proxy.ts` (markdown negotiation). See [INTERNALS.md](INTERNALS.md#routing-and-proxyts).
+- **Analytics consent.** Never import `posthog-js` outside `lib/posthog-consent.ts` or call
+  `posthog.capture` directly: use `captureConsentedPosthogEvent` (or `captureNotFoundEvent`). Add
+  `ph-no-capture` to any element that renders visitor input. See
+  [INTERNALS.md](INTERNALS.md#analytics).
 - **Site URL.** Absolute URLs come from `getSiteUrl()` in `lib/shared.ts`, which throws in a
   production build without `NEXT_PUBLIC_SITE_URL`.
 - **Theme.** `app/global.css` only. Tokens are `--color-fd-*`, built on the `--color-arbitrum-*`
@@ -181,23 +154,11 @@ entries do not carry this contract.
   `content/docs/run-a-node/nitro/cli-flags-reference.mdx`. Change their generators, not the pages.
   The six `content/partials/_troubleshooting-*-partial.mdx` come from `content/faq/*.json`; edit them in Notion.
   `components/widgets/FlowDiagram/flows.generated.ts` and the SVGs named by a flow's `svg:` key
-  (`public/img/haw-transaction-lifecycle.svg`) come from `diagrams/`; edit `diagrams/project.yaml`,
-  `diagrams/theme.yaml`, `diagrams/parts.yaml` and `diagrams/flows/*.md`, then run
+  come from `diagrams/`; edit the YAML and `diagrams/flows/*.md`, then run
   `pnpm diagrams:generate`. The widget code holds no content and no colour literal (`pnpm test`
-  checks): labels, colours, repos, finality and card text come from `PROJECT` in that file, built
-  from `diagrams/project.yaml`, and the shared colours and font from `THEME`, built from
-  `diagrams/theme.yaml`. A page renders a flow with
-  `<FlowDiagram flow="<key>" />`. The widget is a plain SVG at the fixed positions in the flow's
-  `map:` header, rendered on the server; there is no React Flow or ELK. A step zooms the map with a CSS transform on
-  `[data-map-zoom]` (`FlowDiagram/zoom.ts`), never by changing the SVG's size or `viewBox`. `pnpm diagrams:generate`
-  fails when two things on a map collide, using the text sizes in `FlowDiagram/mapMetrics.ts`.
-  Every widget step needs a `summary:`. From 1280px such a page shows no table of contents, and the
-  diagram takes its column (`[data-flow-diagram]` in `app/global.css`). The map and step layout,
-  and full screen (which fits the screen and keeps every part of the widget), are the
-  `[data-flow-map]` and `[data-full-screen]` rules there; check a change at phone, tablet and
-  1440×900 sizes. A `groups` entry in `project.yaml` can carry a `logo` (a `<path>`-only SVG under
-  `diagrams/`) drawn in place of `short`. For any new diagram, from
-  a raster or a description, follow [diagrams/AUTHORING.md](diagrams/AUTHORING.md).
+  checks). Check a widget layout change at phone, tablet and 1440×900 sizes. For the widget, see
+  [INTERNALS.md](INTERNALS.md#diagram-sources); for any new diagram, follow
+  [diagrams/AUTHORING.md](diagrams/AUTHORING.md).
 
 Details for each are in [INTERNALS.md](INTERNALS.md).
 
