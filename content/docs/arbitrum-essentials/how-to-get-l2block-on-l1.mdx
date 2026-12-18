@@ -84,7 +84,7 @@ To verify the state, we need a Merkle Trie verifier contract — for example, a 
 
 <Callout type="info" title="Why we can trust an untrusted child chain RPC">
 
-The steps below query a child chain RPC several times (`eth_getBlockByHash`, `eth_getProof`). You do _not_ have to trust that RPC. Every value it returns is checked against the trust anchor established in step 1 — the block hash and send root taken from the assertion **confirmed on the parent chain**:
+The steps below query a child chain RPC several times ([`eth_getBlockByHash`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-getblockbyhash), [`eth_getProof`](https://eips.ethereum.org/EIPS/eip-1186#eth_getproof)). You do _not_ have to trust that RPC. Every value it returns is checked against the trust anchor established in step 1 — the block hash and send root taken from the assertion **confirmed on the parent chain**:
 
 - The block header is only accepted if its RLP hash reproduces the confirmed block hash.
 - The account and storage values are only accepted if their Merkle proofs verify against the state root inside that header.

@@ -71,7 +71,7 @@ Block explorers such as Blockscout display a per transaction "Gas used for <Term
 
 <Callout type="info" title="Gas estimation pads the fee">
 
-`eth_estimateGas` responses include an additional ~10% padding on the parent chain component to protect users against parent chain gas price increases between estimation and execution. The amount actually charged at execution time uses the unpadded current price, so estimates typically exceed final charges.
+[`eth_estimateGas`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-estimategas) responses include an additional ~10% padding on the parent chain component to protect users against parent chain gas price increases between estimation and execution. The amount actually charged at execution time uses the unpadded current price, so estimates typically exceed final charges.
 
 </Callout>
 

@@ -16,7 +16,7 @@ This how-to covers how gas operates in <Term id="arbitrum">Arbitrum</Term>, how 
 
 ## Quick start: use `eth_estimateGas`
 
-If you don't need the formula, call an Arbitrum node's `eth_estimateGas` RPC. It returns a gas limit that covers both parts of the <Term id="transaction">transaction</Term> fee: execution on the <Term id="child-chain">child chain</Term>, and posting the transaction's data to the <Term id="parent-chain">parent chain</Term>.
+If you don't need the formula, call an Arbitrum node's [`eth_estimateGas`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-estimategas) RPC. It returns a gas limit that covers both parts of the <Term id="transaction">transaction</Term> fee: execution on the <Term id="child-chain">child chain</Term>, and posting the transaction's data to the <Term id="parent-chain">parent chain</Term>.
 
 Multiply that gas limit by the child chain gas price to get the most **ETH** the transaction can cost. The estimate includes padding, so the transaction usually costs less. For the same operation, the estimate changes over time as the parent chain price changes.
 

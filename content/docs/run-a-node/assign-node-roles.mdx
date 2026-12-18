@@ -35,13 +35,13 @@ Every role except the feed relay and the split-validation server needs a parent-
 
 An RPC node—often just called a full node—is the default role: it follows the chain and serves JSON-RPC, but it does not sequence, post batches, or actively validate. None of the role-defining flags are enabled by default.
 
-| Flag                            | Default | Description                                                                                    |
-| ------------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `--node.sequencer`              | false   | Consensus-side sequencer switch; off, so the node does not order transactions                  |
-| `--execution.sequencer.enable`  | false   | Execution-side sequencer switch; off, so the node does not build blocks itself                 |
-| `--node.batch-poster.enable`    | false   | Off, so the node never posts batches to the parent chain                                       |
-| `--node.staker.enable`          | true    | Staker module on, but with the default watchtower strategy it only observes (see admonition)   |
-| `--execution.forwarding-target` | `""`    | Where the node forwards `eth_sendRawTransaction`; auto-filled from chain info for known chains |
+| Flag                            | Default | Description                                                                                                                                                                  |
+| ------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--node.sequencer`              | false   | Consensus-side sequencer switch; off, so the node does not order transactions                                                                                                |
+| `--execution.sequencer.enable`  | false   | Execution-side sequencer switch; off, so the node does not build blocks itself                                                                                               |
+| `--node.batch-poster.enable`    | false   | Off, so the node never posts batches to the parent chain                                                                                                                     |
+| `--node.staker.enable`          | true    | Staker module on, but with the default watchtower strategy it only observes (see admonition)                                                                                 |
+| `--execution.forwarding-target` | `""`    | Where the node forwards [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction); auto-filled from chain info for known chains |
 
 Beyond those defaults, a full node needs only the shared basics — `--parent-chain.connection.url` and `--chain.id` (or `--chain.name`) — plus `--http.addr` or `--ws.addr` to expose JSON-RPC; the servers stay off until an address is set.
 
@@ -57,7 +57,7 @@ For the full setup, including snapshots, <Term id="state-pruning">pruning</Term>
 
 ## Archive node
 
-An <Term id="archive-node">archive node</Term> is an RPC node that retains every historical state instead of garbage-collecting old ones, so it can serve `eth_call`, balance, and trace queries at arbitrary past blocks. It is a storage variant of the full node, not a different protocol role: same binary, one extra caching flag.
+An <Term id="archive-node">archive node</Term> is an RPC node that retains every historical state instead of garbage-collecting old ones, so it can serve [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-call), balance, and trace queries at arbitrary past blocks. It is a storage variant of the full node, not a different protocol role: same binary, one extra caching flag.
 
 | Flag                               | Default | Description                                                                                                                            |
 | ---------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
