@@ -1,0 +1,66 @@
+---
+title: 'Deprecation of the legacy outbox contracts'
+sidebar_label: 'Legacy outbox deprecation'
+description: 'The two legacy outbox contracts on Ethereum from the Arbitrum One Classic to Nitro migration can be removed after a notice period. Claim any withdrawal that you started before the migration.'
+content_type: concept
+author: anegg0
+sme: yahgwai
+---
+
+This notice is for you if you started a withdrawal from <Term id="arbitrum-one">Arbitrum One</Term> before its migration from <Term id="arbitrum-classic">Arbitrum Classic</Term> to <Term id="arbitrum-nitro">Nitro</Term>, and you did not claim it on Ethereum.
+
+Two legacy <Term id="outbox">outbox</Term> contracts on Ethereum remain from that migration. Only Arbitrum One has legacy outbox contracts. The <Term id="arbitrum-dao">ArbitrumDAO</Term> must vote to remove them, and the proposal sets the removal date. The contracts can be removed at any time after `{{EARLIEST_REMOVAL_DATE}}`.
+
+<Callout type="info" title="What this means for you">
+
+- If you started your withdrawal after the Nitro migration, you do not need to change anything.
+- If you started a withdrawal before the Nitro migration and did not claim it, claim it before `{{EARLIEST_REMOVAL_DATE}}`.
+- If you have a question, ask it on the forum post: `{{FORUM_POST_URL}}`.
+
+</Callout>
+
+## What changes
+
+An outbox is a parent chain contract that tracks the messages a chain sends to its parent chain, withdrawals included. You claim a withdrawal when you execute its message in the outbox. The two legacy outbox contracts hold the Arbitrum One withdrawals that started before the Nitro migration. For how the outbox works, see [Child to parent chain messaging](/how-arbitrum-works/deep-dives/l2-to-l1-messaging).
+
+After the ArbitrumDAO removes the legacy outbox contracts:
+
+- You can no longer claim a withdrawal through a legacy outbox contract.
+- The current outbox does not change. Withdrawals that started after the Nitro migration do not change.
+
+## Who is affected
+
+You are affected if both of these statements are true:
+
+- You started a withdrawal from Arbitrum One before the Nitro migration on August 31, 2022.
+- You did not claim that withdrawal on Ethereum.
+
+The current outbox is not affected. If you started your withdrawal after the Nitro migration, you are not affected.
+
+## Check if you have an unclaimed withdrawal
+
+1. Open the [Arbitrum bridge](https://bridge.arbitrum.io).
+2. Connect the wallet that started the withdrawal.
+3. Look for the withdrawal in your transaction history.
+
+## Claim your withdrawal
+
+In the [Arbitrum bridge](https://bridge.arbitrum.io), connect the wallet that started the withdrawal and claim the pending withdrawal.
+
+## Timeline
+
+All dates are in UTC.
+
+| Date                        | Milestone                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `{{ANNOUNCEMENT_DATE}}`     | The deprecation is announced.                                                             |
+| `{{EARLIEST_REMOVAL_DATE}}` | The notice period ends. An ArbitrumDAO proposal can remove the contracts after this date. |
+
+## After the contracts are removed
+
+If you do not claim your withdrawal before the contracts are removed, its value stays locked permanently. The only way to complete it is a later ArbitrumDAO vote that installs the old outbox contract again.
+
+## Questions
+
+- Forum post: `{{FORUM_POST_URL}}`
+- Support: `{{SUPPORT_CHANNEL}}`
