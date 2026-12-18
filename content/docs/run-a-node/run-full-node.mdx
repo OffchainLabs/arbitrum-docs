@@ -162,7 +162,7 @@ If you are using the default storage scheme (HashDB), then you can activate prun
 
 ### Memory management
 
-Under heavy RPC load or during operations such as large `debug_traceBlockByNumber` calls, Nitro nodes can consume significant memory. To prevent out-of-memory (OOM) crashes, consider configuring the following:
+Under heavy RPC load or during operations such as large [`debug_traceBlockByNumber`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbynumber) calls, Nitro nodes can consume significant memory. To prevent out-of-memory (OOM) crashes, consider configuring the following:
 
 - `--node.resource-mgmt.mem-free-limit`: Declines incoming RPC requests when free system memory drops below the specified threshold (e.g., `--node.resource-mgmt.mem-free-limit=4GiB`). This helps protect the node from OOM under high request load.
 - `GOMEMLIMIT` environment variable: Sets a soft memory limit for the Go runtime garbage collector (e.g., `GOMEMLIMIT=48GiB` for a 64 GB machine), helping reduce memory spikes.
@@ -180,7 +180,7 @@ docker run ... -e GOMEMLIMIT=48GiB ... offchainlabs/nitro-node:... --node.resour
 
 ### Transaction prechecker
 
-- Enabling the transaction prechecker will add extra checks before your node forwards `eth_sendRawTransaction` to the Sequencer endpoint.
+- Enabling the transaction prechecker will add extra checks before your node forwards [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) to the Sequencer endpoint.
 - Below, we list the flags to set up the prechecker:
 
 <include cwd>content/partials/run-a-node/_tx-prechecker-parameters.mdx</include>

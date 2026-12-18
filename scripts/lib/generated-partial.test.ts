@@ -12,6 +12,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  appendStepSummary,
   assertInertMdx,
   generatedMarker,
   readRegularFile,
@@ -353,5 +354,37 @@ describe('setOutput', () => {
     } finally {
       if (previous !== undefined) process.env.GITHUB_OUTPUT = previous;
     }
+  });
+});
+
+describe('appendStepSummary', () => {
+  const withSummaryFile = (fn: (dir: string, file: string) => void): void => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'step-summary-'));
+    const file = path.join(dir, 'summary.md');
+    const previous = process.env.GITHUB_STEP_SUMMARY;
+    process.env.GITHUB_STEP_SUMMARY = file;
+    try {
+      fn(dir, file);
+    } finally {
+      if (previous === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+      else process.env.GITHUB_STEP_SUMMARY = previous;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it('appends to existing content', () => {
+    withSummaryFile((_dir, file) => {
+      fs.writeFileSync(file, 'earlier\n');
+      appendStepSummary('## x');
+      assert.equal(fs.readFileSync(file, 'utf-8'), 'earlier\n## x\n');
+    });
+  });
+
+  it('writes nothing when the variable is unset', () => {
+    withSummaryFile((dir) => {
+      delete process.env.GITHUB_STEP_SUMMARY;
+      appendStepSummary('## x');
+      assert.deepEqual(fs.readdirSync(dir), []);
+    });
   });
 });

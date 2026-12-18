@@ -117,7 +117,7 @@ The rest of this answer assumes that the team wants to perform the latter. For c
 
 1. Freeze legacy chain writes and make RPC read-only:
    1. Stop the legacy chain’s proposer/[Sequencer](/how-arbitrum-works/deep-dives/sequencer) so no new blocks or transactions get created after the chosen upgrade block.
-   2. Configure the legacy RPC to reject write methods (e.g., `eth_sendRawTransaction`) and only serve readable requests for historical data.
+   2. Configure the legacy RPC to reject write methods (e.g., [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction)) and only serve readable requests for historical data.
 2. Ensure that you can export required state from your EVM-compatible <Term id="client">client</Term> at the upgrade block.
 3. Expect a freeze window of hours (depends on state size) for snapshot integrity.
 4. Run Nitro nodes for post-migration traffic.
@@ -163,7 +163,7 @@ Here is a rough outline of the tasks you need to complete to ensure a smooth cut
 
 #### The day of launching the new chain:
 
-- [ ] Stop old chain block/transaction production: disable proposer/sequencer, set legacy RPC to read-only, block `eth_sendRawTransaction` method, thus no new blocks or transactions.
+- [ ] Stop old chain block/transaction production: disable proposer/sequencer, set legacy RPC to read-only, block [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) method, thus no new blocks or transactions.
 - [ ] Take a snapshot or confirm the last block for state replay
 - [ ] Bring up the new Arbitrum chain mainnet: import state or launch genesis.
 - [ ] Start batch poster/bonder and verify assertions on <Term id="layer-1-l1">L1</Term>.

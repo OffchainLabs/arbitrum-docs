@@ -232,14 +232,14 @@ docker compose logs -f nitro
 | Port | Protocol  | Service        | Notes                                                                                                                                                                                           |
 | ---- | --------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 8547 | HTTP      | JSON-RPC       | Main RPC endpoint for `eth_`, `net_`, `web3_`, and `arb_` namespaces.                                                                                                                           |
-| 8548 | WebSocket | JSON-RPC       | WebSocket RPC endpoint. Supports subscriptions (`eth_subscribe`).                                                                                                                               |
+| 8548 | WebSocket | JSON-RPC       | WebSocket RPC endpoint. Supports subscriptions ([`eth_subscribe`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-eth#eth-subscribe-unsubscribe)).                                  |
 | 8549 | HTTP      | Auth RPC       | Default JWT-authenticated RPC (the `--auth.*` engine API), bound to loopback (`127.0.0.1`) by default. The split validator reaches its `nitro-val` over `ws://127.0.0.10:52000`, not this port. |
 | 9642 | WebSocket | Sequencer feed | Outbound transaction feed. Downstream nodes and relays connect here to receive new transactions.                                                                                                |
 | 6070 | HTTP      | Metrics server | Prometheus metrics endpoint at `/debug/metrics/prometheus`.                                                                                                                                     |
 
 ### Health check endpoints
 
-The main `nitro` binary does not expose a dedicated health check endpoint. Health is typically inferred by checking RPC availability (for example, calling `eth_chainId` on port 8547).
+The main `nitro` binary does not expose a dedicated health check endpoint. Health is typically inferred by checking RPC availability (for example, calling [`eth_chainId`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-chainid) on port 8547).
 
 Other binaries provide explicit health endpoints:
 
