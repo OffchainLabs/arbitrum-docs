@@ -48,7 +48,7 @@ The `cargo stylus check` command validates that your contract can be deployed an
    - Allowed imports (only `vm_hooks`)
    - Memory constraints
    - Size limits (decompressed WASM within `MaxWasmSize`)
-4. **Simulates activation** using `eth_call` to verify onchain compatibility
+4. **Simulates activation** using [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-call) to verify onchain compatibility
 5. **Estimates the data fee** required for activation
 
 ### Basic usage

@@ -14,7 +14,7 @@ Debugging smart contracts can be challenging, especially when dealing with compl
 
 Cargo Stylus provides several debugging capabilities:
 
-1. **Trace transactions** (`cargo stylus trace`): Perform trace calls against Stylus transactions using `debug_traceTransaction` RPC. This provides low-level function-call data along with Ink consumption metrics.
+1. **Trace transactions** (`cargo stylus trace`): Perform trace calls against Stylus transactions using [`debug_traceTransaction`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtracetransaction) RPC. This provides low-level function-call data along with Ink consumption metrics.
 
 2. **User function tracing** (`cargo stylus usertrace`): Generate human-readable function call trees showing your contract's execution flow without needing a full debugger session.
 
@@ -139,7 +139,7 @@ export TX_HASH=0x18b241841fa0a59e02d3c6d693750ff0080ad792204aac7e5d4ce9e20c46683
 
 ### Basic trace (`cargo stylus trace`)
 
-The `trace` command calls `debug_traceTransaction` to get low-level execution data with ink consumption metrics:
+The `trace` command calls [`debug_traceTransaction`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtracetransaction) to get low-level execution data with ink consumption metrics:
 
 ```shell
 cargo stylus trace --tx=$TX_HASH --endpoint=$RPC_URL --use-native-tracer
@@ -287,7 +287,7 @@ cargo stylus replay --debugger stylusdb --tx=$TX_HASH \
 
 ## RPC endpoint compatibility
 
-Both `cargo stylus trace` and `cargo stylus replay` require an RPC endpoint that supports the `debug_traceTransaction` function.
+Both `cargo stylus trace` and `cargo stylus replay` require an RPC endpoint that supports the [`debug_traceTransaction`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtracetransaction) function.
 
 | Tracer type    | Flag                  | Provider support                            |
 | -------------- | --------------------- | ------------------------------------------- |
