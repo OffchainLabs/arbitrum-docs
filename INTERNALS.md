@@ -857,14 +857,14 @@ or as Tailwind utilities.
 which `HoverPopover` already ships. The preview JSON loads on hover only and is cached, so page
 weight does not grow with the number of links.
 
-A docs page loads three stylesheets. Check after any component change:
+A docs page loads two stylesheets: KaTeX and the app bundle. Check after any component change:
 
 ```bash
 curl -s http://localhost:3000/stylus | grep -o '<link rel="stylesheet"' | wc -l
 ```
 
 Use `grep -o … | wc -l`, not `grep -c`: every stylesheet link sits on the document's first line.
-`scripts/static-docs-http.test.ts` asserts the same count against the built site, so a fourth
+`scripts/static-docs-http.test.ts` asserts the same count against the built site, so a third
 stylesheet fails the build job.
 
 Other things not to undo:
@@ -1560,7 +1560,7 @@ and the generators write them with `format: false`.
 - **A remote image that has rotted.** Nothing requests third-party images.
 
 Three gaps earlier versions of this list named are now tests: a `'use client'` module reaching
-`lib/source` through its imports, a `next/font/google` import, and a fourth stylesheet on a docs
+`lib/source` through its imports, a `next/font/google` import, and a third stylesheet on a docs
 page (the HTTP smoke suite counts them).
 
 ## Contributor agent setups

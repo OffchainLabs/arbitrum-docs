@@ -105,7 +105,7 @@ entries do not carry this contract.
   `link-in-heading`, `tr-in-table`).
 - **A plain `.css` import in a component registered in `components/mdx.tsx` adds a render-blocking
   stylesheet to every docs page.** Use Tailwind utilities or `app/global.css`, or put the component
-  behind `next/dynamic` like the widgets in `components/widgets/`. A docs page loads three
+  behind `next/dynamic` like the widgets in `components/widgets/`. A docs page loads two
   stylesheets.
 - **`types:check` checks TypeScript; `pnpm lint` validates page metadata and MDX shape.** Neither
   proves the render. Open changed pages on
