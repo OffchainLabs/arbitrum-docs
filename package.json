@@ -67,7 +67,7 @@
     "d3-zoom": "^3.0.1",
     "fumadocs-core": "16.20.4",
     "fumadocs-mdx": "^15.6.5",
-    "fumadocs-openapi": "12.6.14",
+    "fumadocs-openapi": "12.1.0",
     "fumadocs-ui": "16.20.4",
     "hast-util-to-jsx-runtime": "^2.3.7",
     "katex": "^0.19.1",
