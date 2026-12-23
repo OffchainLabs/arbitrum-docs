@@ -9,24 +9,24 @@ sme: leeederek
 
 This notice is for anyone who submits transactions to the <Term id="arbitrum-one">Arbitrum One</Term> or <Term id="arbitrum-nova">Arbitrum Nova</Term> <Term id="sequencer">sequencer</Term> endpoints, and for chain operators who run their own <Term id="arbitrum-nitro">Nitro</Term> sequencer.
 
-Offchain plans to disable `eth_sendRawTransactionConditional` ([ERC-7796](https://ercs.ethereum.org/ERCS/erc-7796)) at the public sequencer endpoints of Arbitrum One and Arbitrum Nova on **January 17, 2027**. A later Nitro release removes the method from the client.
+Offchain plans to disable [`eth_sendRawTransactionConditional`](/json-rpc-spike/eth_sendRawTransactionConditional) ([ERC-7796](https://ercs.ethereum.org/ERCS/erc-7796)) at the public sequencer endpoints of Arbitrum One and Arbitrum Nova on **January 17, 2027**. A later Nitro release removes the method from the client.
 
 <Callout type="info" title="What this means for you">
 
-- If you submit transactions with `eth_sendRawTransaction`, you do not need to change anything.
-- If you call `eth_sendRawTransactionConditional` on Arbitrum One or Arbitrum Nova, switch to `eth_sendRawTransaction` before January 17, 2027.
+- If you submit transactions with [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction), you do not need to change anything.
+- If you call [`eth_sendRawTransactionConditional`](/json-rpc-spike/eth_sendRawTransactionConditional) on Arbitrum One or Arbitrum Nova, switch to [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) before January 17, 2027.
 - If you depend on this method, comment on the [forum post: Deprecation notice for eth_sendRawTransactionConditional](https://forum.arbitrum.foundation/t/deprecation-notice-eth-sendrawtransactionconditional/31775) before December 18, 2026. Say what you use it for and what breaks without it.
 
 </Callout>
 
 ## What changes
 
-`eth_sendRawTransactionConditional` is `eth_sendRawTransaction` with preconditions: storage-slot values and block or timestamp bounds that must still hold when the sequencer includes the transaction. The method was activated in 2023 through [AIP-2](https://forum.arbitrum.foundation/t/aip-2-activate-support-for-account-abstraction-endpoint-on-one-and-nova/14790) for [ERC-4337](https://ercs.ethereum.org/ERCS/erc-4337) bundlers. Offchain reviewed recent usage on Arbitrum One and found no [ERC-4337](https://ercs.ethereum.org/ERCS/erc-4337) bundler use of the method.
+[`eth_sendRawTransactionConditional`](/json-rpc-spike/eth_sendRawTransactionConditional) is [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) with preconditions: storage-slot values and block or timestamp bounds that must still hold when the sequencer includes the transaction. The method was activated in 2023 through [AIP-2](https://forum.arbitrum.foundation/t/aip-2-activate-support-for-account-abstraction-endpoint-on-one-and-nova/14790) for [ERC-4337](https://ercs.ethereum.org/ERCS/erc-4337) bundlers. Offchain reviewed recent usage on Arbitrum One and found no [ERC-4337](https://ercs.ethereum.org/ERCS/erc-4337) bundler use of the method.
 
 After the method is disabled:
 
-- A call to `eth_sendRawTransactionConditional` at the Arbitrum One or Arbitrum Nova sequencer endpoint returns the method-not-found error `-32601`.
-- `eth_sendRawTransaction` and the existing rate limits on failing submissions do not change.
+- A call to [`eth_sendRawTransactionConditional`](/json-rpc-spike/eth_sendRawTransactionConditional) at the Arbitrum One or Arbitrum Nova sequencer endpoint returns the method-not-found error `-32601`.
+- [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) and the existing rate limits on failing submissions do not change.
 - If you run your own Nitro sequencer, the method keeps working until the Nitro release that removes it. The release notes for that version will say so. Move any production or public traffic off this method before then.
 
 ## Timeline

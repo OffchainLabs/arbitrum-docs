@@ -70,7 +70,7 @@ The keypair is generated with the `anytrusttool keygen` utility, which ships in 
 
 ```shell
 docker run --rm -v $(pwd)/bls_keys:/home/user/bls_keys --entrypoint anytrusttool \
-offchainlabs/nitro-node:v3.12.1-70fa99a keygen --dir /home/user/bls_keys
+offchainlabs/nitro-node:v3.13.0-b72783f keygen --dir /home/user/bls_keys
 ```
 
 This creates two files in `bls_keys/`, both base64-encoded and readable only by their owner (mode `600`):
@@ -91,7 +91,7 @@ Save the following as `docker-compose.yml` in your working directory, replacing 
 ```yaml
 services:
   das-server:
-    image: offchainlabs/nitro-node:v3.12.1-70fa99a
+    image: offchainlabs/nitro-node:v3.13.0-b72783f
     entrypoint: ['/usr/local/bin/anytrustserver']
     command:
       - --parent-chain.node-url=<YOUR PARENT CHAIN RPC ENDPOINT>
@@ -169,7 +169,7 @@ This guide uses bind mounts rather than named volumes because they make key prov
 
 For your DAS to do its job, two parties need to reach it:
 
-- The <Term id="batch-poster">batch poster</Term> sends `das_store` RPC requests to the **RPC interface** (port `9876`). This endpoint should not be publicly discoverable: share its URL only with the chain owner through a private channel, and include a random string in the path (e.g., `das.your-chain.io/rpc/randomstring123`).
+- The <Term id="batch-poster">batch poster</Term> sends [`das_store`](/json-rpc-spike/das_store) RPC requests to the **RPC interface** (port `9876`). This endpoint should not be publicly discoverable: share its URL only with the chain owner through a private channel, and include a random string in the path (e.g., `das.your-chain.io/rpc/randomstring123`).
 - Your chain's nodes retrieve data from the **REST interface** (port `9877`), which is safe to expose publicly — ideally behind a CDN, or served by a [mirror DAS](/launch-arbitrum-chain/chain-config/data-availability/deploy-mirror-das) instead of your main DAS.
 
 The server itself has no TLS support, so don't expose ports `9876` and `9877` directly to the internet. Run a reverse proxy (e.g., [nginx](https://www.nginx.com/), [Caddy](https://caddyserver.com/), or [Traefik](https://traefik.io/traefik)) on the host — or as another Compose service — to terminate HTTPS and forward to the DAS ports. When using nginx, raise `client_max_body_size` (to at least `50M`, default is `1M`); otherwise, the batch poster receives `413 Request Entity Too Large` errors for larger batches and the DAS can't sign certificates for them.
@@ -190,7 +190,7 @@ curl -I http://localhost:9877/health
 
 ### Test 2: RPC health check
 
-The RPC interface has a health check for the underlying storage, invoked with the `das_healthCheck` RPC method:
+The RPC interface has a health check for the underlying storage, invoked with the [`das_healthCheck`](/json-rpc-spike/das_healthCheck) RPC method:
 
 ```shell
 curl -X POST \
@@ -210,7 +210,7 @@ First, generate an ECDSA keypair (again, no local Nitro build needed):
 ```shell
 mkdir -p ecdsa_keys
 docker run --rm -v $(pwd)/ecdsa_keys:/home/user/ecdsa_keys --entrypoint anytrusttool \
-offchainlabs/nitro-node:v3.12.1-70fa99a keygen --dir /home/user/ecdsa_keys --ecdsa
+offchainlabs/nitro-node:v3.13.0-b72783f keygen --dir /home/user/ecdsa_keys --ecdsa
 ```
 
 Then add the extra signer to your `docker-compose.yml` — a new flag in `command` and a new entry in `volumes` — and apply the change with `docker compose up -d`:

@@ -25,16 +25,16 @@ ArbOS upgrades are Arbitrum's equivalent of a hard fork and can change trace out
 
 ## Before you start
 
-| Requirement                                                                                                                           | Why it matters                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| A full node with the `debug` API enabled (`--http.api=eth,debug,net,web3`), or an RPC provider that exposes `debug_traceBlockByHash`. | Catching **ETH** delivered through internal calls requires call traces. The `eth` namespace alone is not sufficient.     |
-| A Nitro version greater than or equal to the release that ships the latest ArbOS used by your chain.                                  | Nitro is backward compatible, but trace output and gas accounting are tied to the active ArbOS version.                  |
-| The exact set of platform-controlled deposit addresses, plus supported token contract addresses with their decimals.                  | Every detection rule below keys off these two sets.                                                                      |
-| Confirmation of whether your chain supports the `finalized` and `safe` block tags.                                                    | These tags are available on Arbitrum One. On a Dedicated Blockchain, support depends on your parent-chain configuration. |
+| Requirement                                                                                                                                                                                                                      | Why it matters                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| A full node with the `debug` API enabled (`--http.api=eth,debug,net,web3`), or an RPC provider that exposes [`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbyhash). | Catching **ETH** delivered through internal calls requires call traces. The `eth` namespace alone is not sufficient.     |
+| A Nitro version greater than or equal to the release that ships the latest ArbOS used by your chain.                                                                                                                             | Nitro is backward compatible, but trace output and gas accounting are tied to the active ArbOS version.                  |
+| The exact set of platform-controlled deposit addresses, plus supported token contract addresses with their decimals.                                                                                                             | Every detection rule below keys off these two sets.                                                                      |
+| Confirmation of whether your chain supports the `finalized` and `safe` block tags.                                                                                                                                               | These tags are available on Arbitrum One. On a Dedicated Blockchain, support depends on your parent-chain configuration. |
 
 <Callout type="warn" title="Run an archive or debug-capable node">
 
-`debug_traceBlockByHash` may not return traces beyond a pruned node's retention window. Index in near real time, or run an archive node when you need to backfill historical blocks.
+[`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbyhash) may not return traces beyond a pruned node's retention window. Index in near real time, or run an archive node when you need to backfill historical blocks.
 
 </Callout>
 
@@ -64,7 +64,7 @@ Throughout this guide, "calldata" means a transaction's `input` field, the per-t
 
 ## Step 1: Stay in sync with the chain head
 
-1. Call `eth_blockNumber` to get the latest sequenced height.
+1. Call [`eth_blockNumber`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-blocknumber) to get the latest sequenced height.
 2. Compare it against your last scanned height.
 3. For each missing height, call `eth_getBlockByNumber(height, true)` to retrieve full transaction objects. The returned `transactions` array is ordered; use that ordering as the index for the trace output in the next step.
 4. **Handle reorganizations by rewinding, not patching.** Store each scanned block's hash, keyed by height. On each poll, confirm that every new block's `parentHash` matches the hash you stored for the height below it. A mismatch means the chain reorganized — and because a reorg can both remove a deposit and introduce a new one, re-checking only the records already in `READY` is not enough. Walk back to the most recent height whose stored hash still matches the canonical chain (the common ancestor), discard every `READY` entry and stored hash above it, move your scan cursor back to that height, and re-scan forward from there. You never need to rewind below the finalized height, because finalized blocks cannot reorganize.
@@ -153,7 +153,7 @@ Distinguish two operations that are both casually called "withdrawals."
 
 ### Exchange to the user on the same Dedicated Blockchain
 
-This is the common case: an ordinary transaction from your hot wallet to the user's address, either a native **ETH** transfer or a token `transfer()`. Submit the transaction and track it by hash. Mark the withdrawal complete only when `eth_getTransactionReceipt` returns a `status` of `0x1`, and apply the same finality discipline you use for deposits before treating it as irreversible. Use EIP-1559-style fee fields, and account for the parent-chain data-posting fee, which is reflected in the effective gas cost rather than in the gas units.
+This is the common case: an ordinary transaction from your hot wallet to the user's address, either a native **ETH** transfer or a token `transfer()`. Submit the transaction and track it by hash. Mark the withdrawal complete only when [`eth_getTransactionReceipt`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-gettransactionreceipt) returns a `status` of `0x1`, and apply the same finality discipline you use for deposits before treating it as irreversible. Use EIP-1559-style fee fields, and account for the parent-chain data-posting fee, which is reflected in the effective gas cost rather than in the gas units.
 
 ### Bridging value to the parent chain
 
@@ -174,13 +174,13 @@ Maintain at least one fixture per detection path so you can assert that your ind
 | 7    | `ArbitrumInternalTx` (`0x6A`) system transaction                         | No credit                                    |
 | 8    | `Transfer` event emitted by an unsupported or spoofed contract           | No credit (address not in the set)           |
 
-Each fixture should record the block hash, the transaction hash, the raw `eth_getTransactionByHash` and `eth_getTransactionReceipt` responses, the relevant slice of `debug_traceBlockByHash`, and the expected credit or rejection.
+Each fixture should record the block hash, the transaction hash, the raw [`eth_getTransactionByHash`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-gettransactionbyhash) and [`eth_getTransactionReceipt`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-gettransactionreceipt) responses, the relevant slice of [`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbyhash), and the expected credit or rejection.
 
 ## Version compatibility
 
 ArbOS upgrades can change the details this logic depends on, so confirm versions against the [ArbOS releases overview](/run-a-node/arbos-releases/overview) and the [Nitro releases page](https://github.com/OffchainLabs/nitro/releases) before each integration cycle. Three things can change across an upgrade and affect your indexer:
 
-- **Tracer output** — the structure or completeness of `debug_traceBlockByHash` call frames.
+- **Tracer output** — the structure or completeness of [`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbyhash) call frames.
 - **Gas accounting** — how `gasUsed` is computed and how the parent-chain data fee is represented.
 - **Transaction-type handling** — the addition of, or changes to, Arbitrum-native transaction types.
 
@@ -193,7 +193,7 @@ Run this whenever a new Nitro release or ArbOS upgrade targets your chain, befor
 1. **Watch the upgrade channels.** Subscribe to the [Arbitrum Node Upgrade Announcement channel on Telegram](https://t.me/arbitrumnodeupgrade) and read the relevant upgrade notice.
 2. **Test on Sepolia first.** Arbitrum Sepolia receives ArbOS upgrades ahead of Arbitrum One. Point a staging indexer at a Sepolia node running the new Nitro version.
 3. **Replay your test vectors.** Run TV-1 through TV-8 against the upgraded node and assert identical credit and rejection outcomes.
-4. **Diff the raw responses.** Compare `debug_traceBlockByHash`, `eth_getTransactionReceipt`, and `eth_getBlockByNumber` payloads before and after the upgrade for the same fixtures, and investigate any structural change.
+4. **Diff the raw responses.** Compare [`debug_traceBlockByHash`](https://geth.ethereum.org/docs/interacting-with-geth/rpc/ns-debug#debugtraceblockbyhash), [`eth_getTransactionReceipt`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-gettransactionreceipt), and [`eth_getBlockByNumber`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-getblockbynumber) payloads before and after the upgrade for the same fixtures, and investigate any structural change.
 5. **Verify the two invariants explicitly.** Confirm that no invalid or reverted transaction produces a credit, and that no valid deposit on any path is missed.
 6. **Confirm the finality tags.** Check that the `finalized` height advances and that you are not crediting on `latest`.
 7. **Upgrade your own node** to the required Nitro version per the [Nitro support policy](/run-a-node/nitro-support-policy), then re-run Steps 3 through 6 on your production chain shortly after activation.

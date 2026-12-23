@@ -794,17 +794,17 @@ Once your account holds some **ETH**, deploy your contract to Arbitrum Sepolia:
 
 MetaMask signs the deploy with your account and sends it to the Arbitrum Sepolia RPC URL you added.
 
-Congratulations! You've just deployed **business logic and data** to Arbitrum Sepolia. This logic and data will be hashed and submitted within a transaction to Ethereum's parent chian Sepolia network, and then it will be mirrored across all nodes in the Sepolia network[^6].
+Congratulations! You've deployed **business logic and data** to Arbitrum Sepolia. The <Term id="batch-poster">batch poster</Term> compresses your deployment transaction into a batch with other transactions. It then posts the batch to Ethereum Sepolia, the <Term id="parent-chain">parent chain</Term> of Arbitrum Sepolia. Every node in the Ethereum Sepolia network receives a copy of the batch[^6].
 
 To view your smart contract in a blockchain explorer, visit `https://sepolia.arbiscan.io/address/0x...B3`, but replace the `0x...B3` part of the URL with the full address of your deployed smart contract.
 
-Select **Arbitrum Sepolia** from Metamask's dropdown, paste your contract address into the `VendingMachine` below, and click **Get cupcake!**. You should be prompted to sign a transaction that gives you a cupcake.
+Select **Arbitrum Sepolia** from MetaMask's dropdown, paste your contract address into the `VendingMachine` below, and click **Get cupcake!**. You should be prompted to sign a transaction that gives you a cupcake.
 
 <VendingMachine id="smart-sepolia-cupcakes" type="web3-arb-sepolia" />
 
-The final step is deploying our Cupcake machine to a production network, such as Ethereum, Arbitrum One, or Arbitrum Nitro.
+The final step is to deploy your Cupcake machine to a production network, such as Ethereum, Arbitrum One, or Arbitrum Nova.
 The good news is: deploying a smart contract in production is exactly the same as for Sepolia Testnet.
-The harder news: it will cost real money, this time. If you deploy on Ethereum, the fees can be significant and the transaction confirmation time <Var name="l1SlotTimeSeconds" /> seconds on average.
+The harder news: it costs real money, this time. If you deploy on Ethereum, the fees can be significant and the transaction confirmation time <Var name="l1SlotTimeSeconds" /> seconds on average.
 Arbitrum, a child chain, reduces these costs about 10X and a confirmation time in the same order while maintaining a similar level of security and decentralization. For an in-depth look at how fees are calculated and estimated, see [How to estimate gas](/arbitrum-essentials/how-to-estimate-gas).
 
 ## Summary

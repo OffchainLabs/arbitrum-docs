@@ -54,7 +54,7 @@ Start the validation node with the JWT secret:
 docker run --rm -it \
   --entrypoint nitro-val \
   -p 0.0.0.0:5200:5200 \
-  offchainlabs/nitro-node:v3.12.1-70fa99a \
+  offchainlabs/nitro-node:v3.13.0-b72783f \
   --auth.addr 127.0.0.1 \
   --auth.origins 0.0.0.0 \
   --auth.jwtsecret /tmp/nitro-val.jwt \
@@ -79,7 +79,7 @@ Start the bonder node with the following command, connecting it to your validati
 ```bash
 docker run --rm -it \
   -v /some/local/dir/arbitrum:/home/user/.arbitrum \
-  offchainlabs/nitro-node:v3.12.1-70fa99a \
+  offchainlabs/nitro-node:v3.13.0-b72783f \
   --parent-chain.connection.url=<parent-chain-endpoint> \
   --node.staker.enable=true \
   --node.staker.strategy=MakeNodes \
@@ -161,7 +161,7 @@ helm install nitro-validator offchainlabs/nitro --values validation_values.yaml
 To get a full list of parameters for the validation node, you can run the following command:
 
 ```bash
-docker run --rm -it --entrypoint nitro-val  offchainlabs/nitro-node:v3.12.1-70fa99a  --help
+docker run --rm -it --entrypoint nitro-val  offchainlabs/nitro-node:v3.13.0-b72783f  --help
 ```
 
 ### Additional configurations for helm charts
@@ -184,22 +184,22 @@ You can also check where this log (`validation node started`) appears:
 
 When AUTH-RPC is enabled, the validation node registers the `validation` namespace, exposing the following methods (all prefixed `validation_` in RPC requests):
 
-| Method                                    | Purpose                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| `validation_name`                         | Returns the validation node identifier.                              |
-| `validation_capacity`                     | Returns the configured concurrent-execution capacity.                |
-| `validation_room`                         | Returns the number of currently available execution slots.           |
-| `validation_validate`                     | Runs one validation against a given input and WASM module root.      |
-| `validation_wasmModuleRoots`              | Lists the WASM module roots this node can validate.                  |
-| `validation_stylusArchs`                  | Lists the Stylus target architectures the node supports.             |
-| `validation_createExecutionRun`           | Starts a long-running execution and returns an `execid` handle.      |
-| `validation_getStepAt`                    | Returns the machine hash and global state at a given step.           |
-| `validation_getMachineHashesWithStepSize` | Batch step-hash lookup, used during challenge resolution.            |
-| `validation_getProofAt`                   | Returns the one-step proof at a given step.                          |
-| `validation_prepareRange`                 | Pre-loads execution state for a step range.                          |
-| `validation_execKeepAlive`                | Heartbeats an execution run to extend its retention.                 |
-| `validation_checkAlive`                   | Probes that an execution run is still loaded on the validation node. |
-| `validation_closeExec`                    | Releases an execution run's resources.                               |
+| Method                                                                                               | Purpose                                                              |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [`validation_name`](/json-rpc-spike/validation_name)                                                 | Returns the validation node identifier.                              |
+| [`validation_capacity`](/json-rpc-spike/validation_capacity)                                         | Returns the configured concurrent-execution capacity.                |
+| [`validation_room`](/json-rpc-spike/validation_room)                                                 | Returns the number of currently available execution slots.           |
+| [`validation_validate`](/json-rpc-spike/validation_validate)                                         | Runs one validation against a given input and WASM module root.      |
+| [`validation_wasmModuleRoots`](/json-rpc-spike/validation_wasmModuleRoots)                           | Lists the WASM module roots this node can validate.                  |
+| [`validation_stylusArchs`](/json-rpc-spike/validation_stylusArchs)                                   | Lists the Stylus target architectures the node supports.             |
+| [`validation_createExecutionRun`](/json-rpc-spike/validation_createExecutionRun)                     | Starts a long-running execution and returns an `execid` handle.      |
+| [`validation_getStepAt`](/json-rpc-spike/validation_getStepAt)                                       | Returns the machine hash and global state at a given step.           |
+| [`validation_getMachineHashesWithStepSize`](/json-rpc-spike/validation_getMachineHashesWithStepSize) | Batch step-hash lookup, used during challenge resolution.            |
+| [`validation_getProofAt`](/json-rpc-spike/validation_getProofAt)                                     | Returns the one-step proof at a given step.                          |
+| [`validation_prepareRange`](/json-rpc-spike/validation_prepareRange)                                 | Pre-loads execution state for a step range.                          |
+| [`validation_execKeepAlive`](/json-rpc-spike/validation_execKeepAlive)                               | Heartbeats an execution run to extend its retention.                 |
+| [`validation_checkAlive`](/json-rpc-spike/validation_checkAlive)                                     | Probes that an execution run is still loaded on the validation node. |
+| [`validation_closeExec`](/json-rpc-spike/validation_closeExec)                                       | Releases an execution run's resources.                               |
 
 These methods are internal protocol calls between the bond and the validation node. You normally don't invoke them directly—the bonder calls them automatically when it needs validation work. This reference is most useful for reading logs or debugging connectivity between the two components.
 

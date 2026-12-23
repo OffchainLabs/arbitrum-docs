@@ -2,6 +2,7 @@ import { docs } from 'collections/dynamic';
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 
+import { openapiPageMarkdown } from './openapi';
 import { expandSectionCards, sectionCards } from './section-cards.ts';
 import { docsContentRoute, docsImageRoute, docsPreviewRoute, docsRoute } from './shared';
 
@@ -67,8 +68,11 @@ export async function getLLMText(page: (typeof source)['$inferPage']) {
   const processed = expandSectionCards(await page.data.getText('processed'), (authoredHrefs) =>
     getSectionCards(page.url, authoredHrefs),
   );
+  const preload = page.data._openapi?.preload;
+  const schemaId = Array.isArray(preload) && typeof preload[0] === 'string' ? preload[0] : '';
+  const api = schemaId ? await openapiPageMarkdown(schemaId, page.slugs.at(-1) ?? '') : '';
 
   return `# ${page.data.title} (${page.url})
 
-${processed}`;
+${processed}${api}`;
 }

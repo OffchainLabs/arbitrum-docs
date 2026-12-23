@@ -16,7 +16,7 @@ and [Pinax](https://pinax.network/).
 
 **Firehose** extracts blocks once and persists them as flat files, then streams them to consumers
 over gRPC. Because the same files serve both historical and live reads, one integration covers
-backfill and tail — you don't pair a websocket subscription with batched `eth_getLogs` calls for
+backfill and tail — you don't pair a websocket subscription with batched [`eth_getLogs`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-getlogs) calls for
 history.
 
 **Substreams** runs on top of Firehose. You write modules in Rust, compile them to WebAssembly, and

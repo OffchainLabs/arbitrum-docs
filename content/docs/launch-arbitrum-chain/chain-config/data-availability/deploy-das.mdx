@@ -39,7 +39,7 @@ There are two main interfaces that can be enabled in a DAS: an **RPC interface**
 
 DA servers listen on two primary interfaces:
 
-1.  Its **RPC interface** listens for `das_store` RPC messages coming from the sequencer. Messages are signed by the sequencer, and the DAS checks this signature upon receipt.
+1.  Its **RPC interface** listens for [`das_store`](/json-rpc-spike/das_store) RPC messages coming from the sequencer. Messages are signed by the sequencer, and the DAS checks this signature upon receipt.
 2.  Its **REST interface** respond to HTTP `GET` requests pointed at `/get-by-hash/<hex encoded data hash>`. This uses the hash of the data batch as a unique identifier, and will always return the same data for a given hash.
 
 ### Storage options
@@ -122,7 +122,7 @@ Here's an example of how to use the `anytrusttool keygen` utility inside Docker 
 
 ```shell
 docker run -v $(pwd)/bls_keys:/data/keys --entrypoint anytrusttool \
-offchainlabs/nitro-node:v3.12.1-70fa99a keygen --dir /data/keys
+offchainlabs/nitro-node:v3.13.0-b72783f keygen --dir /data/keys
 ```
 
 ### Step 2: Deploy the DAS
@@ -235,7 +235,7 @@ template:
         - -c
         - |
         /usr/local/bin/anytrustserver --parent-chain.node-url "<YOUR PARENT CHAIN RPC ENDPOINT>" --parent-chain.sequencer-inbox-address "<ADDRESS OF SEQUENCERINBOX ON PARENT CHAIN>" --data-availability.key.key-dir /home/user/data/keys --enable-rpc --rpc-addr '0.0.0.0' --log-level INFO --enable-rest --rest-addr '0.0.0.0' --data-availability.local-cache.enable --data-availability.rest-aggregator.enable --data-availability.rest-aggregator.online-url-list "<URL TO LIST OF REST ENDPOINTS>" --data-availability.s3-storage.enable --data-availability.s3-storage.access-key "<YOUR ACCESS KEY>" --data-availability.s3-storage.bucket "<YOUR BUCKET>" --data-availability.s3-storage.region "<YOUR REGION>" --data-availability.s3-storage.secret-key "<YOUR SECRET KEY>" --data-availability.s3-storage.object-prefix "<YOUR OBJECT KEY PREFIX>/" --data-availability.local-file-storage.enable --data-availability.local-file-storage.data-dir /home/user/data/das-data
-        image: offchainlabs/nitro-node:v3.12.1-70fa99a
+        image: offchainlabs/nitro-node:v3.13.0-b72783f
         imagePullPolicy: Always
         resources:
         limits:
@@ -304,7 +304,7 @@ Once the DAS is running, we can test if everything is working correctly using th
 
 ### Test 1: RPC health check
 
-The RPC interface enabled in the DAS has a health check for the underlying storage that can be invoked by using the RPC method `das_healthCheck` that returns a status `200` if the DAS is active.
+The RPC interface of the DAS has a health check for the underlying storage. Call [`das_healthCheck`](/json-rpc-spike/das_healthCheck). It returns `null` if the storage is healthy and a JSON-RPC error if not.
 
 **Example**:
 
@@ -332,7 +332,7 @@ anytrusttool keygen --dir /some/local/dir/keys --ecdsa
 You can also use the `docker run` command as follows:
 
 ```shell
-docker run --rm -it -v /some/local/dir:/home/user/data --entrypoint anytrusttool offchainlabs/nitro-node:v3.12.1-70fa99a keygen --dir /home/user/data/keys --ecdsa
+docker run --rm -it -v /some/local/dir:/home/user/data --entrypoint anytrusttool offchainlabs/nitro-node:v3.13.0-b72783f keygen --dir /home/user/data/keys --ecdsa
 ```
 
 #### Step 2: Change the DAS configuration and restart the server
@@ -368,7 +368,7 @@ anytrusttool client rpc store --rpc-client.rpc.url http://localhost:9876 --messa
 You can also use the `docker run` command:
 
 ```shell
-docker run --rm -it -v /some/local/dir:/home/user/data --network="host" --entrypoint anytrusttool offchainlabs/nitro-node:v3.12.1-70fa99a client rpc store --rpc-client.rpc.url http://localhost:9876 --message "Hello world" --signing-key /home/user/data/keys/ecdsa
+docker run --rm -it -v /some/local/dir:/home/user/data --network="host" --entrypoint anytrusttool offchainlabs/nitro-node:v3.13.0-b72783f client rpc store --rpc-client.rpc.url http://localhost:9876 --message "Hello world" --signing-key /home/user/data/keys/ecdsa
 ```
 
 The above command will output the `Hex Encoded Data Hash` which can then be used to retrieve the data in the next step.
@@ -384,7 +384,7 @@ anytrusttool client rest getbyhash --url http://localhost:9877 --data-hash 0xDat
 You can also use the `docker run` command:
 
 ```shell
-docker run --rm -it --network="host" --entrypoint anytrusttool offchainlabs/nitro-node:v3.12.1-70fa99a client rest getbyhash --url http://localhost:9877 --data-hash 0xDataHash
+docker run --rm -it --network="host" --entrypoint anytrusttool offchainlabs/nitro-node:v3.13.0-b72783f client rest getbyhash --url http://localhost:9877 --data-hash 0xDataHash
 ```
 
 If we set `0xDataHash` to `0x052cca0e379137c975c966bcc69ac8237ac38dc1fcf21ac9a6524c87a2aab423` (from the previous step), then the result should be: `Message: Hello world`
@@ -436,7 +436,7 @@ Finally, as explained in the previous section, if you're also running a mirror D
 
 ## External signer support
 
-By default the batch poster uses the same ECDSA key to sign `das_store` requests as it uses to sign the batch transactions sent to the <Term id="sequencer-inbox">Sequencer Inbox</Term> contract. Many installations use an external signer for securing the batch poster's key. While using an external signer is suported for signing batch transactions, it is not currently supported for signing the requests sent to the DA Committee. Currently, if you want to use an external signer for the batch transactions together with AnyTrust, you must generate a separate key for signing the requests sent to the DA Committee. If a <Term id="wallet">wallet</Term> file is used the account must be named "l1-batch-poster".
+By default the batch poster uses the same ECDSA key to sign [`das_store`](/json-rpc-spike/das_store) requests as it uses to sign the batch transactions sent to the <Term id="sequencer-inbox">Sequencer Inbox</Term> contract. Many installations use an external signer for securing the batch poster's key. While using an external signer is suported for signing batch transactions, it is not currently supported for signing the requests sent to the DA Committee. Currently, if you want to use an external signer for the batch transactions together with AnyTrust, you must generate a separate key for signing the requests sent to the DA Committee. If a <Term id="wallet">wallet</Term> file is used the account must be named "l1-batch-poster".
 
 The batch poster would need to have the configuration for the external signer
 
