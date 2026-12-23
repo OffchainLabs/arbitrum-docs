@@ -78,12 +78,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
       </div>
       <DocsBody>
         <MDX
-          components={getMDXComponents({
-            a: createRelativeLink(source, page),
-            OpenAPIPage: async (props: ComponentProps<typeof OpenAPIPage>) => (
-              <OpenAPIPage {...await openapi.preloadOpenAPIPage(page)} {...props} />
-            ),
-          })}
+          components={getMDXComponents(
+            {
+              a: createRelativeLink(source, page),
+              OpenAPIPage: async (props: ComponentProps<typeof OpenAPIPage>) => (
+                <OpenAPIPage {...await openapi.preloadOpenAPIPage(page)} {...props} />
+              ),
+            },
+            page.url,
+          )}
         />
       </DocsBody>
       <Feedback onSendAction={onPageFeedbackAction} />
