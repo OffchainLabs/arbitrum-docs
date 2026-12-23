@@ -64,7 +64,7 @@ It supports two settlement mechanisms:
 
 `charge()` returns a `Method.toServer` handler. In `verify(credential, request)`, it independently re-derives and re-checks every value the client claimed (recipient, amount, deadline, nonce/challenge-hash, signature via `verifyTypedData`, `balance`, and, for permit2, the Permit2 allowance and split amounts). Then it:
 
-1. Simulates the transaction with `eth_call` (so a bad credential doesn’t waste gas).
+1. Simulates the transaction with [`eth_call`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-call) (so a bad credential doesn’t waste gas).
 2. Submits `transferWithAuthorization` (authorization) or `permitWitnessTransferFrom` (permit2) from the merchant’s account.
 3. `waitForTransactionReceipt`, then verifies the emitted Transfer logs match the expected recipients/amounts.
 4. Returns an `mppx` Receipt: `method: "arbitrum", status: "success", timestamp, reference: txHash`.

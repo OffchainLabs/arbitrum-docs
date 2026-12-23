@@ -127,8 +127,9 @@ test('section includes and repeated includes follow the Fumadocs include plugin'
   });
   const compile = await createAnchorCompiler(root);
   const { ids } = await compile(path.join(root, 'content/docs/page.mdx'));
-  // Fumadocs ends a heading selection at the next heading, including a deeper one.
-  assert.deepEqual([...ids], ['selected', 'repeated', 'repeated-1']);
+  // Fumadocs keeps deeper headings in a heading selection and ends it at the next heading of the
+  // same or a shallower depth.
+  assert.deepEqual([...ids], ['selected', 'child', 'repeated', 'repeated-1']);
 });
 
 test('check-links blocks missing fragments and fails on compilation errors', (t) => {

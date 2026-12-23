@@ -182,9 +182,9 @@ The child chain gas price on a given <Term id="arbitrum-chain">Arbitrum chain</T
 
 ### Estimating child chain gas
 
-Calling the Arbitrum Node's `eth_estimateGas` RPC returns a value sufficient to cover the full transaction fee at the given child chain gas price; i.e., the value returned from `eth_estimateGas` multiplied by the child chain gas price tells you how much total **ETH** is required for the transaction to succeed.
+Calling the Arbitrum Node's [`eth_estimateGas`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-estimategas) RPC returns a value sufficient to cover the full transaction fee at the given child chain gas price; i.e., the value returned from [`eth_estimateGas`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-estimategas) multiplied by the child chain gas price tells you how much total **ETH** is required for the transaction to succeed.
 
-This means that, for a given operation, the value returned by `eth_estimateGas` will change over time (as the parent chain's calldata price fluctuates). (See [2-dimensional fees](https://medium.com/offchainlabs/understanding-arbitrum-2-dimensional-fees-fd1d582596c9) and [How to estimate gas in Arbitrum](/arbitrum-essentials/how-to-estimate-gas) for more.)
+This means that, for a given operation, the value returned by [`eth_estimateGas`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-estimategas) will change over time (as the parent chain's calldata price fluctuates). (See [2-dimensional fees](https://medium.com/offchainlabs/understanding-arbitrum-2-dimensional-fees-fd1d582596c9) and [How to estimate gas in Arbitrum](/arbitrum-essentials/how-to-estimate-gas) for more.)
 
 ### Child chain gas fees
 
@@ -214,7 +214,7 @@ That gives three outcomes:
 | <Term id="first-come-first-serve-fcfs">FCFS</Term>, tips not collected | Nothing. Arrival time sets the order, and the sender pays the basefee. |
 | [PGA](/how-arbitrum-works/priority-gas-auction/pga), tips collected    | The tip sets the ordering position and the chain collects it.          |
 
-Under PGA, the sequencer keys its priority queue on the <Term id="priority-fee">priority fee</Term>, computed per <Term id="eip-1559">EIP-1559</Term> as `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee_per_gas)`. Paying more moves a transaction up the queue; it never lowers the basefee the transaction owes. A transaction that pays no tip still gets included, because the anti-starvation boost raises its position each round.
+Under PGA, the sequencer keys its priority queue on the <Term id="priority-fee">priority fee</Term>, computed per <Term id="eip-1559">EIP-1559</Term> as `min(max_priority_fee_per_gas, max_fee_per_gas - base_fee_per_gas)`. Paying more moves a transaction up the queue; it never lowers the basefee the transaction owes.
 
 <Term id="arbitrum-one">Arbitrum One</Term> runs PGA and collects tips, sending 97% of the proceeds to the <Term id="arbitrum-dao">Arbitrum DAO</Term> treasury and 3% to the Arbitrum Developer Guild. To turn either setting on for your own chain, see [Priority fees collection](/launch-arbitrum-chain/chain-config/costs/priority-fees) and [PGA for Arbitrum chains](/launch-arbitrum-chain/chain-config/sequencer/pga).
 

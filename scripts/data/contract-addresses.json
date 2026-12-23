@@ -1,0 +1,66 @@
+{
+  "chains": {
+    "arbOne": {
+      "rollup": "0x4DCeB440657f21083db8aDd07665f8ddBe1DCfc0",
+      "coreProxyAdmin": "0x554723262467F125Ac9e1cDFa9Ce15cc53822dbD",
+      "fraudProof": {
+        "ChallengeManager": "0xA5565d266c3c3Ee90B16Be8A5b13d587ef559fB0",
+        "OneStepProver0": "0x35FBC5F03d86E88973B06Fb9C5a913D54AbdF731",
+        "OneStepProverMemory": "0xe0ba77e0E24de5369e3B268Ea79fDe716e2EC48b",
+        "OneStepProverMath": "0xaB9596a0aaF28bc798c453434EC2DC0F8F0bF921",
+        "OneStepProverHostIo": "0xa07cD154340CC74EcF156FFB9fb378Ee29Ca71Cf",
+        "OneStepProofEntry": "0x4397fE1E959Ba81B9D5f1A9679Ddd891955A42d6"
+      }
+    },
+    "nova": {
+      "rollup": "0xE7E8cCC7c381809BDC4b213CE44016300707B7Bd",
+      "coreProxyAdmin": "0x71D78dC7cCC0e037e12de1E50f5470903ce37148",
+      "fraudProof": {
+        "ChallengeManager": "0xFE66b18Ef1B943F8594A2710376Af4B01AcfA688",
+        "OneStepProver0": "0x35FBC5F03d86E88973B06Fb9C5a913D54AbdF731",
+        "OneStepProverMemory": "0xe0ba77e0E24de5369e3B268Ea79fDe716e2EC48b",
+        "OneStepProverMath": "0xaB9596a0aaF28bc798c453434EC2DC0F8F0bF921",
+        "OneStepProverHostIo": "0xa07cD154340CC74EcF156FFB9fb378Ee29Ca71Cf",
+        "OneStepProofEntry": "0x4397fE1E959Ba81B9D5f1A9679Ddd891955A42d6"
+      }
+    },
+    "sepolia": {
+      "rollup": "0x042B2E6C5E99d4c521bd49beeD5E99651D9B0Cf4",
+      "coreProxyAdmin": "0xdd63bCAA89d7c3199Ef220c1Dd59C49F821078B8",
+      "fraudProof": {
+        "ChallengeManager": "0xC60b56Ff6aAb3FE8B9Bd70040Fe9E95A26258B4C",
+        "OneStepProver0": "0x3Fe73F959C44e04d660dBFBbeffd51FD2c091377",
+        "OneStepProverMemory": "0x6268Fc8dB1b5083b405b2C51808Df3619783ec2d",
+        "OneStepProverMath": "0x42f58c90583eC3fA0E0b724dEDF755AE1068e8Fa",
+        "OneStepProverHostIo": "0xdB2c541e20Bd1830c8a050341Fca0Af51489C165",
+        "OneStepProofEntry": "0xB9cf664A1beD8F74f4B893a18c86eCe876CdAE80"
+      }
+    }
+  },
+  "factories": {
+    "RollupCreator": {
+      "version": "3.2",
+      "addresses": {
+        "1": "0xe06Bc77336E201c4C08751918A4bB99ddf0e1Bf7",
+        "8453": "0x8d1668636D053C10F57367D68118bD624f41ffe6",
+        "42161": "0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B",
+        "42170": "0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B",
+        "84532": "0x8d1668636D053C10F57367D68118bD624f41ffe6",
+        "421614": "0xF5962AD061A1aD6F38F340F5b267b3593cC1Cd7B",
+        "11155111": "0xe06Bc77336E201c4C08751918A4bB99ddf0e1Bf7"
+      }
+    },
+    "TokenBridgeCreator": {
+      "version": "1.2",
+      "addresses": {
+        "1": "0x60D9A46F24D5a35b95A78Dd3E793e55D94EE0660",
+        "8453": "0x4C240987d6fE4fa8C7a0004986e3db563150CA55",
+        "42161": "0x2f5624dc8800dfA0A82AC03509Ef8bb8E7Ac000e",
+        "42170": "0x8B9D9490a68B1F16ac8A21DdAE5Fd7aB9d708c14",
+        "84532": "0xFC71d21a4FE10Cc0d34745ba9c713836f82f8DE3",
+        "421614": "0x56C486D3786fA26cc61473C499A36Eb9CC1FbD8E",
+        "11155111": "0x7edb2dfBeEf9417e0454A80c51EE0C034e45a570"
+      }
+    }
+  }
+}

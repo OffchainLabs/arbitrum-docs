@@ -16,6 +16,8 @@ import { ReferenceList } from '@/components/mdx/ReferenceList';
 import { Term } from '@/components/mdx/Term';
 import { Var } from '@/components/mdx/Var';
 import { EdgeChallengeFlow } from '@/components/widgets/EdgeChallengeFlow';
+import { FlowDiagram } from '@/components/widgets/FlowDiagram';
+import { OpenAPIPage } from '@/components/widgets/OpenAPIPage';
 import {
   ChecklistItem,
   ConfigGuidance,
@@ -35,7 +37,9 @@ export function getMDXComponents(components?: MDXComponents) {
     AEL: AddressExplorerLink,
     Callout,
     EdgeChallengeFlow,
+    FlowDiagram,
     ImageZoom,
+    OpenAPIPage,
     // Markdown images arrive with `src`, `width` and `height` that remark-image measured from
     // `public/`. `rounded-lg` matches the Fumadocs default `img` this mapping replaces.
     img: (props: ComponentProps<'img'>) => (
