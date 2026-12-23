@@ -1,0 +1,78 @@
+---
+title: "Arbitrum's post-quantum and AI-resistance plan"
+description: What changes when Arbitrum prepares for post-quantum security and AI-resistance in 2027, and what you need to do.
+content_type: 'concept'
+author: pete-vielhaber
+sme: pete-vielhaber
+---
+
+Offchain Labs plans to prepare <Term id="arbitrum-one">Arbitrum One</Term> and other Arbitrum chains for post-quantum security and AI-resistance in 2027. Many changes target the first half of the year. For the full roadmap, read [Arbitrum's post-quantum roadmap for 2027](https://blog.arbitrum.io/post-quantum-roadmap-2027/).
+
+<Callout type="info" title="What this means for you">
+
+- You do not need to do anything yet. Your wallet keeps working as it does today.
+- When post-quantum key registration opens, register a new key through your wallet before governance switches off Elliptic Curve Digital Signature Algorithm (ECDSA), today's signature scheme.
+- If you are a developer, also read [What developers need to do](#what-developers-need-to-do).
+
+</Callout>
+
+## Why Arbitrum is changing
+
+The plan addresses two risks:
+
+- Quantum computers could eventually break the elliptic-curve signatures that secure blockchains.
+- Advances in AI could help attackers find weaknesses in cryptographic systems.
+
+No publicly known attack can forge transactions on Arbitrum or Ethereum today. Threat timelines are uncertain, so Offchain Labs can accelerate the roadmap if needed. The roadmap builds on work by the Offchain Labs post-quantum working group, formed in early 2026.
+
+## What changes in the Arbitrum platform
+
+Offchain Labs builds these parts of the Arbitrum platform directly:
+
+| Change                                                             | What it does                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Security Council multisig                                          | The Arbitrum Security Council moves its multisig to post-quantum signing. A multisig is a smart contract that needs several signers to approve a transaction. This change needs nothing from Ethereum or the Arbitrum protocol, and work has started. Offchain Labs will share the tooling so other Arbitrum chains can migrate their keys. |
+| Signature aggregation                                              | Post-quantum signatures are many times larger than today's signatures, which raises the cost of posting data to Ethereum. One aggregate zero-knowledge (ZK) proof replaces a batch of signatures.                                                                                                                                           |
+| Data pricing                                                       | A new data-pricing algorithm accompanies signature aggregation.                                                                                                                                                                                                                                                                             |
+| Post-quantum <Term id="arbitrum-anytrust-protocol">AnyTrust</Term> | A post-quantum version of AnyTrust for data availability.                                                                                                                                                                                                                                                                                   |
+| <Term id="bold">BoLD</Term> and multi-prover                       | BoLD already relies mostly on hash functions, which are less vulnerable to quantum attacks than public-key cryptography. The planned multi-prover design will use Succinct's upcoming post-quantum proof systems.                                                                                                                           |
+
+## What changes for your account
+
+The largest change for users comes with the <Term id="arbos">ArbOS</Term> upgrade that brings Ethereum's Hegotá changes to Arbitrum. This upgrade needs governance approval.
+
+- The upgrade adds native account abstraction through [Frame Transactions (EIP-8141)](https://eips.ethereum.org/EIPS/eip-8141).
+- You can add a quantum-resistant signing key to your existing account. Your address and balances stay the same.
+- The leading candidate for these keys is leanSPHINCS, a hash-based scheme.
+- Offchain Labs is exploring a shared keystore, so you could register one key for both Ethereum and Arbitrum chains.
+
+Later, each chain's governance switches off ECDSA. This step may come after 2027. For Arbitrum One, the <Term id="arbitrum-dao">Arbitrum DAO</Term> decides when.
+
+## How Ethereum's upgrades fit in
+
+Arbitrum settles to Ethereum, so Ethereum's own upgrades are part of the plan. Offchain Labs helps build them:
+
+- The Offchain Labs Prysm team develops a consensus client that secures 21% of Ethereum.
+- Offchain Labs helped deliver Hegotá devnet-0, Ethereum's first post-quantum devnet.
+- Offchain Labs co-authored key proposals for post-quantum accounts and consensus.
+
+Arbitrum upgrades that do not depend on Ethereum ship as soon as they are ready. The other upgrades move in step with Ethereum. If Ethereum's transition runs late, or a new risk emerges, Offchain Labs has contingency plans and can accelerate its own work.
+
+## What developers need to do
+
+1. Register post-quantum keys for each key you control, including deployer, owner, upgrade, and relayer keys.
+2. Support smart-account signatures ([ERC-1271](https://eips.ethereum.org/EIPS/eip-1271)).
+3. Remove hardcoded gas limits on calls to `ecrecover`.
+4. Watch [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151). Wait for official documentation before you change any contracts.
+
+Under the current EIP-8151 draft, `ecrecover` rejects signatures from accounts that have disabled ECDSA. The draft also changes its gas cost:
+
+| Access | Gas cost today | Gas cost under the EIP-8151 draft |
+| ------ | -------------- | --------------------------------- |
+| Warm   | 3,000          | 3,200                             |
+| Cold   | 3,000          | 6,100                             |
+
+## Protect yourself from scams
+
+- Updates come only through the Offchain Labs and [Arbitrum blogs](https://blog.arbitrum.io/) and [X accounts](https://x.com/arbitrum).
+- No one from the team will DM you, ask for your seed phrase, or ask you to move funds.
