@@ -6,12 +6,12 @@ author: pete-vielhaber
 sme: pete-vielhaber
 ---
 
-Offchain Labs plans to prepare <Term id="arbitrum-one">Arbitrum One</Term> and other Arbitrum chains for post-quantum security and AI-resistance in 2027. Many changes target the first half of the year. For the full roadmap, read [Arbitrum's post-quantum roadmap for 2027](https://blog.arbitrum.io/post-quantum-roadmap-2027/).
+Offchain Labs plans to prepare <Term id="arbitrum-one">Arbitrum One</Term> and other Arbitrum chains for post-quantum security and AI-resistance in 2027. Many changes target the first half of the year. The plan has parts for [all Arbitrum chains](#what-changes-for-all-arbitrum-chains), for [Arbitrum One](#what-changes-for-arbitrum-one), and for [other Arbitrum chains](#what-changes-for-other-arbitrum-chains). For the full roadmap, read [Arbitrum's post-quantum roadmap for 2027](https://blog.arbitrum.io/post-quantum-roadmap-2027/).
 
 <Callout type="info" title="What this means for you">
 
 - You do not need to do anything yet. Your wallet keeps working as it does today.
-- When post-quantum key registration opens, register a new key through your wallet before governance switches off Elliptic Curve Digital Signature Algorithm (ECDSA), today's signature scheme.
+- When post-quantum key registration opens, register a new key through your wallet before your chain's governance switches off Elliptic Curve Digital Signature Algorithm (ECDSA), today's signature scheme.
 - If you are a developer, also read [What developers need to do](#what-developers-need-to-do).
 
 </Callout>
@@ -25,28 +25,38 @@ The plan addresses two risks:
 
 No publicly known attack can forge transactions on Arbitrum or Ethereum today. Threat timelines are uncertain, so Offchain Labs can accelerate the roadmap if needed. The roadmap builds on work by the Offchain Labs post-quantum working group, formed in early 2026.
 
-## What changes in the Arbitrum platform
+## What changes for all Arbitrum chains
 
-Offchain Labs builds these parts of the Arbitrum platform directly:
+### Platform changes
 
-| Change                                                             | What it does                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Security Council multisig                                          | The Arbitrum Security Council moves its multisig to post-quantum signing. A multisig is a smart contract that needs several signers to approve a transaction. This change needs nothing from Ethereum or the Arbitrum protocol, and work has started. Offchain Labs will share the tooling so other Arbitrum chains can migrate their keys. |
-| Signature aggregation                                              | Post-quantum signatures are many times larger than today's signatures, which raises the cost of posting data to Ethereum. One aggregate zero-knowledge (ZK) proof replaces a batch of signatures.                                                                                                                                           |
-| Data pricing                                                       | A new data-pricing algorithm accompanies signature aggregation.                                                                                                                                                                                                                                                                             |
-| Post-quantum <Term id="arbitrum-anytrust-protocol">AnyTrust</Term> | A post-quantum version of AnyTrust for data availability.                                                                                                                                                                                                                                                                                   |
-| <Term id="bold">BoLD</Term> and multi-prover                       | BoLD already relies mostly on hash functions, which are less vulnerable to quantum attacks than public-key cryptography. The planned multi-prover design will use Succinct's upcoming post-quantum proof systems.                                                                                                                           |
+Offchain Labs builds these parts of the Arbitrum platform directly. Each chain chooses whether and when to deploy them.
 
-## What changes for your account
+| Change                                       | What it does                                                                                                                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Signature aggregation                        | Post-quantum signatures are many times larger than today's signatures, which raises the cost of posting data to Ethereum. One aggregate zero-knowledge (ZK) proof replaces a batch of signatures.                 |
+| Data pricing                                 | A new data-pricing algorithm accompanies signature aggregation.                                                                                                                                                   |
+| <Term id="bold">BoLD</Term> and multi-prover | BoLD already relies mostly on hash functions, which are less vulnerable to quantum attacks than public-key cryptography. The planned multi-prover design will use Succinct's upcoming post-quantum proof systems. |
 
-The largest change for users comes with the <Term id="arbos">ArbOS</Term> upgrade that brings Ethereum's Hegotá changes to Arbitrum. This upgrade needs governance approval.
+### Account changes
+
+The largest change for users comes with the <Term id="arbos">ArbOS</Term> upgrade that brings Ethereum's Hegotá changes to Arbitrum. This upgrade needs approval from each chain's governance.
 
 - The upgrade adds native account abstraction through [Frame Transactions (EIP-8141)](https://eips.ethereum.org/EIPS/eip-8141).
 - You can add a quantum-resistant signing key to your existing account. Your address and balances stay the same.
 - The leading candidate for these keys is leanSPHINCS, a hash-based scheme.
 - Offchain Labs is exploring a shared keystore, so you could register one key for both Ethereum and Arbitrum chains.
 
-Later, each chain's governance switches off ECDSA. This step may come after 2027. For Arbitrum One, the <Term id="arbitrum-dao">Arbitrum DAO</Term> decides when.
+Later, each chain's governance switches off ECDSA. This step may come after 2027.
+
+## What changes for Arbitrum One
+
+- **Governance.** The <Term id="arbitrum-dao">Arbitrum DAO</Term> must approve the ArbOS upgrade, and it decides when to switch off ECDSA.
+- **Security Council multisig.** The Arbitrum Security Council moves its multisig to post-quantum signing. A multisig is a smart contract that needs several signers to approve a transaction. This change needs nothing from Ethereum or the Arbitrum protocol, and work has started.
+
+## What changes for other Arbitrum chains
+
+- **Key migration tooling.** Offchain Labs will share the tooling from the Security Council migration so other Arbitrum chains can migrate their keys.
+- **Post-quantum AnyTrust.** Offchain Labs is building a post-quantum version of <Term id="arbitrum-anytrust-protocol">AnyTrust</Term> for data availability, which chains can choose to use. Chains configured as Rollups, like Arbitrum One, use Ethereum blobs instead. Those chains get post-quantum data availability when Ethereum upgrades its blobs.
 
 ## How Ethereum's upgrades fit in
 
