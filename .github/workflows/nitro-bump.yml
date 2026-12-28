@@ -64,7 +64,7 @@ jobs:
       # plumbing. create-pull-request does all of that. The ignore comment sits on the `uses:`
       # line because zizmor only honours one inside the finding's span.
       - name: Open a pull request
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.1 # zizmor: ignore[superfluous-actions]
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.1 # zizmor: ignore[superfluous-actions]
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: automated/nitro-bump
