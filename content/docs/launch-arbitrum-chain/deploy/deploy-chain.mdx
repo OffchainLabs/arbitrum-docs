@@ -174,7 +174,7 @@ Here are the steps involved in the deployment process:
 2. [Deploy the Arbitrum chain](#2-deploy-the-arbitrum-chain)
 3. [Understand the returned data](#3-understand-the-returned-data)
 4. [Set the DAC keyset in the `SequencerInbox` (for AnyTrust chains)](#4-set-the-dac-keyset-in-the-sequencerinbox-for-anytrust-chains)
-5. [Next step](#5-next-step)
+5. [Next steps](#5-next-steps)
 
 ### 1. Create the chain's configuration object
 
@@ -322,6 +322,8 @@ const transactionReceipt = await setValidKeyset({
 
 This function will send the transaction and wait for its execution, returning the transaction receipt.
 
-### 5. Next step
+### 5. Next steps
 
 Once the chain's contracts are created, you can move to the next step: [configure your Arbitrum chain's node](/launch-arbitrum-chain/deploy/configure-node).
+
+If your mainnet chain settles to a parent chain other than <Term id="arbitrum-one">Arbitrum One</Term> or <Term id="arbitrum-nova">Arbitrum Nova</Term>, the <Term id="arbitrum-expansion-program">Arbitrum Expansion Program</Term> (AEP) license requires it to pay <Var name="aepRevenueSharePercent" />% of its Protocol Net Revenue to the Arbitrum Foundation. In that case, we recommend that you [set up the AEP fee router](/launch-arbitrum-chain/chain-config/costs/aep-router-contracts) before you open your chain to users. [Deploy the token bridge](/launch-arbitrum-chain/deploy/token-bridge) first, because the example script that sets up the router looks up your token bridge deployment.
