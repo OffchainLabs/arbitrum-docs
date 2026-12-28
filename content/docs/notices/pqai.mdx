@@ -65,12 +65,14 @@ Arbitrum upgrades that do not depend on Ethereum ship as soon as they are ready.
 3. Remove hardcoded gas limits on calls to `ecrecover`.
 4. Watch [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151). Wait for official documentation before you change any contracts.
 
-Under the current EIP-8151 draft, `ecrecover` rejects signatures from accounts that have disabled ECDSA. The draft also changes its gas cost:
+Under the current EIP-8151 draft, `ecrecover` rejects signatures from accounts that have disabled ECDSA. The draft also changes the gas cost of a successful recovery:
 
 | Access | Gas cost today | Gas cost under the EIP-8151 draft |
 | ------ | -------------- | --------------------------------- |
-| Warm   | 3,000          | 3,200                             |
-| Cold   | 3,000          | 6,100                             |
+| Warm   | 3,000          | 3,000                             |
+| Cold   | 3,000          | 5,900                             |
+
+Under the draft, a call that forwards a fixed 3,000 gas still works when the recovered address is warm, but runs out of gas when it is cold.
 
 ## Protect yourself from scams
 
