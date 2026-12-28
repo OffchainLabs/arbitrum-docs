@@ -16,7 +16,7 @@ Deploying new <Term id="arbitrum-chain">Arbitrum chains</Term> is done through a
 - Generation of custom genesis files with predeployed contracts and account allocations
 - Initialization of your chain and management of its configuration post-deployment
 
-This overview describes the process for creating a new Arbitrum chain, with each step linking to the appropriate guide to follow. You'll find guides to use the Arbitrum chain SDK for deploying a new chain, configuring your node, initializing your chain's configuration, and creating a token bridge.
+This overview describes the process for creating a new Arbitrum chain, with each step linking to the appropriate guide to follow. You'll find guides to use the Arbitrum chain SDK for deploying a new chain, configuring your node, initializing your chain's configuration, creating a token bridge, and setting up the <Term id="arbitrum-expansion-program">Arbitrum Expansion Program</Term> (AEP) fee router.
 
 <Callout type="info" title="The Arbitrum chain SDK">
 
@@ -58,9 +58,22 @@ Once the chain is deployed, you'll need to generate the configuration to run its
 
 Your Arbitrum chain's token bridge contracts allow **ERC-20** tokens to move between your Arbitrum chain and its underlying parent chain. Read [Deploy your Arbitrum chain's token bridge](/launch-arbitrum-chain/deploy/token-bridge) to learn how to set up your bridge.
 
+## 5. Set up the AEP fee router
+
+If your mainnet chain settles to a parent chain other than Arbitrum One or <Term id="arbitrum-nova">Arbitrum Nova</Term>, the AEP license requires it to pay <Var name="aepRevenueSharePercent" />% of its Protocol Net Revenue to the Arbitrum Foundation. In that case, we recommend that you set up the AEP fee router before you open your chain to users. The router separates that share from your chain's fees and sends it to a target address on the parent chain.
+
+The Arbitrum chain SDK includes an example script that deploys the router contracts and sets your chain's fee collectors to them. The script sends transactions on your chain and looks up its token bridge deployment, so run it once your node is running and the token bridge is deployed. Fees collected before you run it stay with the previous fee collectors.
+
+To learn how, visit [How to set up an AEP fee router](/launch-arbitrum-chain/chain-config/costs/aep-router-contracts). For background on the program, see [The AEP fee router: introduction](/launch-arbitrum-chain/chain-config/costs/aep-overview).
+
+Contact the Arbitrum Foundation for a target address before you launch if:
+
+- The [canonical contracts](/launch-arbitrum-chain/chain-config/costs/aep-router-contracts#canonical-contracts) table does not list your chain's parent chain.
+- Your chain's gas token is different from the one the listed contract is configured for.
+
 ## How the two factory contracts relate
 
-The four steps above run through two separate factory contracts, in order. Knowing which one does what makes the deployment sequence easier to reason about when something fails partway.
+The first four steps above run through two separate factory contracts, in order. Knowing which one does what makes the deployment sequence easier to reason about when something fails partway.
 
 `RollupCreator` runs first. It deploys your chain's core contracts — the Rollup, the <Term id="sequencer-inbox">sequencer inbox</Term>, the <Term id="delayed-inbox">delayed inbox</Term>, the <Term id="outbox">outbox</Term>, and the bridge — and sends the initialization messages that bring the chain to life.
 
