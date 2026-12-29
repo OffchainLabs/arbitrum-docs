@@ -8,9 +8,12 @@ sme: leeederek
 target_audience: 'Developers who maintain transaction submission code for Arbitrum chains'
 ---
 
-Update your transaction submission code for the new behavior of [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) and [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync) on Arbitrum chains. For how each method behaves, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission).
+Update your transaction submission code for the new behavior of [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) and [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync) on Arbitrum chains.
+
 
 <Callout type="info" title="Rollout status">
+
+These changes enable **faster transaction replies**. For how each method behaves, see [Transaction submission behavior](/arbitrum-essentials/arbitrum-vs-ethereum/transaction-submission).
 
 This behavior reaches Arbitrum Sepolia first and Arbitrum One later. Make and test your changes on Arbitrum Sepolia before the change reaches the chain you use in production.
 
