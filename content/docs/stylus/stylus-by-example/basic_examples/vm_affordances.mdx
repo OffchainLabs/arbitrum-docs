@@ -90,7 +90,7 @@ Allows you to access affordances for the Ethereum Virtual Machine:
 - `ink_left`: gets the amount of ink remaining. See [Ink and Gas](https://docs.arbitrum.io/stylus/concepts/stylus-gas) for more information on Stylus's compute pricing
 - `log`: emits a typed alloy log
 - `pay_for_memory_grow`: this function exists to force the compiler to import this symbol. Calling it will unproductively consume gas
-- `raw_log`: emits an EVM log from its raw topics and data. Most users should prefer the alloy-typed [raw_log](https://docs.rs/stylus-sdk/latest/stylus_sdk/evm/fn.raw_log.html)
+- `raw_log`: emits an EVM log from its raw topics and data. Most users should prefer the alloy-typed [raw_log](https://docs.rs/stylus-sdk/0.6.0/stylus_sdk/evm/fn.raw_log.html)
 
 ```rust
 use stylus_sdk::{evm};
