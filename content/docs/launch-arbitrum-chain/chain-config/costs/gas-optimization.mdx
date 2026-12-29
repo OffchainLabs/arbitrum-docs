@@ -88,7 +88,7 @@ Refer to the [Chain parameters](/arbitrum-essentials/reference/chain-params), [A
 Example using `cast` (for per batch charge):
 
 ```shell
-cast send --rpc-url $ORBIT_RPC --private-key $OWNER_KEY 0x000000000000000000000000000000000000000070 "setPerBatchGasCharge(int64)" $NEW_BATCH_COST
+cast send --rpc-url $ORBIT_RPC --private-key $OWNER_KEY 0x0000000000000000000000000000000000000070 "setPerBatchGasCharge(int64)" $NEW_BATCH_COST
 ```
 
 This configuration is adjustable post-deployment. When working with layers or parent chains, you may need to further configure the data availability setup.
@@ -120,7 +120,7 @@ Changing this value from the recommended default is not advised and should be le
 Example using `cast` (for per batch charge):
 
 ```shell
-cast send --rpc-url $ORBIT_RPC --private-key $OWNER_KEY 0x000000000000000000000000000000000000000070 "setParentGasFloorPerToken(uint64)" $NEW_FLOOR_VALUE
+cast send --rpc-url $ORBIT_RPC --private-key $OWNER_KEY 0x0000000000000000000000000000000000000070 "setParentGasFloorPerToken(uint64)" $NEW_FLOOR_VALUE
 ```
 
 This setting is adjustable post-deployment. You can query the current floor via the `ArbOwnerPublic` precompile's `getParentGasFloorPerToken()`.
