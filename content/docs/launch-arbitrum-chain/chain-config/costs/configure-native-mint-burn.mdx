@@ -132,12 +132,9 @@ There may be situations where you want to disable the feature temporarily, e.g.,
 
 - You can call `GetNativeTokenManagementFrom` to verify `NativeTokenManagementFromTime` value:
 
-  ```jsx
-
-  cast send 0x000000000000000000000000000000000000006b \
+  ```shell
+  cast call 0x000000000000000000000000000000000000006b \
     "getNativeTokenManagementFrom()(uint64)" \
-    {0xTheNewOwnerToBeAdded} \
-    --private-key $PRIVATE_KEY \
     --rpc-url $RPC_URL
   ```
 
