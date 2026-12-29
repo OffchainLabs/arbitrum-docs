@@ -324,13 +324,13 @@ In order to obtain the gas used, we can use the [`eth_sendRawTransaction`](https
 First, call:
 
 ```
-cast send 0x0000000000000000000000000000000000000065 "GetBalance()({Any_Address})"
+cast send 0x0000000000000000000000000000000000000065 "getBalance(address)" {Any_Address}
 ```
 
 Then, call:
 
 ```
-cast send 0x0000000000000000000000000000000000000065 "GetBalanceCustom()({Any_Address})"
+cast send 0x0000000000000000000000000000000000000065 "getBalanceCustom(address)" {Any_Address}
 ```
 
 The two responses will look like this, respectively:
