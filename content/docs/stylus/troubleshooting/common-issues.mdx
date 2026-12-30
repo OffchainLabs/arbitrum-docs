@@ -341,7 +341,7 @@ cast send <CONTRACT> "function()" \
 3. **Profile gas usage**:
 
 ```shell
-cargo stylus trace <TX_HASH> --endpoint <RPC_URL>
+cargo stylus trace --tx <TX_HASH> --endpoint <RPC_URL>
 ```
 
 See [Gas optimization guide](/stylus/best-practices/gas-optimization) for more strategies.
@@ -545,7 +545,7 @@ See [Debugging guide](/stylus/cli-tools/debugging-tx) for detailed walkthrough.
 
 ```shell
 # Trace transaction execution
-cargo stylus trace <TX_HASH> --endpoint <RPC_URL>
+cargo stylus trace --tx <TX_HASH> --endpoint <RPC_URL>
 ```
 
 ### Check contract state
