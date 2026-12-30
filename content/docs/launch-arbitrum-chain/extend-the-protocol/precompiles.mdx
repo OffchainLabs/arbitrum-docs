@@ -79,7 +79,7 @@ You should see something like this:
 ### Call your function using Foundry's `cast call`
 
 ```
-cast call 0x0000000000000000000000000000000000000064 "sayHi()(string)”
+cast call 0x0000000000000000000000000000000000000064 "sayHi()(string)"
 ```
 
 You should see something like this:
@@ -163,7 +163,7 @@ You should see something like this:
 ### Call your function using Foundry's `cast call`
 
 ```
-cast call 0x000000000000000000000000000000000000011a "sayHi()(string)”
+cast call 0x000000000000000000000000000000000000011a "sayHi()(string)"
 ```
 
 You should see something like this:
@@ -324,13 +324,13 @@ In order to obtain the gas used, we can use the [`eth_sendRawTransaction`](https
 First, call:
 
 ```
-cast send 0x0000000000000000000000000000000000000065 "GetBalance()({Any_Address})"
+cast send 0x0000000000000000000000000000000000000065 "getBalance(address)" {Any_Address}
 ```
 
 Then, call:
 
 ```
-cast send 0x0000000000000000000000000000000000000065 "GetBalanceCustom()({Any_Address})"
+cast send 0x0000000000000000000000000000000000000065 "getBalanceCustom(address)" {Any_Address}
 ```
 
 The two responses will look like this, respectively:
@@ -516,13 +516,13 @@ interface ArbHi {
 To send a transaction to `ArbSys`, we need to include a gas cost, because the function is no longer a view/pure function:
 
 ```
-cast send 0x000000000000000000000000000000000000011a "setNumber()" "2"
+cast send 0x000000000000000000000000000000000000011a "setNumber(uint64)" "2"
 ```
 
 ### Get results from foundry cast
 
 ```
-cast call 0x000000000000000000000000000000000000011a "getNumber()(uint64)”
+cast call 0x000000000000000000000000000000000000011a "getNumber()(uint64)"
 ```
 
 You should see something like this:
