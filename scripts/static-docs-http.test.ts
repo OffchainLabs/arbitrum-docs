@@ -227,7 +227,7 @@ const prose = (markdown: string): string =>
     .replace(/(`+)[^`\n][\s\S]*?\1/g, '');
 /** Components `lib/llms-markdown.ts` turns into markdown; none may reach a mirror as a tag. */
 const COMPONENT_TAG =
-  /<(Var|Term|Callout|AEL|Card|Cards|Accordion|Accordions|Tab|Tabs|ImageZoom)\b/;
+  /<(Var|Term|Callout|AEL|Card|Cards|SectionCards|Accordion|Accordions|Tab|Tabs|ImageZoom)\b/;
 
 test('markdown mirrors carry no MDX comments', { skip: !baseUrl }, async (t) => {
   const noComments = (body: string, path: string): void => {

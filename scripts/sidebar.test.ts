@@ -13,6 +13,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { posix } from 'node:path';
 import { test } from 'node:test';
 
+import { sectionCards } from '../lib/section-cards.ts';
+
 const root = new URL('../content/docs/', import.meta.url);
 const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
   .filter((path) => path.endsWith('.mdx') || path.endsWith('meta.json'))
@@ -152,5 +154,36 @@ test('every page except the docs index sits in a section', () => {
     (page) =>
       `content/docs/${page.path}: not inside a section; move it under a folder whose meta.json has "root": true`,
   );
+  assert.deepEqual(problems, [], `\n${problems.join('\n')}\n`);
+});
+
+/** Landing pages whose cards are curated by hand. Every other `index.mdx` generates them. */
+const CURATED_LANDING_PAGES = new Set([
+  'index.mdx',
+  'get-started/index.mdx',
+  'stylus/index.mdx',
+  'oracles/index.mdx',
+  'third-party-docs/index.mdx',
+  'how-arbitrum-works/priority-gas-auction/index.mdx',
+]);
+
+test('every section landing page takes its cards from the sidebar', () => {
+  const problems = source
+    .getPages()
+    .filter((page) => posix.basename(page.path) === 'index.mdx')
+    .filter((page) => !CURATED_LANDING_PAGES.has(page.path))
+    .flatMap((page) => {
+      const body = readFileSync(new URL(page.path, root), 'utf8');
+      const file = `content/docs/${page.path}`;
+      if (/<Cards[\s>]/.test(body))
+        return [`${file}: replace the <Cards> block with <SectionCards>`];
+      if (!/<SectionCards[\s>/]/.test(body)) return [`${file}: add <SectionCards />`];
+      try {
+        sectionCards(tree.children, page.url, () => undefined);
+      } catch (error) {
+        return [`${file}: ${(error as Error).message}`];
+      }
+      return [];
+    });
   assert.deepEqual(problems, [], `\n${problems.join('\n')}\n`);
 });

@@ -260,6 +260,9 @@ test('a single-line block component glued to text is reported with its line', ()
   assert.deepEqual(located('- item\n<Callout>Note.</Callout>\n'), [
     ['block-component-in-paragraph', 2],
   ]);
+  assert.deepEqual(located('Text above.\n<SectionCards>x</SectionCards>\n'), [
+    ['block-component-in-paragraph', 2],
+  ]);
 });
 
 test('a block component on its own lines, or two single-line ones together, is fine', () => {
@@ -267,6 +270,7 @@ test('a block component on its own lines, or two single-line ones together, is f
   assert.deepEqual(rules('<Callout>\nNote.\n</Callout>\nNext.\n'), []);
   assert.deepEqual(rules('<Callout>a</Callout>\n<Callout>b</Callout>\n'), []);
   assert.deepEqual(rules('<Cards />\nNext.\n'), []);
+  assert.deepEqual(rules('Intro.\n\n<SectionCards />\n'), []);
   assert.deepEqual(rules('<Tabs items={["a"]}>\n<Tab value="a">x</Tab>\n</Tabs>\n'), []);
   assert.deepEqual(rules('## Heading\n<Callout>Note.</Callout>\n## Next\n'), []);
 });

@@ -22,6 +22,8 @@
  * - `<Callout type title>` becomes a blockquote opening with the bold title, or the type's label.
  * - `<Accordion title>` and `<Tab value>` become a level-4 heading and their body.
  * - `<Cards>` of `<Card title href description>` become a link list; a lone `<Card>` a link line.
+ * - `<SectionCards>` becomes a marker, then its own `<Card>` children as a link list. `getLLMText`
+ *   in `lib/source.ts` replaces the marker with the cards generated from the sidebar.
  * - `<AEL address chainID>` becomes a link to the address on the chain's explorer.
  * - `<ImageZoom>` becomes a markdown image, from its own `src`/`alt` or its `<img>` child's.
  * - Lower-case elements (`<table>`, `<a>`, `<br />`) are HTML and stay as they are.
@@ -32,6 +34,7 @@
  */
 import { replaceSource } from 'fumadocs-core/mdx-plugins/stringifier';
 
+import { cardLine as linkLine, sectionCardsMarker } from './section-cards.ts';
 import { VARS_PATH, compilerOf, readVars } from './var-links.ts';
 
 type SourceFile = Parameters<typeof replaceSource>[0];
@@ -153,6 +156,15 @@ function componentMarkdown(
         element.children
           .map((child) => `${isCard(child) ? '* ' : ''}${s.stringify(asSource(child))}`)
           .join('\n');
+    case 'SectionCards': {
+      const cards = element.children.filter(isCard);
+      const hrefs = cards.flatMap((card) => attribute(card, 'href') ?? []);
+      return (s) =>
+        [
+          sectionCardsMarker(hrefs),
+          ...cards.map((card) => `* ${s.stringify(asSource(card))}`),
+        ].join('\n');
+    }
     case 'Card': {
       const line = cardLine(element);
       if (element.children.length === 0) return line;
@@ -220,11 +232,11 @@ function attribute(element: JsxElement, name: string): string | undefined {
 
 /** `[title](href): description`, or the bold title when there is no link. */
 function cardLine(card: JsxElement): string {
-  const title = attribute(card, 'title') ?? '';
-  const href = attribute(card, 'href');
-  const description = attribute(card, 'description');
-  const head = href ? `[${title}](${href})` : `**${title}**`;
-  return description ? `${head}: ${description}` : head;
+  return linkLine({
+    title: attribute(card, 'title') ?? '',
+    href: attribute(card, 'href'),
+    description: attribute(card, 'description'),
+  });
 }
 
 /** `src`/`alt` on the element, or on the first `<img>` inside it. */
