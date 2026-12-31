@@ -15,14 +15,15 @@ This behavior rolls out in stages. It reaches Arbitrum Sepolia first and Arbitru
 - [`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) returns after the sequencer executes the transaction and includes it in a block.
 - [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync) returns the receipt, with its `blockHash`, after the block is complete.
 
-</Callout>
 
 Arbitrum chains give you two ways to submit a signed transaction. They differ in when they return and what they return:
 
 - **[`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction)** returns the transaction hash once the <Term id="sequencer">sequencer</Term> admits the transaction into its queue.
 - **[`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync)** returns a transaction receipt once the sequencer executes the transaction, before the block is complete.
 
-[`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) tells you quickly that the sequencer has your transaction. [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync) tells you the transaction's outcome in one call. Both help latency-sensitive teams, such as traders, solvers, market makers, arbitrageurs, and decentralized apps.
+[`eth_sendRawTransaction`](https://ethereum.org/developers/docs/apis/json-rpc/#eth-sendrawtransaction) tells you quickly that the sequencer has your transaction. [`eth_sendRawTransactionSync`](/json-rpc-spike/eth_sendRawTransactionSync) tells you the transaction's outcome in one call. Both help latency-sensitive teams, such as traders, solvers, market makers, arbitrageurs, and decentralized apps. The change that introduced this behavior is also called "earlier transaction replies."
+
+</Callout>
 
 To update your code for this behavior, see [Migrate your transaction submission code](/arbitrum-essentials/arbitrum-vs-ethereum/migrate-transaction-submission).
 
